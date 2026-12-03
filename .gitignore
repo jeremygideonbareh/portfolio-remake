@@ -6,3 +6,9 @@ blender/models/
 blender/out/
 blender/*.blend
 blender/*.blend1
+leads/
+.env
+.env.*
+PORTFOLIO-REMAKE-PROMPT.md
+clone-workspace/
+tmp/

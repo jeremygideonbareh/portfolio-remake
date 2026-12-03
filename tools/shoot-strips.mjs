@@ -1,8 +1,8 @@
 // Scroll through every live project in WORK and stitch what a visitor sees into a tall "filmstrip":
 // one viewport per scroll step, so pinned / scroll-driven sections show up the way they really play.
-// usage: node tools/shoot-strips.mjs [onlyShot ...]
+// usage: node tools/shoot-strips.mjs [--desktop-only] [onlyShot ...]
 // env: WAIT=ms for slow intros; FULL=1 keeps whole screens (use it for sites whose sections stay pinned while scrolling)
-// writes public/images/work/strips/<shot>.webp (desktop, 1100w) and <shot>-m.webp (phone, 450w)
+// writes public/images/work/strips/<shot>-d.webp (desktop 1920x1080, 1440w), <shot>.webp (laptop 1440x900, 1100w), and <shot>-m.webp (phone, 450w)
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import fs from 'node:fs';
@@ -11,13 +11,18 @@ import { WORK } from '../src/config.js';
 
 const out = path.resolve('public/images/work/strips');
 fs.mkdirSync(out, { recursive: true });
-const only = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const desktopOnly = rawArgs.includes('--desktop-only');
+const skipExisting = rawArgs.includes('--skip-existing');
+const only = rawArgs.filter((a) => !a.startsWith('--'));
 const list = only.length ? WORK.filter((w) => only.includes(w.shot)) : WORK;
 
-const MODES = [
+const ALL_MODES = [
+  { suffix: '-d', ctx: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }, tiles: 7, width: 1440 },
   { suffix: '', ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, tiles: 7, width: 1100 },
   { suffix: '-m', ctx: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, tiles: 6, width: 450 },
 ];
+const MODES = desktopOnly ? [ALL_MODES[0]] : ALL_MODES;
 // after the first screen, hide bars pinned to the top/bottom edge (navs, cookie bars, chat bubbles) so they
 // don't repeat down the stitched strip; full-screen fixed layers (WebGL backdrops etc.) are left alone
 const HIDE_BARS = () => {
@@ -34,6 +39,11 @@ const HIDE_BARS = () => {
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 for (const w of list) {
   for (const m of MODES) {
+    const outFile = path.join(out, `${w.shot}${m.suffix}.webp`);
+    if (skipExisting && fs.existsSync(outFile)) {
+      console.log(w.shot + m.suffix, 'skipped (exists)');
+      continue;
+    }
     const ctx = await browser.newContext({ ...m.ctx, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
     const tiles = [];

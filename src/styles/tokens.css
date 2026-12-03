@@ -1,0 +1,260 @@
+/* ---------------------------------------------------------------------------
+ * Single Source of Truth — Palette, Scale, Typography, Spacing, Motion
+ * Change the 6 palette tokens below to re-theme the entire site in one place.
+ * --------------------------------------------------------------------------- */
+:root {
+  /* Core Palette (single place to edit) */
+  --c-bg: #F3F3EC;
+  --c-ink: #17233B;
+  --c-sky: #B5CEDB;
+  --c-plum: #340C24;
+  --c-blush: #F8BBCB;
+  --c-white: #FFFFFF;
+
+  /* Status accents */
+  --c-success: #1BA64B;
+  --c-alert: #FFA800;
+  --c-error: #E23D3D;
+
+  /* Opacity ramps derived from core palette via color-mix / explicit fallbacks */
+  --ink-100: var(--c-ink);
+  --ink-60: color-mix(in srgb, var(--c-ink) 60%, transparent);
+  --ink-30: color-mix(in srgb, var(--c-ink) 30%, transparent);
+  --ink-10: color-mix(in srgb, var(--c-ink) 10%, transparent);
+  --ink-05: color-mix(in srgb, var(--c-ink) 5%, transparent);
+
+  --bg-100: var(--c-bg);
+  --bg-60: color-mix(in srgb, var(--c-bg) 60%, transparent);
+  --bg-30: color-mix(in srgb, var(--c-bg) 30%, transparent);
+  --bg-10: color-mix(in srgb, var(--c-bg) 10%, transparent);
+  --bg-05: color-mix(in srgb, var(--c-bg) 5%, transparent);
+
+  --white-100: var(--c-white);
+  --white-80: rgba(255, 255, 255, 0.8);
+  --white-40: rgba(255, 255, 255, 0.4);
+  --white-20: rgba(255, 255, 255, 0.2);
+  --white-10: rgba(255, 255, 255, 0.1);
+
+  /* Active Semantic Theme Tokens (default: Light) */
+  --surface: var(--c-bg);
+  --fg: var(--ink-100);
+  --fg-muted: var(--ink-60);
+  --fg-disabled: var(--ink-30);
+  --line: var(--ink-10);
+  --fill-subtle: var(--ink-05);
+  --fg-inv: var(--bg-100);
+
+  /* Scale System: 1rem = 1vw; desktop divisor 16, mobile divisor 4.16 */
+  --scale-ratio: 16;
+  --100svh: 100vh;
+
+  /* Proportional Design Units */
+  --0px: calc(0rem / var(--scale-ratio));
+  --1px: calc(1rem / var(--scale-ratio));
+  --2px: calc(2rem / var(--scale-ratio));
+  --4px: calc(4rem / var(--scale-ratio));
+  --6px: calc(6rem / var(--scale-ratio));
+  --8px: calc(8rem / var(--scale-ratio));
+  --10px: calc(10rem / var(--scale-ratio));
+  --12px: calc(12rem / var(--scale-ratio));
+  --16px: calc(16rem / var(--scale-ratio));
+  --20px: calc(20rem / var(--scale-ratio));
+  --24px: calc(24rem / var(--scale-ratio));
+  --28px: calc(28rem / var(--scale-ratio));
+  --32px: calc(32rem / var(--scale-ratio));
+  --36px: calc(36rem / var(--scale-ratio));
+  --40px: calc(40rem / var(--scale-ratio));
+  --44px: calc(44rem / var(--scale-ratio));
+  --48px: calc(48rem / var(--scale-ratio));
+  --52px: calc(52rem / var(--scale-ratio));
+  --56px: calc(56rem / var(--scale-ratio));
+  --60px: calc(60rem / var(--scale-ratio));
+  --64px: calc(64rem / var(--scale-ratio));
+  --68px: calc(68rem / var(--scale-ratio));
+  --72px: calc(72rem / var(--scale-ratio));
+  --80px: calc(80rem / var(--scale-ratio));
+  --88px: calc(88rem / var(--scale-ratio));
+  --96px: calc(96rem / var(--scale-ratio));
+  --104px: calc(104rem / var(--scale-ratio));
+  --112px: calc(112rem / var(--scale-ratio));
+  --120px: calc(120rem / var(--scale-ratio));
+  --136px: calc(136rem / var(--scale-ratio));
+  --144px: calc(144rem / var(--scale-ratio));
+  --160px: calc(160rem / var(--scale-ratio));
+  --168px: calc(168rem / var(--scale-ratio));
+  --192px: calc(192rem / var(--scale-ratio));
+  --240px: calc(240rem / var(--scale-ratio));
+  --272px: calc(272rem / var(--scale-ratio));
+
+  /* Semantic Spacing Steps */
+  --u-0: var(--0px);
+  --u-4: var(--4px);
+  --u-8: var(--8px);
+  --u-12: var(--12px);
+  --u-16: var(--16px);
+  --u-24: var(--24px);
+  --u-32: var(--32px);
+  --u-48: var(--48px);
+  --u-64: var(--64px);
+  --u-96: var(--96px);
+  --u-160: var(--160px);
+  --u-272: var(--272px);
+
+  /* Grid Units */
+  --offset-l: var(--48px);
+  --offset-r: var(--48px);
+  --grid-gap: var(--16px);
+  --1-cell-h: var(--136px);
+  --1-cell-v: var(--96px);
+
+  /* Fonts (self-hosted open-license matches) */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-accent: "Great Vibes", Georgia, serif;
+  --font-body: "Archivo Variable", system-ui, -apple-system, sans-serif;
+
+  /* Type Scale (desktop >= 992px) */
+  --h1-size: calc(192rem / var(--scale-ratio));
+  --h1-lh: 87.5%;
+  --h1-ls: -0.024em;
+
+  --h2-size: calc(136rem / var(--scale-ratio));
+  --h2-lh: 88.235%;
+  --h2-ls: -0.024em;
+
+  --h3-size: calc(96rem / var(--scale-ratio));
+  --h3-lh: 91.667%;
+  --h3-ls: -0.024em;
+
+  --h4-size: calc(63rem / var(--scale-ratio));
+  --h4-lh: 88.889%;
+  --h4-ls: -0.016em;
+
+  --h5-size: calc(40rem / var(--scale-ratio));
+  --h5-lh: 100%;
+  --h5-ls: -0.008em;
+
+  --h6-size: calc(28rem / var(--scale-ratio));
+  --h6-lh: 100%;
+  --h6-ls: 0em;
+
+  --a1-size: calc(192rem / var(--scale-ratio));
+  --a1-lh: 100%;
+  --a1-ls: 0em;
+
+  --a2-size: calc(120rem / var(--scale-ratio));
+  --a2-lh: 100%;
+  --a2-ls: 0em;
+
+  --p1-size: calc(13rem / var(--scale-ratio));
+  --p1-lh: 138.462%;
+  --p1-ls: -0.024em;
+
+  --p2-size: calc(11rem / var(--scale-ratio));
+  --p2-lh: 145.455%;
+  --p2-ls: -0.024em;
+
+  --l1-size: calc(11rem / var(--scale-ratio));
+  --l1-lh: 145.455%;
+  --l1-ls: 0.048em;
+
+  --l2-size: calc(9rem / var(--scale-ratio));
+  --l2-lh: 133.333%;
+  --l2-ls: 0.32em;
+
+  --c1-size: calc(25rem / var(--scale-ratio));
+  --c1-lh: 112%;
+  --c1-ls: 0.8em;
+
+  /* Motion Tokens */
+  --dur-s: 0.4s;
+  --dur-m: 0.8s;
+  --dur-l: 1.2s;
+
+  --ease-in-out: cubic-bezier(0.75, 0, 0.25, 1);
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* Floating Card Shadow */
+  --shadow-float:
+    0 224px 63px 0 rgba(0, 0, 0, 0),
+    0 143px 57px 0 rgba(0, 0, 0, 0.01),
+    0 81px 48px 0 rgba(0, 0, 0, 0.04),
+    0 36px 36px 0 rgba(0, 0, 0, 0.07),
+    0 9px 20px 0 rgba(0, 0, 0, 0.08);
+}
+
+@media screen and (max-width: 991px) {
+  :root {
+    --scale-ratio: 4.16;
+    --offset-l: var(--24px);
+    --offset-r: var(--24px);
+    --grid-gap: var(--16px);
+    --1-cell-h: var(--80px);
+    --1-cell-v: var(--80px);
+
+    --u-24: var(--16px);
+    --u-32: var(--24px);
+    --u-48: var(--32px);
+    --u-64: var(--48px);
+    --u-96: var(--64px);
+    --u-160: var(--96px);
+    --u-272: var(--120px);
+
+    --h1-size: calc(96rem / var(--scale-ratio));
+    --h1-lh: 91.667%;
+    --h2-size: calc(73rem / var(--scale-ratio));
+    --h2-lh: 87.671%;
+    --h3-size: calc(56rem / var(--scale-ratio));
+    --h3-lh: 92.857%;
+    --h4-size: calc(40rem / var(--scale-ratio));
+    --h4-lh: 100%;
+    --h5-size: calc(28rem / var(--scale-ratio));
+    --h6-size: calc(28rem / var(--scale-ratio));
+    --a1-size: calc(96rem / var(--scale-ratio));
+    --a2-size: calc(72rem / var(--scale-ratio));
+    --c1-size: calc(19rem / var(--scale-ratio));
+    --c1-lh: 126.316%;
+  }
+}
+
+/* Section Theme Scopes */
+.theme_on-light {
+  --surface: var(--c-bg);
+  --fg: var(--ink-100);
+  --fg-muted: var(--ink-60);
+  --fg-disabled: var(--ink-30);
+  --line: var(--ink-10);
+  --fill-subtle: var(--ink-05);
+  --fg-inv: var(--bg-100);
+}
+
+.theme_on-brand {
+  --surface: var(--c-sky);
+  --fg: var(--ink-100);
+  --fg-muted: var(--ink-60);
+  --fg-disabled: var(--ink-30);
+  --line: var(--ink-10);
+  --fill-subtle: var(--ink-05);
+  --fg-inv: var(--bg-100);
+}
+
+.theme_on-color {
+  --surface: var(--c-plum);
+  --fg: var(--white-100);
+  --fg-muted: var(--white-80);
+  --fg-disabled: var(--white-40);
+  --line: var(--white-20);
+  --fill-subtle: var(--white-10);
+  --fg-inv: var(--ink-100);
+}
+
+.theme_on-dark {
+  --surface: var(--c-plum);
+  --fg: var(--bg-100);
+  --fg-muted: var(--bg-60);
+  --fg-disabled: var(--bg-30);
+  --line: var(--bg-10);
+  --fill-subtle: var(--bg-05);
+  --fg-inv: var(--ink-100);
+}

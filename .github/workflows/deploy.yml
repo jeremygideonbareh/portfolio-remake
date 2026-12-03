@@ -27,6 +27,8 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: npm run build
+        env:
+          VITE_BASE: /portfolio-remake/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

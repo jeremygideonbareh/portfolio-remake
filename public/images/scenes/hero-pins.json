@@ -1,0 +1,29 @@
+{
+  "pin1": {
+    "project": "the-ark-music-shillong",
+    "leftPct": 29.01,
+    "topPct": 59.95
+  },
+  "pin2": {
+    "project": "ri-and-last",
+    "leftPct": 50.47,
+    "topPct": 67.87
+  },
+  "pin3": {
+    "project": "robert-junior-patisserie",
+    "leftPct": 71.89,
+    "topPct": 60.14
+  },
+  "pin1Mob": {
+    "leftPct": 23.91,
+    "topPct": 51.45
+  },
+  "pin2Mob": {
+    "leftPct": 50.58,
+    "topPct": 55.37
+  },
+  "pin3Mob": {
+    "leftPct": 77.14,
+    "topPct": 51.52
+  }
+}

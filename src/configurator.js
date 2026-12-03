@@ -157,7 +157,7 @@ export class Configurator {
   briefText() {
     const s = this.state;
     return [
-      `Setup from the pit stop:`,
+      `Setup from Build yours:`,
       `• ${TYPE_LABEL[s.type]} for ${s.name || 'my brand'}`,
       `• Headline idea: ${s.headline || DEFAULT_HEADLINES[s.type]}`,
       `• ${PALETTES[s.palette].label} palette · ${FONTS[s.font].label} type · ${s.layout} layout · ${s.radius}px corners · ${s.motion} motion`,
