@@ -279,7 +279,7 @@ export function renderHomeHtml() {
 
       <!-- Hover tooltip element for Hero pins (desktop) -->
       <div class="hero-tip" data-hero-tip aria-hidden="true">
-        <img class="hero-tip_thumb" src="" alt="" data-tip-img />
+        <img class="hero-tip_thumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="" data-tip-img />
         <p class="h6" data-tip-title></p>
         <p class="p2 text-muted" data-tip-line></p>
       </div>

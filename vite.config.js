@@ -21,6 +21,7 @@ function emitStaticRoutes() {
         const targetDir = path.join(distDir, subPath);
         fs.mkdirSync(targetDir, { recursive: true });
         let html = baseHtml
+          .replace(/<link rel="preload" as="image"[^>]*>\s*/g, '')
           .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
           .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${desc.replace(/"/g, '&quot;')}$2`);
         fs.writeFileSync(path.join(targetDir, 'index.html'), html);
