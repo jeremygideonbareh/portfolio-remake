@@ -16,7 +16,7 @@ npm run preview   # preview built dist/ on http://localhost:4173/
 For subpath deployments (e.g. GitHub Pages project preview):
 
 ```bash
-npm run build
+VITE_BASE=/portfolio-remake/ npm run build
 ```
 
 Multi-page static HTML entry points are emitted at `dist/index.html`, `dist/work/index.html`, `dist/contact/index.html`, `dist/404.html`, and one static directory route per project slug under `dist/work/<slug>/index.html`.
