@@ -226,3 +226,11 @@ ul, ol {
   object-fit: cover;
   display: block;
 }
+
+/* The tall footer backdrop is for the home page reveal only; on short pages it covers the content (contact form). */
+body:not(:has([data-page="home"])) .footer-w_bg {
+  display: none;
+}
+body:not(:has([data-page="home"])) .footer-w {
+  margin-top: 0;
+}
