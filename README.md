@@ -1,6 +1,6 @@
 # Jeremy Bareh — Portfolio Remake
 
-Rebuilt portfolio for **Jeremy Bareh** (`jeremybareh.me`, Shillong, Meghalaya, India), structured around a 90% layout, typography, palette, spacing, and motion architecture match to `era-residence.com` and 10% custom identity, copy, 41 real client/concept projects, interactive brief configurator, and custom 3D studio renders.
+Rebuilt portfolio for **Jeremy Bareh** (`jeremybareh.me`, Shillong, Meghalaya, India), structured around a 90% layout, typography, palette, spacing, and motion architecture match to `era-residence.com` and 10% custom identity, copy, 41 real client/concept projects, interactive brief configurator, editorial studio photography, and Himalayan cherry blossom branch accents.
 
 ---
 
@@ -30,7 +30,7 @@ Multi-page static HTML entry points are emitted at `dist/index.html`, `dist/work
 | Identity & Mark | ERA Residence, flower mark | Jeremy Bareh, geometric double-arch mark (`MARK_SVG`) with rotating ring (`JEREMY BAREH • WEBSITES • STORES • APPS`) |
 | Palette (single token root) | `#F3F3EC`, `#17233B`, `#B5CEDB`, `#340C24`, `#F8BBCB`, `#FFFFFF` | Exact hex tokens centralized in `src/styles/tokens.css` |
 | Scaling & Grid | `1rem = 1vw` desktop (`10` cols, `16` gap, `48` margins) | Exact desktop (`10` cols, `scale-ratio: 10`) & mobile (`4` cols, `scale-ratio: 4.16`) CSS tokens |
-| Hero (Day / Night + Pins) | Courtyard pool scene, 3 apartment pins | Custom Blender creative studio overlooking the Khasi Hills (`hero-day` / `hero-night` + mobile portrait variants), 3 pins opening real projects (`the-ark-music-shillong`, `ri-and-last`, `robert-junior-patisserie`) |
+| Hero (Day / Night + Pins) | Courtyard pool scene, 3 apartment pins | Sunlit architectural veranda studio overlooking the Khasi Hills (`hero-day` / `hero-night` + mobile portrait variants), 3 pins opening real projects (`the-ark-music-shillong`, `ri-and-last`, `robert-junior-patisserie`) |
 | Sideways Chapter (#6) | Developer story + project journey | Jeremy Bareh studio bio, `FROM / SKETCH / TO LIVE`, 5-stop SVG build timeline (`Call`, `Brief`, `Design`, `Build`, `Launch`) |
 | Landscape (#7) | Costa del Sol coastline | Drifting layered clouds over the Khasi Hills (`Shillong, Meghalaya, India`) + draggable mobile pan |
 | Categories (#10) | 6 property amenities | 6 real project categories from `src/config.js` (`Stores`, `Food & bakeries`, `Brands & services`, `Schools & events`, `Portfolios`, `Apps & games`) linking directly to `/work/?type=<id>` |
@@ -56,8 +56,8 @@ All fonts are self-hosted via Fontsource packages (zero runtime Google Fonts req
 
 ## Original Visual Assets
 
-- **3D Studio & Environment Scenes (`blender/remake/render_scenes.py`)**: Rendered in Blender 5.2 (EEVEE Next / Cycles workflows) into compressed WebP assets in `public/images/scenes/` — desktop and portrait mobile Day/Night studio scenes overlooking the Khasi Hills (`hero-day`, `hero-night`, `hero-day-m`, `hero-night-m`), closing dusk balcony (`closing`), layered hill skyline (`hills`), 6 category showcase displays (`cat-*`), Make Yours frames (`make-*`), and Craftsmanship scenes (`craft-laptop`, `craft-phone`, `craft-full`, `craft-full-m`).
-- **Drifting Blossom Elements (`blender/remake/render_blossoms.py`)**: Looping translucent `blossom-1.webm` / `blossom-2.webm` (plus `.webp` fallbacks) in `public/media/` matching ERA's drifting floral accents.
+- **Editorial Architectural Photography & Screen Composites (`public/images/scenes/`)**: Sunlit architectural studio veranda scenes overlooking the Khasi Hills (`hero-day`, `hero-night`, `hero-day-m`, `hero-night-m`), golden-hour cherry-blossom courtyard (`quote-bg`), walnut wireframe desk (`process-studio`), aerial Khasi Hills (`khasi-hills`), twilight Shillong veranda (`closing-studio`), 6 category showcase compositions (`cat-*`), Make Yours studio displays (`arch-showcase-1`, `arch-showcase-2`), and Craftsmanship laptop/phone studio shots (`craft-laptop`, `craft-phone`, `craft-full`, `craft-full-m`) with real client website captures composited onto the displays.
+- **Cherry Blossom (Sakura) Botanical Decor (`public/media/blossom-1..3.webp`)**: Transparent photographic Himalayan cherry blossom branch overlays matching ERA's 7 `.flower` corner placements across Sections `#6`, `#9`, `#11`, and `#12` with gentle CSS breeze sway (paused automatically under reduced motion).
 - **41 Client Desktop Strips (`tools/shoot-strips.mjs`)**: Automated Playwright captures (`public/images/work/strips/<shot>-d.webp`) across all 41 live and concept projects listed in `src/config.js`.
 
 ---
@@ -125,7 +125,7 @@ All automated checks below were executed against the production build (`npm run 
 | Dimension | Score | Notes |
 | --- | --- | --- |
 | **Likeness** | **9.5 / 10** | Matches measured typography/color tokens (`42/42` desktop, `20/20` mobile), section pacing, and signature scroll/reveal choreography |
-| **Craft** | **9.0 / 10** | Bespoke Blender studio, Khasi Hills, category monitor, and craftsmanship renders integrated with disciplined serif/script/grotesk hierarchy |
+| **Craft** | **9.0 / 10** | Bespoke studio veranda, Khasi Hills, category showcase, and laptop/phone craftsmanship scenes paired with cherry blossom decor and disciplined serif/script/grotesk hierarchy |
 | **Usability** | **9.0 / 10** | `0` console/page errors, `0` horizontal overflow, `0` small mobile tap targets, `57ms` popstate back, reduced-motion support |
 | **Conversion** | **9.5 / 10** | Speaks clearly to small-business owners (`One person`, `Fixed quote`, `Tested on phones`), live brief builder pre-filling contact/booking flows, mobile `Book call` HUD pill |
 

@@ -26,9 +26,9 @@ import { openMobilePinTip, getBookCallModal } from '../components/modal.js';
 import { Configurator } from '../configurator.js';
 
 const HERO_PINS = [
-  { project: 'the-ark-music-shillong', leftPct: 29.01, topPct: 59.95, leftMob: 23.91, topMob: 51.45, role: 'Music Academy' },
-  { project: 'ri-and-last', leftPct: 50.47, topPct: 67.87, leftMob: 50.58, topMob: 55.37, role: 'Artisan Store' },
-  { project: 'robert-junior-patisserie', leftPct: 71.89, topPct: 60.14, leftMob: 77.14, topMob: 51.52, role: 'Bakery & Cafe' },
+  { project: 'the-ark-music-shillong', leftPct: 29.58, topPct: 69.8, leftMob: 23.03, topMob: 70.91, role: 'Music Academy' },
+  { project: 'ri-and-last', leftPct: 50.94, topPct: 74.2, leftMob: 51.24, topMob: 74.03, role: 'Artisan Store' },
+  { project: 'robert-junior-patisserie', leftPct: 67.36, topPct: 69.5, leftMob: 72.94, topMob: 70.47, role: 'Bakery & Cafe' },
 ];
 
 const REASONS = [
@@ -345,12 +345,12 @@ export function renderHomeHtml() {
       <!-- SECTION 6: SIDEWAYS CHAPTER (3 PANELS PINNED) -->
       <section class="loc-scroll-area theme_on-light" data-bg="light" data-scroll-horizontal>
         <div class="loc-pin" data-hor-pin>
-          <img src="${assetUrl('media/blossom-1.webp')}" alt="" class="loc-blossom loc-blossom--1" data-blossom loading="lazy" aria-hidden="true" />
-          <img src="${assetUrl('media/blossom-2.webp')}" alt="" class="loc-blossom loc-blossom--2" data-blossom loading="lazy" aria-hidden="true" />
-
           <div class="loc-track" data-hor-track>
             <!-- Panel 1: Who I am -->
             <div class="loc-panel loc-panel--intro">
+              <div class="flower flower--loc-info" data-blossom aria-hidden="true">
+                <img src="${assetUrl('media/blossom-1.webp')}" alt="" loading="lazy" />
+              </div>
               <div class="grid fill" data-scroll-reveal="w" data-hor-first>
                 <div class="loc-panel_col1">
                   <span class="l1 text-muted" data-scroll-reveal="p">Shillong, Meghalaya</span>
@@ -365,6 +365,9 @@ export function renderHomeHtml() {
 
             <!-- Panel 2: FROM / SKETCH / TO LIVE -->
             <div class="loc-panel loc-panel--title">
+              <div class="flower flower--loc-intro" data-blossom aria-hidden="true">
+                <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
+              </div>
               <div class="grid fill" data-scroll-reveal="w">
                 <div class="loc-drift-lines">
                   <span class="h2" data-drift-line="0" data-scroll-reveal="h">FROM</span>
@@ -384,6 +387,9 @@ export function renderHomeHtml() {
 
             <!-- Panel 3: 5-stop Process Path -->
             <div class="loc-panel loc-panel--path">
+              <div class="flower flower--loc-path" data-blossom aria-hidden="true">
+                <img src="${assetUrl('media/blossom-3.webp')}" alt="" loading="lazy" />
+              </div>
               <div class="grid fill" data-scroll-reveal="w">
                 <div class="loc-path_wrap">
                   <h3 class="h4" data-scroll-reveal="h">The site you wanted yours this year</h3>
@@ -454,6 +460,9 @@ export function renderHomeHtml() {
 
       <!-- SECTION 9: SHORT STATEMENT -->
       <section class="section theme_on-light loc-info-w" data-bg="light" data-short-statement>
+        <div class="flower flower--apart-info" data-parallax="ctn-down" aria-hidden="true">
+          <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
+        </div>
         <div class="container">
           <div class="grid">
             <div class="loc-info_inner" data-scroll-reveal="w">
@@ -496,6 +505,9 @@ export function renderHomeHtml() {
 
       <!-- SECTION 11: ARCH "THE SITE TO MAKE YOURS" + BUILD YOURS -->
       <section class="section arch theme_on-light make-yours-arch" id="build-yours" data-bg="light">
+        <div class="flower flower--interior" data-parallax="ctn-up" aria-hidden="true">
+          <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
+        </div>
         <div class="container">
           <div class="grid">
             <div class="make-yours_head" data-scroll-reveal="w">
@@ -610,6 +622,12 @@ export function renderHomeHtml() {
       <!-- SECTION 12: CRAFTSMANSHIP TWO-WINDOW ZOOM -->
       <section class="arch-scroll-area theme_on-dark" data-bg="dark" data-craft-section>
         <div class="arch-pin">
+          <div class="flower flower--arch-l" aria-hidden="true">
+            <img src="${assetUrl('media/blossom-1.webp')}" alt="" loading="lazy" />
+          </div>
+          <div class="flower flower--arch-r" aria-hidden="true">
+            <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
+          </div>
           <div class="arch-windows">
             <picture>
               <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/craft-full-m.webp')}" />

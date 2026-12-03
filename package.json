@@ -7,8 +7,6 @@
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview --port 4173 --strictPort",
-        "blender": "blender -b -P blender/build_island_v2.py -- public",
-        "optimize": "gltf-transform optimize blender/out/island-raw.glb public/models/island.glb --compress meshopt --texture-compress webp --texture-size 4096 --flatten false --join false --instance false --palette false --simplify false --prune-attributes false",
         "capture": "node tools/capture.mjs"
     },
     "dependencies": {
