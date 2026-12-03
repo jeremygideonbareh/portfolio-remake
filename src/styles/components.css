@@ -104,6 +104,12 @@
   display: block;
 }
 
+@media screen and (max-width: 991px) {
+  /* Stack the name on phones, the same way the hero title does, so it fits and glides into place */
+  .preloader_name { white-space: normal; }
+  .preloader_script { margin-top: calc(var(--12px) * -1); }
+}
+
 .preloader_bottom {
   display: flex;
   flex-direction: column;

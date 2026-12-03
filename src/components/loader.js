@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
- * Preloader Choreography: Plum screen -> real-load uneven progress (1.6s..4.0s)
- * -> 1.5s arch rise -> 2.4s diveIn + seamless shared-element glide of
+ * Preloader Choreography: Plum screen -> real-load uneven progress (0.7s..1.4s)
+ * -> 0.8s arch rise -> 1.4s diveIn + seamless shared-element glide of
  * JEREMY BAREH + websites directly into the Hero title (zero flicker/jump).
  * --------------------------------------------------------------------------- */
 import {
@@ -60,7 +60,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   if (heroTarget) gsap.set(heroTarget, { opacity: 0 });
   document.querySelectorAll('.hero-s [data-hero-late]').forEach((n) => gsap.set(n, { opacity: 0 }));
 
-  // Failsafe: never trap anyone on loader past 8.5s total
+  // Failsafe: never trap anyone on loader past 5s total
   let finished = false;
   const finishCleanly = () => {
     if (finished) return;
@@ -75,7 +75,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     onRevealRestOfHero?.(false);
   };
   el.querySelector('[data-preloader-skip]')?.addEventListener('click', finishCleanly, { once: true });
-  const failsafe = setTimeout(finishCleanly, 9000);
+  const failsafe = setTimeout(finishCleanly, 5000);
 
   if (visited) {
     // Repeat visit in same session: ERA's shorter version
@@ -90,10 +90,10 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     tl.set(el, { '--arch-w': archStartW, '--arch-y': '104vh' })
       .fromTo(bgA, { opacity: 0 }, { opacity: 0.05, duration: DUR_L, ease: 'Out' })
       .fromTo(bgDecor, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' }, '<')
-      .fromTo(el, { '--arch-w': archStartW, '--arch-y': '104vh' }, { '--arch-w': archMidW, '--arch-y': '15vh', duration: 1.25 * DUR_L, ease: 'InOut' }, '<')
-      .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 2 * DUR_L, ease: 'diveIn' }, '<90%')
+      .fromTo(el, { '--arch-w': archStartW, '--arch-y': '104vh' }, { '--arch-w': archMidW, '--arch-y': '15vh', duration: 0.7, ease: 'InOut' }, '<')
+      .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 1.3, ease: 'diveIn' }, '<90%')
       .add(() => {
-        if (heroBg) gsap.fromTo(heroBg, { scale: heroStartScale }, { scale: 1, duration: 1.25 * DUR_L, ease: 'InOut' });
+        if (heroBg) gsap.fromTo(heroBg, { scale: heroStartScale }, { scale: 1, duration: 0.9, ease: 'InOut' });
         onRevealRestOfHero?.(false);
       }, '<');
     return;
@@ -113,10 +113,10 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   const sourceName = el.querySelector('.preloader_name');
   const sourceScript = el.querySelector('.preloader_script');
 
-  // Real asset readiness (fonts + hero image) clamped between 1.6s and 4.0s
-  const waitFonts = document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2200))]) : Promise.resolve();
+  // Real asset readiness (fonts + hero image) clamped between 0.7s and 1.4s
+  const waitFonts = document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1400))]) : Promise.resolve();
   const waitHeroImg = heroBg && !heroBg.complete
-    ? Promise.race([new Promise((r) => { heroBg.addEventListener('load', r, { once: true }); heroBg.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 2600))])
+    ? Promise.race([new Promise((r) => { heroBg.addEventListener('load', r, { once: true }); heroBg.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 1400))])
     : Promise.resolve();
 
   const tStart = performance.now();
@@ -129,14 +129,14 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   gsap.fromTo(bgA, { opacity: 0 }, { opacity: 0.05, duration: DUR_L, ease: 'Out', delay: 0.3 });
   gsap.fromTo(bgDecor, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out', delay: 0.3 });
 
-  // Progress bar tracks real load with ERA's uneven loaderEase, guaranteed >= 1.6s and <= 4.0s
+  // Progress bar tracks real load with ERA's uneven loaderEase, guaranteed >= 0.7s and <= 1.4s
   const progObj = { p: 0 };
   const progressTw = gsap.fromTo(
     track,
     { yPercent: -100 },
     {
       yPercent: -8,
-      duration: 3.6,
+      duration: 1.4,
       ease: 'loaderEase',
       onUpdate: () => {
         progObj.p = Math.round((1 + gsap.getProperty(track, 'yPercent') / 100) * 100);
@@ -147,14 +147,14 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
 
   await Promise.all([waitFonts, waitHeroImg]);
   const elapsed = (performance.now() - tStart) / 1000;
-  const remainingMin = Math.max(0, 1.6 - elapsed);
+  const remainingMin = Math.max(0, 0.7 - elapsed);
   if (remainingMin > 0) await new Promise((r) => setTimeout(r, remainingMin * 1000));
 
   progressTw.kill();
   await new Promise((resolve) => {
     gsap.to(track, {
       yPercent: 0,
-      duration: 0.35,
+      duration: 0.2,
       ease: 'Out',
       onUpdate: () => {
         const val = Math.round((1 + gsap.getProperty(track, 'yPercent') / 100) * 100);
@@ -164,7 +164,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     });
   });
 
-  // Arch rises over 1.5s, then diveIn over 2.4s while the SAME name & script glide to hero target
+  // Arch rises over 0.8s, then diveIn over 1.4s while the SAME name & script glide to hero target
   const tl = gsap.timeline({
     onComplete: () => {
       clearTimeout(failsafe);
@@ -172,14 +172,14 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     },
   });
 
-  tl.fromTo(el, { '--arch-w': archStartW, '--arch-y': '104vh' }, { '--arch-w': archMidW, '--arch-y': '15vh', duration: 1.5, ease: 'InOut' })
+  tl.fromTo(el, { '--arch-w': archStartW, '--arch-y': '104vh' }, { '--arch-w': archMidW, '--arch-y': '15vh', duration: 0.8, ease: 'InOut' })
     .add(() => {
       // Fade loader chrome (progress, captions, mark) out gently as dive starts
-      gsap.to([el.querySelector('.preloader_top'), el.querySelector('.preloader_bottom')], { opacity: 0, duration: 0.6, ease: 'In' });
+      gsap.to([el.querySelector('.preloader_top'), el.querySelector('.preloader_bottom')], { opacity: 0, duration: 0.3, ease: 'In' });
     }, '<75%')
-    .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 2.4, ease: 'diveIn' }, '<90%')
+    .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 1.4, ease: 'diveIn' }, '<90%')
     .add(() => {
-      if (heroBg) gsap.fromTo(heroBg, { scale: heroStartScale }, { scale: 1, duration: 1.5, ease: 'InOut' });
+      if (heroBg) gsap.fromTo(heroBg, { scale: heroStartScale }, { scale: 1, duration: 0.9, ease: 'InOut' });
 
       // Measure loader name vs hero target and glide the SAME letters seamlessly
       if (sourceName && heroTitleH && sourceWrap) {
@@ -194,7 +194,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
           y: dy,
           scale: sc,
           transformOrigin: 'center center',
-          duration: 1.5,
+          duration: 0.9,
           ease: 'InOut',
         });
       }
@@ -210,7 +210,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
           y: dy,
           scale: sc,
           transformOrigin: 'center center',
-          duration: 1.5,
+          duration: 0.9,
           ease: 'InOut',
         });
       }
@@ -223,5 +223,5 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
         gsap.fromTo(n, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, ease: 'Out', clearProps: 'transform,opacity' });
       });
       onRevealRestOfHero?.(false);
-    }, '<1.45');
+    }, '<0.9');
 }
