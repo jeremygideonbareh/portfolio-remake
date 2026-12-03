@@ -15,9 +15,7 @@
       var d = document.documentElement;
       d.classList.add('js');
       try {
-        var m = localStorage.getItem('motion');
-        var sys = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (m === 'off' || (m !== 'on' && sys)) d.classList.add('reduced');
+        if (localStorage.getItem('motion') === 'off') d.classList.add('reduced');
       } catch (e) {}
     })();
   </script>
@@ -52,20 +50,6 @@
         <span class="l2 preloader_pct">000</span>
         <button type="button" class="l2" data-preloader-skip style="color:rgba(243,243,236,0.9);text-decoration:underline;min-height:44px;padding:0 16px;">Skip intro</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Reduced motion banner (shown only when OS requests reduced motion and user hasn't forced off) -->
-  <div class="motion-banner theme_on-dark" role="region" aria-label="Motion preference" hidden>
-    <p class="p1">Your device prefers reduced motion, so this is the calm version.</p>
-    <div class="motion-banner_actions">
-      <button type="button" class="btn btn--light" data-motion-on data-hover-btn>
-        <span class="btn_label"><span data-hover="text" class="l1">Turn motion on</span></span>
-        <span class="btn_bg"><span data-hover="bg" class="btn_bg_fill"></span></span>
-      </button>
-      <button type="button" class="btn btn--ghost" data-motion-dismiss>
-        <span class="l1">Keep calm</span>
-      </button>
     </div>
   </div>
 

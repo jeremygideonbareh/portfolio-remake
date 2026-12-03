@@ -547,9 +547,6 @@
 html.reduced .flower img {
   animation: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .flower img { animation: none; }
-}
 
 /* Section 6 Sideways Chapter blossoms */
 .flower--loc-info {

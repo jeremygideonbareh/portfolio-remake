@@ -1,11 +1,10 @@
-/* Motion On/Off Preference & OS Reduced-Motion Handling */
-const osReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/* Motion is on by default, even when the OS asks for reduced motion. The footer toggle turns it off. */
 let stored = null;
 try {
   stored = localStorage.getItem('motion');
 } catch {}
 
-export const isReducedMotion = () => stored === 'off' || (stored !== 'on' && osReduced);
+export const isReducedMotion = () => stored === 'off';
 
 export function setMotionPreference(on) {
   try {
@@ -27,16 +26,4 @@ export function initMotionPreferences() {
       btn.addEventListener('click', () => setMotionPreference(reduced));
     }
   });
-
-  if (reduced && osReduced && stored !== 'off') {
-    const banner = document.querySelector('.motion-banner');
-    if (banner) {
-      banner.hidden = false;
-      banner.querySelector('[data-motion-on]')?.addEventListener('click', () => setMotionPreference(true));
-      banner.querySelector('[data-motion-dismiss]')?.addEventListener('click', () => {
-        banner.hidden = true;
-        try { localStorage.setItem('motion', 'off'); } catch {}
-      });
-    }
-  }
 }
