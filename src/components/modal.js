@@ -13,11 +13,11 @@ export function renderContactFormHtml({ idPrefix = 'call', heading = 'Book a cal
         <div class="u-16"></div>
         <p class="p1 text-muted">Tell me what you’re building. I’ll reply within two working days with next steps, a rough timeline and a fixed quote.</p>
       </div>
-      <div>
+      ${compact ? `<div>
         <p class="l2 text-muted">Direct email</p>
         <div class="u-8"></div>
         <button type="button" class="p1" data-copy-email style="text-decoration: underline;">${SITE.email}</button>
-      </div>
+      </div>` : ''}
     </div>
     <div class="${compact ? 'modal_cta_right' : 'contact-form_right'}">
       <form class="jb-form" data-contact-form novalidate>

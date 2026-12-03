@@ -1445,7 +1445,7 @@ html.reduced .flower img {
  * /contact/ PAGE
  * =========================================================================== */
 .contact-hero {
-  padding-top: calc(var(--offset-l) * 3.2);
+  padding-top: clamp(148px, 13vw, 196px);
   padding-bottom: var(--u-160);
 }
 
@@ -1463,6 +1463,24 @@ html.reduced .flower img {
 
 .contact-right {
   grid-column: 5 / 11;
+}
+.contact-right > .grid {
+  row-gap: var(--u-32);
+}
+.contact-form_left,
+.contact-form_right {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.contact-form_left .a2 {
+  padding-bottom: 0.16em;
+}
+.contact-form_right .btn {
+  min-height: 40px;
+}
+/* The scroll marker would run through the form fields */
+body:has([data-page="contact"]) .s-bar-wrap {
+  display: none;
 }
 
 /* ===========================================================================
@@ -1631,4 +1649,8 @@ html.reduced .flower img {
   .proj-similar_grid { grid-template-columns: 1fr; }
 
   .contact-left, .contact-right { grid-column: 1 / 5; }
+  .contact-hero { padding-top: max(148px, 30vw); }
+  .contact-right { margin-top: var(--u-48); }
+  .contact-form_right .btn { min-height: 44px; }
+  .modal_cta_left .a2 { margin-top: 0; }
 }

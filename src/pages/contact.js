@@ -16,7 +16,7 @@ export function renderContactHtml() {
             <div class="contact-left">
               <p class="l1 text-muted" data-scroll-reveal="p">Contact</p>
               <h1 class="h2" data-scroll-reveal="h">Start a project</h1>
-              <p class="p1 text-muted" data-scroll-reveal="p">Based in Shillong, Meghalaya. Working with small businesses, studios and founders directly from first call to launch day.</p>
+              <p class="p1 text-muted" data-scroll-reveal="ctn">Based in Shillong, Meghalaya. Working with small businesses, studios and founders directly from first call to launch day.</p>
               <p class="l2 text-muted">Response time: within two working days</p>
               <div>
                 <a href="mailto:${SITE.email}" class="p1" style="text-decoration:underline;">${SITE.email}</a>
