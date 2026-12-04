@@ -92,7 +92,8 @@ export function mountStory(root, frame) {
 
   let book = null, dead = false, loading = false;
   let W = 1, H = 1, safe = 1, box = { w: 1, h: 1 }, room = null, flatView = null, cover = null;
-  let f = N - 1, dragF = 0, drag = null, shown = -2, key = '', busy = false;
+  let soft = null; // phones: how far the book has opened, flattened and grown, in its own time
+  let f = N - 1, speed = 0, aim = null, dragF = 0, drag = null, shown = -2, key = '', busy = false;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function measure() {
@@ -102,7 +103,7 @@ export function mountStory(root, frame) {
     const k = Math.max(W / PHOTO.w, H / PHOTO.h);
     box = { w: PHOTO.w * k, h: PHOTO.h * k };
     Object.assign(media.style, { width: `${box.w}px`, height: `${box.h}px`, left: `${(W - box.w) / 2}px`, top: `${(H - box.h) / 2}px` });
-    if (W >= BREAKPOINT) {
+    if (W >= BREAKPOINT || (W > H && H < 520)) { // also a phone held sideways
       room = { cx: W * 0.655, cy: H * 0.565, s: Math.min((H * 0.7) / 1.6, (W * 0.46) / 1.5) };
       cover = { cx: W * 0.655, cy: H * 0.53, s: Math.min(H * 0.6, W * 0.36) };
     } else {
@@ -140,9 +141,10 @@ export function mountStory(root, frame) {
   }
 
   const goTo = (i) => {
+    if (W < BREAKPOINT && i >= 0 && i < N) aim = { i, until: performance.now() + 1800 }; // turn the page now, the scroll follows
     const y = sec.getBoundingClientRect().top + window.scrollY + stageAt(Math.max(0, Math.min(N - 1, i))) * H;
     const lenis = getLenis();
-    if (lenis) lenis.scrollTo(y, { duration: 1.5 });
+    if (lenis) lenis.scrollTo(y, { duration: W < BREAKPOINT ? 1.1 : 1.5 });
     else window.scrollTo({ top: y, behavior: 'smooth' });
   };
 
@@ -165,6 +167,7 @@ export function mountStory(root, frame) {
     const r = sec.getBoundingClientRect();
     if (sec.classList.contains('is-static')) return;
     if (r.top > H * 1.2 || r.bottom < -H * 0.2) {
+      soft = null;
       if (key !== 'off') { key = 'off'; document.body.classList.remove('in-story'); canvas.style.visibility = 'hidden'; wait.style.visibility = 'hidden'; if (frame) frame.style.visibility = ''; }
       return;
     }
@@ -173,26 +176,62 @@ export function mountStory(root, frame) {
     document.body.classList.toggle('in-story', p > 0.2 && p < STORY_LENGTH);
 
     // where in the book are we
+    let flat = clamp01((p - PAGES) / FLAT);
+    let grow = clamp01((p - PAGES - FLAT) / GROW);
+    let open = clamp01((p - ENTER) / OPEN);
+    const enter = clamp01(p / ENTER);
+    let opening = open >= 0.6, flattening = flat > 0.12;
+    const phone = W < BREAKPOINT;
+    if (phone) {
+      // Like the pages: the scroll says when, then the book opens or lies flat in one go
+      opening = open > 0.4;
+      flattening = flat > 0.35;
+      const to = { open: opening ? 1 : 0, flat: flattening ? 1 : 0, grow };
+      const step = (a, b, t) => a + Math.max(-dt / t, Math.min(dt / t, b - a));
+      if (!soft || !on) soft = to;
+      else {
+        soft = { ...soft };
+        soft.grow = soft.flat < 1 ? 0 : Math.abs(grow - soft.grow) < 0.002 ? grow : soft.grow + (grow - soft.grow) * (1 - Math.exp(-dt * 14));
+        if (soft.grow === 0) soft.flat = step(soft.flat, to.flat, 0.8);
+        if (soft.flat === 0) soft.open = step(soft.open, to.open, 0.75);
+      }
+      ({ open, flat, grow } = soft);
+    }
+
+    // and on which page
     const pb = p - ENTER - OPEN;
     const slot = HOLD + TURN;
     const i = Math.max(0, Math.min(N - 1, Math.floor(pb / slot)));
     const turn = i < N - 1 ? clamp01((pb - i * slot - HOLD) / TURN) : 0;
-    const pos = pb <= 0 ? 0 : i + smooth(turn);
-    const flat = clamp01((p - PAGES) / FLAT);
-    const grow = clamp01((p - PAGES - FLAT) / GROW);
-    const open = clamp01((p - ENTER) / OPEN);
-    const enter = clamp01(p / ENTER);
+    let pos = pb <= 0 ? 0 : i + smooth(turn);
+    if (phone) {
+      // A flick can stop anywhere, so pages turn whole: past halfway the next room opens by itself
+      pos = Math.round(pos);
+      if (aim && (pos === aim.i || performance.now() > aim.until || pb <= 0 || p > PAGES)) aim = null;
+      if (aim) pos = aim.i;
+      if (flat > 0.05) pos = N - 1; // the last page lies down and gets up before any other turns
+      else if (open < 0.9) pos = 0;
+    }
 
     const settled = flat > 0 || open < 1;
     if (!drag) dragF *= Math.exp(-dt * 6);
     if (Math.abs(dragF) < 0.0005) dragF = 0;
     const want = Math.max(0, Math.min(N - 1, N - 1 - pos - dragF));
-    f += (want - f) * (1 - Math.exp(-dt * (settled ? 16 : 10)));
-    if (Math.abs(want - f) < 0.0004) f = want;
+    if (phone && !drag && !settled) {
+      // about 0.8 seconds a page, easing in and out, however fast the scroll was
+      const k = 7.5;
+      speed = Math.max(-3.4, Math.min(3.4, speed + (k * k * (want - f) - 2 * k * speed) * dt));
+      f += speed * dt;
+      if (Math.abs(want - f) < 0.0006 && Math.abs(speed) < 0.01) { f = want; speed = 0; }
+    } else {
+      f += (want - f) * (1 - Math.exp(-dt * (settled ? 16 : 10)));
+      if (Math.abs(want - f) < 0.0004) f = want;
+      speed = 0;
+    }
     ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 5));
     ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 5));
 
-    setText(!on || enter < 0.76 || flat > 0.12 ? (flat > 0.12 ? N : -2) : open < 0.6 ? -1 : Math.round(pos));
+    setText(!on || enter < 0.76 || flattening ? (flattening ? N : -2) : !opening ? -1 : Math.round(pos));
     grab.style.pointerEvents = open === 1 && flat === 0 ? 'auto' : 'none';
 
     // the hills take over from the flat painting
@@ -254,7 +293,10 @@ export function mountStory(root, frame) {
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
     grab.classList.remove('is-down');
-    if (e.type !== 'pointercancel' && Math.abs(dragF) > 0.14) goTo(Math.max(0, shown) + Math.sign(dragF));
+    if (e.type !== 'pointercancel' && Math.abs(dragF) > 0.14) {
+      goTo(Math.max(0, Math.min(N - 1, Math.max(0, shown) + Math.sign(dragF))));
+      if (aim) dragF = 0; // the page carries on from where the finger left it
+    }
   };
   const hover = (e) => { if (e.pointerType === 'mouse') { ptr.tx = (e.clientX / W) * 2 - 1; ptr.ty = (e.clientY / H) * 2 - 1; } };
   const keys = (e) => {

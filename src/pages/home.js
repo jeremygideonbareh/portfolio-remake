@@ -739,21 +739,13 @@ export function mountHomePage(root) {
         tl.to(heroBg, { y: -panDist, ease: 'Ease', duration: 0.45 }, 0)
           .to(heroCopy, { y: -(panDist * 1.25), opacity: 0, ease: 'Ease', duration: 0.45 }, 0)
           .to(heroBg, { scale: 2, transformOrigin: '50% 75%', ease: 'In', duration: 0.55 }, 0.45);
+        ScrollTrigger.create({ trigger: heroSection, start: 'top top', end: 'bottom bottom', pin: heroPin, pinSpacing: false });
       });
       mm.add(`(max-width: ${BREAKPOINT - 1}px)`, () => {
-        gsap.to(heroBg, {
-          scale: 1.5,
-          transformOrigin: '50% 75%',
-          ease: 'In',
-          scrollTrigger: { trigger: heroSection, start: 'top top', end: 'bottom bottom', scrub: true },
-        });
-      });
-      ScrollTrigger.create({
-        trigger: heroSection,
-        start: 'top top',
-        end: 'bottom bottom',
-        pin: heroPin,
-        pinSpacing: false,
+        // Phones hold the hero with CSS (position: sticky), which never jumps on iPhones
+        gsap.timeline({ scrollTrigger: { trigger: heroSection, start: 'top top', end: 'bottom bottom', scrub: true } })
+          .to(heroBg, { scale: 1.36, transformOrigin: '50% 75%', ease: 'power1.in', duration: 1 }, 0)
+          .to(heroCopy, { yPercent: -14, opacity: 0, ease: 'power1.in', duration: 0.62 }, 0.1);
       });
       cleanups.push(() => mm.revert());
     }
@@ -908,10 +900,11 @@ export function mountHomePage(root) {
   // 9. Short Statement Scale Reveal (0.75 -> 1)
   const shortSec = root.querySelector('[data-short-statement]');
   if (shortSec && !reduced) {
+    const phone = window.innerWidth < BREAKPOINT;
     gsap.fromTo(
       shortSec.querySelector('.loc-info_inner'),
-      { opacity: 0, scale: 0.75 },
-      { opacity: 1, scale: 1, ease: 'none', scrollTrigger: { trigger: shortSec, start: 'top 30%', end: 'bottom bottom', scrub: 0.5 } }
+      { opacity: phone ? 0.4 : 0, scale: phone ? 0.9 : 0.75 },
+      { opacity: 1, scale: 1, ease: 'none', scrollTrigger: { trigger: shortSec, start: phone ? 'top 70%' : 'top 30%', end: phone ? 'top 15%' : 'bottom bottom', scrub: phone ? true : 0.5 } }
     );
   }
 
@@ -975,17 +968,20 @@ export function mountHomePage(root) {
   });
 
   if (amenSec && amenStage && !reduced) {
-    ScrollTrigger.create({
-      trigger: amenSec,
-      start: 'top top',
-      end: 'bottom bottom',
-      pin: amenSec.querySelector('.amen-pin'),
-      pinSpacing: false,
-    });
+    const phone = window.innerWidth < BREAKPOINT; // held with CSS there, like the hero
+    if (!phone) {
+      ScrollTrigger.create({
+        trigger: amenSec,
+        start: 'top top',
+        end: 'bottom bottom',
+        pin: amenSec.querySelector('.amen-pin'),
+        pinSpacing: false,
+      });
+    }
     gsap.fromTo(
       amenStage,
       { scale: 1, opacity: 1 },
-      { ...(window.innerWidth < BREAKPOINT ? { scale: 1.12, opacity: 0.55 } : { scale: 2, opacity: 0 }), ease: 'In', scrollTrigger: { trigger: amenSec, start: '60% top', end: 'bottom bottom', scrub: true } }
+      { ...(phone ? { scale: 1.12, opacity: 0.55 } : { scale: 2, opacity: 0 }), ease: phone ? 'power1.in' : 'In', scrollTrigger: { trigger: amenSec, start: phone ? '24% top' : '60% top', end: phone ? 'bottom 60%' : 'bottom bottom', scrub: true } }
     );
   }
 
@@ -1048,6 +1044,9 @@ export function mountHomePage(root) {
         .to(winR, { opacity: 0, xPercent: 26, scale: 1.45, ease: 'InOut', duration: 0.45 }, 0.40)
         .fromTo(fullImg, { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.12, ease: 'InOut', duration: 0.55 }, 0.42);
     });
+    mm.add(`(max-width: ${BREAKPOINT - 1}px)`, () => {
+      gsap.fromTo(fullImg, { scale: 1.14, transformOrigin: '50% 88%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: craftSec, start: 'top bottom', end: 'bottom 75%', scrub: true } });
+    });
     cleanups.push(() => mm.revert());
   }
 
@@ -1099,12 +1098,12 @@ export function mountHomePage(root) {
       gsap.fromTo(
         closingSec,
         { clipPath: 'inset(0% 0% 0% 0% round 0px)' },
-        { clipPath: 'inset(6% 28% 18% 28% round 16px)', ease: 'none', scrollTrigger: { trigger: footerWrap, start: 'top 95%', end: 'bottom bottom', scrub: 0.5 } }
+        { clipPath: 'inset(6% 28% 18% 28% round 16px)', ease: 'none', scrollTrigger: { trigger: footerWrap, start: 'top 95%', end: 'bottom bottom', scrub: true } }
       );
       gsap.fromTo(
         footerInner,
-        { scale: 0.85, opacity: 0 },
-        { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: footerWrap, start: 'top 90%', end: 'bottom bottom', scrub: 0.5 } }
+        { scale: 0.92, opacity: 0.2 },
+        { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: footerWrap, start: 'top 90%', end: 'top 35%', scrub: true } }
       );
     });
     cleanups.push(() => mm.revert());

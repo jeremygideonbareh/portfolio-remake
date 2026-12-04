@@ -1476,8 +1476,9 @@ body:has([data-page="contact"]) .s-bar-wrap {
  * =========================================================================== */
 @media screen and (max-width: 991px) {
   .hero-scroll-area {
-    height: calc(var(--100svh) * 3.231);
+    height: calc(var(--100svh) * 2.35);
   }
+  .hero-w, .amen-pin { position: sticky; top: 0; }
   .hero-w_bg-inner {
     height: 100vh;
   }
@@ -1501,11 +1502,9 @@ body:has([data-page="contact"]) .s-bar-wrap {
     min-height: 91.71vh;
     padding: var(--u-64) 0;
   }
-  [data-slider="reasons"] {
-    min-height: 100vh;
-  }
+  [data-slider="reasons"],
   [data-slider="what"] {
-    min-height: 91.71vh;
+    min-height: 82vh;
   }
   .slider-shell { grid-template-columns: minmax(0, 1fr); }
   .slider-stage, .slider-progress, .slider-nav { grid-column: 1 / -1; }
@@ -1514,9 +1513,14 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .slider-nav { flex-wrap: wrap; gap: var(--u-16); }
   .slider-dots { flex-wrap: wrap; gap: 0 4px; margin-left: calc(var(--u-12) * -1); }
 
+  /* As tall as the words need */
   .quote-w {
-    height: 46.21vh;
+    height: auto;
+    min-height: 76vh;
+    padding: var(--u-96) 0;
   }
+  .quote-w blockquote { font-size: clamp(30px, 9.4vw, 60px); }
+  .quote-w .a2 { margin-top: 0; }
   .quote-w_inner { grid-column: 1 / 5; }
 
   .loc-scroll-area {
@@ -1578,7 +1582,7 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .loc-info_inner { grid-column: 1 / 5; }
 
   .amen-scroll-area {
-    height: 273.1vh;
+    height: 190vh;
   }
   .amen-media-layer { inset: 0 0 auto; height: 41%; }
   .amen-slide-bg::after { background: linear-gradient(to top, var(--c-plum) 0%, rgba(52, 12, 36, 0) 38%); }
@@ -1623,7 +1627,7 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .faq-item { grid-column: 1 / 5; }
 
   .closing-call {
-    height: 122.63vh;
+    height: max(122.63vh, 620px);
   }
 
   .work-hero_top, .work-controls, .work-grid { grid-column: 1 / 5; }
@@ -1641,4 +1645,24 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .contact-right { margin-top: var(--u-48); }
   .contact-form_right .btn { min-height: 44px; }
   .modal_cta_left .a2 { margin-top: 0; }
+}
+
+/* ===========================================================================
+ * PHONE HELD SIDEWAYS
+ * =========================================================================== */
+@media screen and (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  .hero-w_ctn { padding-top: 92px; padding-bottom: 16px; }
+  .hero-w .wordmark_name { font-size: 21vh; }
+  .hero-w .wordmark_sub { font-size: 12vh; }
+  .hero_line_w { flex-direction: row; margin-top: 12px; }
+  .hero-w .btn-circle { width: 104px; height: 104px; padding: 12px; }
+
+  .flower--apart-info { display: none; }
+
+  .amen-scroll-area, .amen-pin, .amen-stage { height: auto; }
+  .amen-pin { position: relative; }
+  .amen-media-layer { inset: 0 0 0 42%; height: auto; }
+  .amen-slide-bg::after { background: linear-gradient(90deg, var(--c-plum) 0%, rgba(52, 12, 36, 0) 46%); }
+  .amen-ui { height: auto; padding-top: 72px; padding-bottom: calc(var(--u-160) + 40px); }
+  .amen-detail { max-width: 52%; }
 }

@@ -187,3 +187,10 @@ body.in-story :is(.s-down, .s-bar-wrap) { opacity: 0 !important; visibility: hid
 .story.is-static .story_hills-media { inset: 0; width: auto !important; height: auto !important; left: 0 !important; top: 0 !important; }
 .story.is-static .story_hills-media img { object-fit: cover; }
 .story.is-static [data-story-painted] { display: none; }
+
+/* Phone held sideways: words on the left, book on the right, as on a desktop */
+@media screen and (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  .story:not(.is-static) .story_texts { right: auto; top: 46%; bottom: auto; width: 36vw; min-height: 0; transform: translateY(-50%); }
+  .story:not(.is-static) .story_nav { right: auto; bottom: 20px; }
+  .story:not(.is-static) .story_arrows { display: none; }
+}

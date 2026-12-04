@@ -19,6 +19,13 @@ export const DUR_L = 1.2;
 export const STAGGER = 0.1;
 export const DELAY_REVEAL = 0.3;
 
+/* A thumb flick passes most of a screen in under a second, so on phones reveals start at once,
+   run a little shorter, and long headings never take longer than short ones to write out. */
+const onPhone = () => window.innerWidth < BREAKPOINT;
+const revealDelay = (d) => d ?? (onPhone() ? 0 : DELAY_REVEAL);
+const revealDur = () => (onPhone() ? 0.85 : DUR_L);
+const letterStep = (step, count) => (onPhone() ? Math.min(step * 0.6, 0.5 / Math.max(1, count)) : step);
+
 CustomEase.create('InOut', '0.75,0,0.25,1');
 CustomEase.create('Out', '0.25,1,0.5,1');
 CustomEase.create('In', '0.5,0,0.75,0');
@@ -134,7 +141,7 @@ export function animateTextA(target, mode, delayOverride) {
       gsap.fromTo(
         el._split.chars,
         { opacity: 0, rotateX: 90, x: '10rem', transformOrigin: 'center bottom' },
-        { opacity: 1, rotateX: 0, x: '0rem', duration: DUR_L, delay: (delayOverride ?? DELAY_REVEAL) + offset, stagger: STAGGER, ease: 'Out', overwrite: true }
+        { opacity: 1, rotateX: 0, x: '0rem', duration: revealDur(), delay: revealDelay(delayOverride) + offset, stagger: letterStep(STAGGER, el._split.chars.length), ease: 'Out', overwrite: true }
       );
     } else if (mode === 'hide') {
       gsap.to(el._split.chars, {
@@ -167,7 +174,7 @@ export function animateTextH(target, mode, delayOverride) {
       gsap.fromTo(
         el._split.chars,
         { opacity: 0, yPercent: 50, rotateY: 90 },
-        { opacity: 1, yPercent: 0, rotateY: 0, duration: DUR_L, delay: (delayOverride ?? DELAY_REVEAL) + offset, stagger: 0.5 * STAGGER, ease: 'Out', overwrite: true }
+        { opacity: 1, yPercent: 0, rotateY: 0, duration: revealDur(), delay: revealDelay(delayOverride) + offset, stagger: letterStep(0.5 * STAGGER, el._split.chars.length), ease: 'Out', overwrite: true }
       );
     } else if (mode === 'hide') {
       gsap.to(el._split.chars, {
@@ -201,7 +208,7 @@ export function animateTextP(target, mode, delayOverride) {
         el._split.lines,
         { yPercent: 110 },
         {
-          yPercent: 0, duration: DUR_L, delay: (delayOverride ?? DELAY_REVEAL) + offset, stagger: STAGGER, ease: 'Out', overwrite: true,
+          yPercent: 0, duration: revealDur(), delay: revealDelay(delayOverride) + offset, stagger: onPhone() ? 0.06 : STAGGER, ease: 'Out', overwrite: true,
           // back to plain text, so it re-wraps when the screen turns or resizes
           onComplete: () => { el._split?.revert(); el._split = null; },
         }
@@ -226,7 +233,7 @@ export function animateCtn(target, mode, delayOverride) {
   }
   const dist = window.innerWidth >= BREAKPOINT ? '3.333rem' : '11.54rem';
   if (mode === 'reveal') {
-    gsap.fromTo(els, { opacity: 0, y: dist }, { opacity: 1, y: '0rem', duration: DUR_L, delay: delayOverride ?? DELAY_REVEAL, stagger: STAGGER, ease: 'Out', overwrite: true });
+    gsap.fromTo(els, { opacity: 0, y: dist }, { opacity: 1, y: '0rem', duration: revealDur(), delay: revealDelay(delayOverride), stagger: STAGGER, ease: 'Out', overwrite: true });
   } else if (mode === 'hide') {
     gsap.to(els, { opacity: 0, y: '0rem', duration: DUR_S, delay: delayOverride ?? 0, stagger: 0.5 * STAGGER, ease: 'In', overwrite: true });
   } else if (mode === 'initial') {
@@ -243,7 +250,7 @@ export function animateLine(target, mode, delayOverride) {
     return;
   }
   if (mode === 'reveal') {
-    gsap.fromTo(els, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: DUR_L, delay: delayOverride ?? DELAY_REVEAL, stagger: STAGGER, ease: 'Out', overwrite: true });
+    gsap.fromTo(els, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: revealDur(), delay: revealDelay(delayOverride), stagger: STAGGER, ease: 'Out', overwrite: true });
   } else if (mode === 'hide') {
     gsap.to(els, { clipPath: 'inset(100% 0% 0% 0%)', duration: DUR_S, delay: delayOverride ?? 0, stagger: 0.5 * STAGGER, ease: 'In', overwrite: true });
   } else if (mode === 'initial') {
@@ -262,8 +269,8 @@ export function animateSlide(target, mode, delayOverride) {
     return;
   }
   if (mode === 'reveal') {
-    gsap.fromTo(els, { clipPath: 'polygon(100% 0%, 100% 0%, 101% 100%, 125% 100%)' }, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: DUR_L, delay: delayOverride ?? DELAY_REVEAL, ease: 'InOut', overwrite: true });
-    gsap.fromTo(children, { scale: 1.5, xPercent: 25 }, { scale: 1, xPercent: 0, duration: DUR_L, delay: delayOverride ?? DELAY_REVEAL, ease: 'InOut', overwrite: true });
+    gsap.fromTo(els, { clipPath: 'polygon(100% 0%, 100% 0%, 101% 100%, 125% 100%)' }, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: revealDur(), delay: revealDelay(delayOverride), ease: onPhone() ? 'Out' : 'InOut', overwrite: true });
+    gsap.fromTo(children, { scale: 1.5, xPercent: 25 }, { scale: 1, xPercent: 0, duration: revealDur() + (onPhone() ? 0.25 : 0), delay: revealDelay(delayOverride), ease: onPhone() ? 'Out' : 'InOut', overwrite: true });
   } else if (mode === 'hide') {
     gsap.fromTo(els, { clipPath: 'polygon(0% 0%, 100% 0%, 125% 100%, 0% 100%)' }, { clipPath: 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)', duration: DUR_L, delay: delayOverride ?? 0, ease: 'InOut', overwrite: true });
     gsap.to(children, { scale: 1.5, xPercent: -25, duration: DUR_L, delay: delayOverride ?? 0, ease: 'InOut', overwrite: true });
@@ -302,7 +309,8 @@ export function initScrollElementsReveal(root = document) {
   function reveal(kind, fn, nodes) {
     const groups = new Map();
     nodes.forEach((el) => {
-      const trig = el.closest('[data-scroll-reveal="w"]') || el;
+      // Blocks stack on phones, so each piece waits until it is on screen itself
+      const trig = onPhone() ? el : el.closest('[data-scroll-reveal="w"]') || el;
       if (!groups.has(trig)) groups.set(trig, []);
       groups.get(trig).push(el);
     });
@@ -310,11 +318,11 @@ export function initScrollElementsReveal(root = document) {
       gsap.set(items, { visibility: 'visible' });
       fn(items, 'initial');
       const isFirstHor = trig.hasAttribute('data-hor-first');
-      const horHost = isFirstHor ? null : trig.closest('[data-scroll-horizontal]');
+      const horHost = isFirstHor || onPhone() ? null : trig.closest('[data-scroll-horizontal]');
       ScrollTrigger.create({
         trigger: trig,
         containerAnimation: horHost?._horizontalTween,
-        start: horHost ? 'left bottom' : isFirstHor ? 'top 96%' : 'top 88%',
+        start: onPhone() ? 'clamp(top 94%)' : horHost ? 'left bottom' : isFirstHor ? 'top 96%' : 'top 88%',
         once: true,
         onEnter: () => fn(items, 'reveal', isFirstHor ? 0.05 : undefined),
       });

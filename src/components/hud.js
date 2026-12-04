@@ -140,7 +140,7 @@ export function initThemeChange(root = document) {
     if (!sections.length) return;
     hudTargets.forEach((hud) => {
       const hr = hud.getBoundingClientRect();
-      const cy = hr.top + hr.height / 2;
+      const cy = hr.bottom < 0 ? 46 : hr.top + hr.height / 2; // slipped away on phones: use where it comes back to
       const cx = hr.left + hr.width / 2;
       let matched = null;
       for (const sec of sections) {
@@ -257,7 +257,25 @@ export function initMobileMenu() {
   });
 }
 
+/* On phones the logo and menu slip away while reading down, and come back on the way up */
+function initHudHide() {
+  if (window.__jbHudHide) return;
+  window.__jbHudHide = true;
+  const root = document.documentElement;
+  let last = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const end = y + window.innerHeight > root.scrollHeight - 80;
+    if (window.innerWidth >= BREAKPOINT || y < window.innerHeight * 0.5 || end) { root.classList.remove('hud-away'); last = y; return; }
+    if (Math.abs(y - last) < 10) return; // ignore tiny wobbles
+    root.classList.toggle('hud-away', y > last);
+    last = y;
+  }, { passive: true });
+}
+
 export function refreshHudForPage(root = document) {
+  initHudHide();
+  document.documentElement.classList.remove('hud-away');
   initThemeChange(root);
   initScrollBar();
   initLogoRotation();
