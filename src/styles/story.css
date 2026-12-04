@@ -1,0 +1,177 @@
+/* ---------------------------------------------------------------------------
+ * "How we work" pop-up sketchbook (src/story)
+ * --------------------------------------------------------------------------- */
+.story {
+  position: relative;
+  z-index: 2;
+  height: calc((var(--story-len) + 1) * var(--100svh));
+  margin-top: calc(var(--100svh) * -1); /* the stage waits over the end of the sideways chapter */
+  color: var(--c-ink);
+  pointer-events: none;
+}
+.story_stage {
+  position: sticky;
+  top: 0;
+  height: var(--100svh);
+  overflow: hidden;
+}
+.story_canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.story_grab {
+  position: absolute;
+  z-index: 2;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.story_grab.is-down { cursor: grabbing; }
+
+.story_ui {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100svh;
+  padding: 0 var(--offset-r) 0 var(--offset-l);
+  pointer-events: none;
+}
+.story_texts {
+  position: absolute;
+  left: calc(var(--offset-l) + var(--48px));
+  top: 50%;
+  width: 29vw;
+  transform: translateY(-58%);
+  display: grid;
+}
+.story_text {
+  grid-area: 1 / 1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--u-16);
+}
+.story_text > * {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-in);
+}
+.story_text.is-past > * { transform: translateY(-28px); }
+.story_text.is-on > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s ease, transform 0.9s var(--ease-out);
+}
+.story_text.is-on > :nth-child(1) { transition-delay: 0.16s; }
+.story_text.is-on > :nth-child(2) { transition-delay: 0.22s; }
+.story_text.is-on > :nth-child(3) { transition-delay: 0.3s; }
+.story_text .p1 { max-width: 34ch; }
+
+.story_nav {
+  position: absolute;
+  left: calc(var(--offset-l) + var(--48px));
+  bottom: var(--u-64);
+  display: flex;
+  align-items: center;
+  gap: var(--u-48);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s 0.4s;
+}
+.story_nav.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.4s ease;
+}
+.story_steps { display: flex; gap: var(--u-24); }
+.story_step {
+  position: relative;
+  padding: var(--u-12) 0;
+  color: var(--ink-60);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.story_step::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(var(--u-12) - 4px) 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out);
+}
+.story_step:hover, .story_step.is-on { color: var(--c-ink); }
+.story_step.is-on::after { transform: scaleX(1); }
+.story_arrows { display: flex; gap: var(--u-8); }
+.story_arrows .btn-ico:disabled { opacity: 0.35; pointer-events: none; }
+
+/* The page's scroll hint and marker step aside for the book's own controls */
+.s-down, .s-bar-wrap { transition: opacity 0.35s ease, visibility 0.35s; }
+body.in-story :is(.s-down, .s-bar-wrap) { opacity: 0 !important; visibility: hidden; }
+
+/* The hills the last page turns into */
+.story_hills {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.story_hills-media { position: absolute; will-change: transform; }
+.story_hills-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.story_hills .loc-w_caption { position: absolute; inset: 0; height: auto; }
+
+@media screen and (max-width: 991px) {
+  .story_texts {
+    left: var(--offset-l);
+    right: var(--offset-r);
+    top: auto;
+    bottom: calc(var(--u-32) + 64px);
+    width: auto;
+    transform: none;
+    min-height: 168px;
+  }
+  .story_text { align-self: start; gap: 8px; }
+  .story_text .p1 { max-width: 46ch; }
+  .story_nav {
+    left: var(--offset-l);
+    right: var(--offset-r);
+    bottom: var(--u-32);
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .story_steps { gap: clamp(8px, 2.6vw, 20px); }
+  .story_step { letter-spacing: 0.02em; min-height: 44px; }
+  .story_arrows .btn-ico { flex: none; }
+  .story_hills .c1 { letter-spacing: 0.1em; white-space: nowrap; }
+}
+@media screen and (max-width: 599px) {
+  /* swiping turns the page here, so the steps get the full width */
+  .story_arrows { display: none; }
+  .story_steps { width: 100%; justify-content: space-between; }
+}
+
+/* Motion off, or no WebGL: the five steps as a plain list, then the hills */
+.story.is-static { height: auto; margin-top: 0; pointer-events: auto; }
+.story.is-static .story_stage { position: relative; height: auto; display: flex; flex-direction: column; }
+.story.is-static :is(.story_canvas, .story_grab, .story_nav) { display: none; }
+.story.is-static .story_ui { position: static; order: -1; height: auto; padding: var(--u-96) var(--offset-r) var(--u-96) var(--offset-l); }
+.story.is-static .story_texts { position: static; width: auto; transform: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--u-48) var(--u-32); }
+.story.is-static .story_text { grid-area: auto; align-self: start; }
+.story.is-static .story_text.is-intro { grid-column: 1 / -1; }
+.story.is-static .story_text > * { opacity: 1; transform: none; }
+.story.is-static .story_text:not(.is-intro) .h3 { font-size: var(--h4-size); }
+.story.is-static .story_hills { position: relative; inset: auto; height: 100vh; visibility: visible; }
+.story.is-static .story_hills-media { inset: 0; width: auto !important; height: auto !important; left: 0 !important; top: 0 !important; }
+.story.is-static .story_hills-media img { object-fit: cover; }
+.story.is-static [data-story-painted] { display: none; }

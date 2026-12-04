@@ -92,7 +92,7 @@ export function initScrollBar() {
       updateProgress(p);
       const sDown = document.querySelector('.s-down');
       if (sDown) {
-        sDown.style.opacity = p > 0.88 ? '0' : '1';
+        sDown.style.opacity = window.scrollY > window.innerHeight * 1.5 ? '0' : '1'; // a hint for the first screens only
         sDown.style.transition = 'opacity 0.35s ease';
       }
     }, { passive: true });
@@ -146,8 +146,7 @@ export function initThemeChange(root = document) {
       for (const sec of sections) {
         const sr = sec.getBoundingClientRect();
         if (cy >= sr.top && cy <= sr.bottom && cx >= sr.left - 4 && cx <= sr.right + 4) {
-          matched = sec;
-          if (sec.classList.contains('hero-scroll-area')) break; // hero wins until user leaves it
+          matched = sec; // later sections slide over earlier ones
         }
       }
       if (matched) setHudTheme(hud, matched.dataset.bg || 'light');

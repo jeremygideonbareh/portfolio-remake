@@ -18,16 +18,16 @@
 
   /* Opacity ramps derived from core palette via color-mix / explicit fallbacks */
   --ink-100: var(--c-ink);
-  --ink-60: color-mix(in srgb, var(--c-ink) 60%, transparent);
-  --ink-30: color-mix(in srgb, var(--c-ink) 30%, transparent);
-  --ink-10: color-mix(in srgb, var(--c-ink) 10%, transparent);
+  --ink-60: color-mix(in srgb, var(--c-ink) 78%, transparent);
+  --ink-30: color-mix(in srgb, var(--c-ink) 45%, transparent);
+  --ink-10: color-mix(in srgb, var(--c-ink) 14%, transparent);
   --ink-05: color-mix(in srgb, var(--c-ink) 5%, transparent);
 
   --bg-100: var(--c-bg);
-  --bg-60: color-mix(in srgb, var(--c-bg) 60%, transparent);
-  --bg-30: color-mix(in srgb, var(--c-bg) 30%, transparent);
-  --bg-10: color-mix(in srgb, var(--c-bg) 10%, transparent);
-  --bg-05: color-mix(in srgb, var(--c-bg) 5%, transparent);
+  --bg-60: color-mix(in srgb, var(--c-bg) 82%, transparent);
+  --bg-30: color-mix(in srgb, var(--c-bg) 42%, transparent);
+  --bg-10: color-mix(in srgb, var(--c-bg) 16%, transparent);
+  --bg-05: color-mix(in srgb, var(--c-bg) 6%, transparent);
 
   --white-100: var(--c-white);
   --white-80: rgba(255, 255, 255, 0.8);
@@ -110,6 +110,7 @@
   /* Fonts (self-hosted open-license matches) */
   --font-display: "Instrument Serif", Georgia, serif;
   --font-accent: "Great Vibes", Georgia, serif;
+  --font-name: "Cormorant", Georgia, serif;
   --font-body: "Archivo Variable", system-ui, -apple-system, sans-serif;
 
   /* Type Scale (desktop >= 992px) */
@@ -145,25 +146,25 @@
   --a2-lh: 100%;
   --a2-ls: 0em;
 
-  --p1-size: calc(13rem / var(--scale-ratio));
-  --p1-lh: 138.462%;
-  --p1-ls: -0.024em;
+  --p1-size: clamp(15px, calc(15rem / var(--scale-ratio)), 19px);
+  --p1-lh: 155%;
+  --p1-ls: -0.01em;
 
-  --p2-size: calc(11rem / var(--scale-ratio));
-  --p2-lh: 145.455%;
-  --p2-ls: -0.024em;
+  --p2-size: clamp(13.5px, calc(13.5rem / var(--scale-ratio)), 16px);
+  --p2-lh: 150%;
+  --p2-ls: -0.008em;
 
-  --l1-size: calc(11rem / var(--scale-ratio));
-  --l1-lh: 145.455%;
-  --l1-ls: 0.048em;
+  --l1-size: clamp(11.5px, calc(11.5rem / var(--scale-ratio)), 14px);
+  --l1-lh: 140%;
+  --l1-ls: 0.06em;
 
-  --l2-size: calc(9rem / var(--scale-ratio));
-  --l2-lh: 133.333%;
-  --l2-ls: 0.32em;
+  --l2-size: clamp(11px, calc(10.5rem / var(--scale-ratio)), 13px);
+  --l2-lh: 135%;
+  --l2-ls: 0.22em;
 
-  --c1-size: calc(25rem / var(--scale-ratio));
-  --c1-lh: 112%;
-  --c1-ls: 0.8em;
+  --c1-size: clamp(16px, calc(25rem / var(--scale-ratio)), 28px);
+  --c1-lh: 120%;
+  --c1-ls: 0.45em;
 
   /* Motion Tokens */
   --dur-s: 0.4s;
@@ -201,20 +202,21 @@
     --u-160: var(--96px);
     --u-272: var(--120px);
 
-    --h1-size: calc(96rem / var(--scale-ratio));
-    --h1-lh: 91.667%;
-    --h2-size: calc(73rem / var(--scale-ratio));
-    --h2-lh: 87.671%;
-    --h3-size: calc(56rem / var(--scale-ratio));
-    --h3-lh: 92.857%;
-    --h4-size: calc(40rem / var(--scale-ratio));
-    --h4-lh: 100%;
-    --h5-size: calc(28rem / var(--scale-ratio));
-    --h6-size: calc(28rem / var(--scale-ratio));
-    --a1-size: calc(96rem / var(--scale-ratio));
-    --a2-size: calc(72rem / var(--scale-ratio));
-    --c1-size: calc(19rem / var(--scale-ratio));
-    --c1-lh: 126.316%;
+    --h1-size: clamp(48px, calc(96rem / var(--scale-ratio)), 90px);
+    --h1-lh: 92%;
+    --h2-size: clamp(38px, calc(73rem / var(--scale-ratio)), 68px);
+    --h2-lh: 90%;
+    --h3-size: clamp(30px, calc(56rem / var(--scale-ratio)), 52px);
+    --h3-lh: 96%;
+    --h4-size: clamp(24px, calc(40rem / var(--scale-ratio)), 38px);
+    --h4-lh: 105%;
+    --h5-size: clamp(20px, calc(28rem / var(--scale-ratio)), 26px);
+    --h6-size: clamp(19px, calc(28rem / var(--scale-ratio)), 24px);
+    --a1-size: clamp(54px, calc(96rem / var(--scale-ratio)), 90px);
+    --a2-size: clamp(44px, calc(72rem / var(--scale-ratio)), 68px);
+    --c1-size: clamp(13px, calc(19rem / var(--scale-ratio)), 18px);
+    --c1-lh: 130%;
+    --c1-ls: 0.22em;
   }
 }
 

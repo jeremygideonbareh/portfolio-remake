@@ -1,15 +1,13 @@
 /* ---------------------------------------------------------------------------
- * Preloader Choreography: Plum screen -> real-load uneven progress (0.7s..1.4s)
- * -> 0.8s arch rise -> 1.4s diveIn + seamless shared-element glide of
- * JEREMY BAREH + websites directly into the Hero title (zero flicker/jump).
+ * Preloader: an arched window draws itself on a plum screen as the page loads,
+ * the view rises inside it, and the visitor moves through the window while the
+ * name glides into its place in the hero. Petals drift across all of it.
  * --------------------------------------------------------------------------- */
-import {
-  gsap, BREAKPOINT, DUR_S, DUR_L,
-  lockScroll, unlockScroll, scrollToTop,
-  animateTextA, animateTextH, animateTextP, animateCtn, animateLine,
-} from '../motion/core.js';
+import { gsap, BREAKPOINT, DUR_L, lockScroll, unlockScroll, scrollToTop } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 import { MARK_SVG } from './mark.js';
+
+const fontPx = (n) => parseFloat(getComputedStyle(n).fontSize);
 
 export function shouldSkipLoader(routePath) {
   if (isReducedMotion()) return true;
@@ -41,8 +39,10 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   } catch {}
 
   const desktop = window.innerWidth >= BREAKPOINT;
-  const archStartW = desktop ? '24vw' : '40vw';
-  const archMidW = desktop ? '36vw' : '50vw';
+  const archMid = desktop ? 50 : 78; // vw
+  const archTop = desktop ? 14 : 17; // vh
+  const archMidW = `${archMid}vw`;
+  const archMidY = `${archTop}vh`;
   const heroStartScale = desktop ? 0.75 : 1.15;
 
   setTimeout(scrollToTop, 60);
@@ -81,16 +81,14 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     // Repeat visit in same session: ERA's shorter version
     const ctn = el.querySelector('.preloader_ctn');
     const bgA = el.querySelector('.preloader_bg_a');
-    const bgDecor = el.querySelector('.preloader_bg_decor');
     if (ctn) ctn.style.display = 'none';
+    el.querySelector('.preloader_arch').style.display = 'none';
     if (heroTarget) gsap.set(heroTarget, { opacity: 1 });
     document.querySelectorAll('.hero-s [data-hero-late]').forEach((n) => gsap.set(n, { opacity: 1 }));
 
     const tl = gsap.timeline({ onComplete: () => { clearTimeout(failsafe); finishCleanly(); } });
-    tl.set(el, { '--arch-w': archStartW, '--arch-y': '104vh' })
-      .fromTo(bgA, { opacity: 0 }, { opacity: 0.05, duration: DUR_L, ease: 'Out' })
-      .fromTo(bgDecor, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' }, '<')
-      .fromTo(el, { '--arch-w': archStartW, '--arch-y': '104vh' }, { '--arch-w': archMidW, '--arch-y': '15vh', duration: 0.7, ease: 'InOut' }, '<')
+    tl.fromTo(bgA, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' })
+      .fromTo(el, { '--arch-w': archMidW, '--arch-y': '104vh' }, { '--arch-y': archMidY, duration: 0.7, ease: 'InOut' }, '<')
       .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 1.3, ease: 'diveIn' }, '<90%')
       .add(() => {
         if (heroBg) gsap.fromTo(heroBg, { scale: heroStartScale }, { scale: 1, duration: 0.9, ease: 'InOut' });
@@ -99,16 +97,21 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     return;
   }
 
-  // First visit: reveal loader mark, JEREMY BAREH, websites, Design & Build
-  const partA = el.querySelectorAll('[data-part="a"]');
-  const partH = el.querySelectorAll('[data-part="h"]');
-  const partP = el.querySelectorAll('[data-part="p"]');
-  const partCtn = el.querySelectorAll('[data-part="ctn"]');
-  const partLine = el.querySelectorAll('[data-part="line"]');
+  // First visit. The name and captions fade in with CSS, so they are there before this script is.
   const bgA = el.querySelector('.preloader_bg_a');
-  const bgDecor = el.querySelector('.preloader_bg_decor');
-  const track = el.querySelector('.preloader_progress_track');
   const pctEl = el.querySelector('.preloader_pct');
+  const archEl = el.querySelector('.preloader_arch');
+  const archLines = [...el.querySelectorAll('[data-arch-line]')];
+  const drawArch = () => {
+    // the same shape as the opening in the plum screen, each half drawn from the sill up to the crown
+    const W = window.innerWidth, H = window.innerHeight;
+    const half = (gap, side) => {
+      const r = (W * archMid) / 200 + gap, cx = W / 2, top = (H * archTop) / 100 - gap;
+      return `M${cx + side * r} ${H + 4}V${top + r}A${r} ${r} 0 0 ${side < 0 ? 1 : 0} ${cx} ${top}`;
+    };
+    [[0, -1], [0, 1], [12, -1], [12, 1]].forEach(([gap, side], i) => archLines[i].setAttribute('d', half(gap, side)));
+  };
+  drawArch();
   const sourceWrap = el.querySelector('[data-glide-source]');
   const sourceName = el.querySelector('.preloader_name');
   const sourceScript = el.querySelector('.preloader_script');
@@ -120,30 +123,16 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     : Promise.resolve();
 
   const tStart = performance.now();
-  gsap.set(el, { '--arch-w': archStartW, '--arch-y': '104vh' });
-  animateTextA(partA, 'reveal', 0.1);
-  animateTextH(partH, 'reveal', 0.1);
-  animateTextP(partP, 'reveal', 0.1);
-  animateCtn(partCtn, 'reveal', DUR_S);
-  animateLine(partLine, 'reveal', 0.1);
-  gsap.fromTo(bgA, { opacity: 0 }, { opacity: 0.05, duration: DUR_L, ease: 'Out', delay: 0.3 });
-  gsap.fromTo(bgDecor, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out', delay: 0.3 });
+  gsap.set(el, { '--arch-w': archMidW, '--arch-y': '104vh' });
+  gsap.fromTo(bgA, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out', delay: 0.2 });
 
-  // Progress bar tracks real load with ERA's uneven loaderEase, guaranteed >= 0.7s and <= 1.4s
-  const progObj = { p: 0 };
-  const progressTw = gsap.fromTo(
-    track,
-    { yPercent: -100 },
-    {
-      yPercent: -8,
-      duration: 1.4,
-      ease: 'loaderEase',
-      onUpdate: () => {
-        progObj.p = Math.round((1 + gsap.getProperty(track, 'yPercent') / 100) * 100);
-        if (pctEl) pctEl.textContent = String(Math.min(92, Math.max(0, progObj.p))).padStart(3, '0');
-      },
-    }
-  );
+  // The window draws itself with the real load, at least 0.7s and at most 1.4s
+  const load = { p: 0 };
+  const show = () => {
+    archLines.forEach((l, i) => { l.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, i < 2 ? load.p : load.p * 1.25 - 0.25))); });
+    if (pctEl) pctEl.textContent = String(Math.round(load.p * 100));
+  };
+  const progressTw = gsap.to(load, { p: 0.92, duration: 1.4, ease: 'loaderEase', onUpdate: show });
 
   await Promise.all([waitFonts, waitHeroImg]);
   const elapsed = (performance.now() - tStart) / 1000;
@@ -151,20 +140,9 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   if (remainingMin > 0) await new Promise((r) => setTimeout(r, remainingMin * 1000));
 
   progressTw.kill();
-  await new Promise((resolve) => {
-    gsap.to(track, {
-      yPercent: 0,
-      duration: 0.2,
-      ease: 'Out',
-      onUpdate: () => {
-        const val = Math.round((1 + gsap.getProperty(track, 'yPercent') / 100) * 100);
-        if (pctEl) pctEl.textContent = String(Math.min(100, Math.max(0, val))).padStart(3, '0');
-      },
-      onComplete: resolve,
-    });
-  });
+  await new Promise((resolve) => { gsap.to(load, { p: 1, duration: 0.3, ease: 'Out', onUpdate: show, onComplete: resolve }); });
 
-  // Arch rises over 0.8s, then diveIn over 1.4s while the SAME name & script glide to hero target
+  // The view rises inside the window, then we move through it while the same letters glide to the hero
   const tl = gsap.timeline({
     onComplete: () => {
       clearTimeout(failsafe);
@@ -172,11 +150,12 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     },
   });
 
-  tl.fromTo(el, { '--arch-w': archStartW, '--arch-y': '104vh' }, { '--arch-w': archMidW, '--arch-y': '15vh', duration: 0.8, ease: 'InOut' })
+  tl.to(el, { '--arch-y': archMidY, duration: 0.85, ease: 'InOut' })
     .add(() => {
       // Fade loader chrome (progress, captions, mark) out gently as dive starts
       gsap.to([el.querySelector('.preloader_top'), el.querySelector('.preloader_bottom')], { opacity: 0, duration: 0.3, ease: 'In' });
-    }, '<75%')
+      gsap.to(archEl, { scale: 1.35, opacity: 0, transformOrigin: '50% 60%', duration: 0.7, ease: 'In' });
+    }, '<72%')
     .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 1.4, ease: 'diveIn' }, '<90%')
     .add(() => {
       if (heroBg) gsap.fromTo(heroBg, { scale: heroStartScale }, { scale: 1, duration: 0.9, ease: 'InOut' });
@@ -187,7 +166,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
         const tr = heroTitleH.getBoundingClientRect();
         const dx = (tr.left + tr.width / 2) - (sr.left + sr.width / 2);
         const dy = (tr.top + tr.height / 2) - (sr.top + sr.height / 2);
-        const sc = tr.width && sr.width ? tr.width / sr.width : 1;
+        const sc = fontPx(heroTitleH) / fontPx(sourceName);
 
         gsap.to(sourceName, {
           x: dx,
@@ -203,7 +182,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
         const tr = heroTitleScript.getBoundingClientRect();
         const dx = (tr.left + tr.width / 2) - (sr.left + sr.width / 2);
         const dy = (tr.top + tr.height / 2) - (sr.top + sr.height / 2);
-        const sc = tr.width && sr.width ? tr.width / sr.width : 1;
+        const sc = fontPx(heroTitleScript) / fontPx(sourceScript);
 
         gsap.to(sourceScript, {
           x: dx,

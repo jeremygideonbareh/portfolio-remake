@@ -2,19 +2,20 @@
  * Shared Components: Preloader, HUD, Buttons, Hovers, Modals, Tips, Footer
  * --------------------------------------------------------------------------- */
 
-/* 1. Preloader with CSS Arch Mask (zero external assets) */
+/* 1. Preloader: plum screen with an arch window cut out of it */
 .preloader {
   position: fixed;
-  inset: 0 0 calc(var(--100svh) * -1) 0;
-  padding-bottom: var(--100svh);
+  inset: 0;
   z-index: 11000;
-  background-color: var(--c-plum);
   color: var(--c-white);
-  pointer-events: auto;
-  --arch-w: 24vw;
+  --arch-w: 50vw;
   --arch-h: calc(var(--arch-w) / (560 / 2592));
   --arch-y: 104vh;
-
+}
+.preloader_screen {
+  position: absolute;
+  inset: 0 0 calc(var(--100svh) * -1) 0;
+  background-color: var(--c-plum);
   mask-image:
     linear-gradient(white, white),
     linear-gradient(white, white),
@@ -30,54 +31,50 @@
   mask-composite: add;
   -webkit-mask-composite: source-over;
 }
-
 .preloader_bg_a {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 42%, rgba(248, 187, 203, 0.25), transparent 65%);
+  inset: 0 0 50% 0;
+  background: radial-gradient(circle at 50% 60%, rgba(248, 187, 203, 0.3), transparent 62%);
   opacity: 0;
-  pointer-events: none;
 }
-
-.preloader_bg_decor {
+.preloader_arch {
   position: absolute;
-  inset: var(--u-32);
-  pointer-events: none;
-  opacity: 0;
-}
-.preloader_frame {
-  display: block;
+  inset: 0;
   width: 100%;
   height: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
 }
+.preloader_arch path {
+  stroke: var(--c-blush);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.preloader_arch .is-inner { stroke-width: 1; opacity: 0.4; }
 
 .preloader_ctn {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   padding: var(--offset-l) var(--offset-r);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
-
 .preloader_top {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 .preloader_mark {
-  width: var(--40px);
-  height: var(--40px);
+  width: max(34px, var(--40px));
+  height: max(34px, var(--40px));
   color: var(--c-white);
 }
 .preloader_captions {
   display: flex;
   gap: var(--u-32);
 }
-.preloader_captions .l1 { color: var(--c-white); opacity: 0.72; }
+.preloader_captions .l1 { color: var(--c-white); opacity: 0.8; }
 
 .preloader_center {
   flex: 1;
@@ -91,47 +88,54 @@
   flex-direction: column;
   align-items: center;
   position: relative;
-  will-change: transform;
 }
-.preloader_name {
-  color: var(--c-white);
-  white-space: nowrap;
-}
-.preloader_script {
-  color: var(--c-blush);
-  margin-top: calc(var(--40px) * -1);
-  transform: rotate(-12deg);
-  display: block;
-}
-
+/* Smaller than the hero, so the name sits inside the window. It grows as it glides into place. */
+.preloader_name { color: var(--c-white); font-size: calc(var(--h1-size) * 0.66); }
+.preloader_script { color: var(--c-blush); font-size: calc(var(--h1-size) * 0.365); }
 @media screen and (max-width: 991px) {
-  /* Stack the name on phones, the same way the hero title does, so it fits and glides into place */
-  .preloader_name { white-space: normal; }
-  .preloader_script { margin-top: calc(var(--12px) * -1); }
+  .preloader_name { font-size: calc(var(--h1-size) * 0.82); }
+  .preloader_script { font-size: calc(var(--h1-size) * 0.454); }
 }
 
 .preloader_bottom {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--u-12);
-}
-.preloader_progress {
-  width: 1px;
-  height: var(--u-96);
-  background: rgba(255, 255, 255, 0.18);
-  overflow: hidden;
-  position: relative;
-}
-.preloader_progress_track {
-  width: 100%;
-  height: 100%;
-  background: var(--c-white);
-  transform: translateY(-100%);
+  gap: 4px;
+  padding-bottom: calc(100vh - 100svh);
 }
 .preloader_pct {
-  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-name);
+  font-size: clamp(30px, calc(44rem / var(--scale-ratio)), 60px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--c-blush);
 }
+.preloader_skip {
+  min-height: 44px;
+  padding: 0 16px;
+  color: rgba(243, 243, 236, 0.85);
+  cursor: pointer;
+}
+.preloader_skip:hover { color: var(--c-white); }
+
+@keyframes jb-intro-rise {
+  from { opacity: 0; translate: 0 0.22em; }
+}
+.preloader_name { animation: jb-intro-rise 1s var(--ease-out) backwards; }
+.preloader_script { animation: jb-intro-rise 1s 0.16s var(--ease-out) backwards; }
+.preloader_top, .preloader_bottom { animation: jb-intro-rise 0.8s 0.3s var(--ease-out) backwards; }
+
+/* Drifting petals (components/petals.js) */
+.petals {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1100;
+  pointer-events: none;
+}
+body.is-loading .petals { z-index: 11001; }
 
 /* 2. Persistent HUD */
 .header-logo {
@@ -145,6 +149,19 @@
   align-items: center;
   justify-content: center;
   color: var(--fg);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 44%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background var(--dur-s) var(--ease-out), color var(--dur-s) var(--ease-out);
+}
+@media screen and (max-width: 991px) {
+  .header-logo {
+    top: 14px;
+    left: 14px;
+    width: 64px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+  }
 }
 .logo_symbol.header {
   width: var(--40px);
@@ -168,6 +185,21 @@
   display: flex;
   align-items: center;
   color: var(--fg);
+}
+@media screen and (min-width: 992px) {
+  .header-nav {
+    padding: 6px 8px 6px 20px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    transition: background var(--dur-s) var(--ease-out), border-color var(--dur-s) var(--ease-out);
+  }
+}
+.header-logo.theme_on-light { background: color-mix(in srgb, var(--surface) 95%, transparent); }
+@media screen and (min-width: 992px) {
+  .header-nav.theme_on-light { background: color-mix(in srgb, var(--surface) 95%, transparent); }
 }
 .header-nav_list {
   display: flex;
@@ -320,6 +352,9 @@
   text-align: center;
   cursor: pointer;
 }
+@media screen and (min-width: 600px) and (max-width: 991px) {
+  .btn-circle { width: 190px; height: 190px; padding: 24px; }
+}
 .btn-circle_bg {
   position: absolute;
   inset: 0;
@@ -370,7 +405,7 @@
 /* Scrollbar 00-100 */
 .s-bar-wrap {
   position: fixed;
-  right: var(--offset-r);
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
   z-index: 1200;
@@ -458,7 +493,7 @@
   padding: var(--u-8) var(--u-12);
   border: 1px solid var(--line);
   border-radius: var(--40px);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   backdrop-filter: blur(8px);
   color: var(--fg);
   position: relative;
@@ -667,10 +702,17 @@
   left: 0;
   right: 0;
   bottom: 100%;
-  height: calc(var(--100svh) * 2);
+  height: calc(var(--100svh) * 1.12);
   background-color: var(--surface);
   z-index: -1;
   pointer-events: none;
+}
+body:not(:has([data-page="home"])) .footer-w {
+  margin-top: 0;
+}
+body:not(:has([data-page="home"])) .footer-w_bg,
+body:not(:has([data-page="home"])) .s-down {
+  display: none;
 }
 .footer-s {
   min-height: var(--100svh);

@@ -200,7 +200,11 @@ export function animateTextP(target, mode, delayOverride) {
       gsap.fromTo(
         el._split.lines,
         { yPercent: 110 },
-        { yPercent: 0, duration: DUR_L, delay: (delayOverride ?? DELAY_REVEAL) + offset, stagger: STAGGER, ease: 'Out', overwrite: true }
+        {
+          yPercent: 0, duration: DUR_L, delay: (delayOverride ?? DELAY_REVEAL) + offset, stagger: STAGGER, ease: 'Out', overwrite: true,
+          // back to plain text, so it re-wraps when the screen turns or resizes
+          onComplete: () => { el._split?.revert(); el._split = null; },
+        }
       );
     } else if (mode === 'hide') {
       gsap.to(el._split.lines, {
@@ -286,6 +290,16 @@ export function initScrollElementsReveal(root = document) {
   Object.entries(fns).forEach(([kind, fn]) => {
     const nodes = root.querySelectorAll(`[data-scroll-reveal="${kind}"]`);
     if (!nodes.length) return;
+    // Lines can only be measured once the real font is in, or they break in odd places
+    if (kind === 'p' && document.fonts && document.fonts.status !== 'loaded') {
+      gsap.set(nodes, { autoAlpha: 0 });
+      document.fonts.ready.then(() => { if (nodes[0].isConnected) { gsap.set(nodes, { clearProps: 'opacity' }); reveal(kind, fn, nodes); } });
+      return;
+    }
+    reveal(kind, fn, nodes);
+  });
+
+  function reveal(kind, fn, nodes) {
     const groups = new Map();
     nodes.forEach((el) => {
       const trig = el.closest('[data-scroll-reveal="w"]') || el;
@@ -305,7 +319,7 @@ export function initScrollElementsReveal(root = document) {
         onEnter: () => fn(items, 'reveal', isFirstHor ? 0.05 : undefined),
       });
     });
-  });
+  }
 }
 
 export function initAllParallax(root = document) {
@@ -342,6 +356,8 @@ export function initAllParallax(root = document) {
 }
 
 export function fitAllText(root = document) {
+  // Measured with a fallback font, the size comes out wrong. Measure again once the real one is in.
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => fitAllText(root));
   root.querySelectorAll('[data-fit-text]').forEach((el) => {
     el.style.whiteSpace = 'nowrap';
     el.style.fontSize = '';

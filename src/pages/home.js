@@ -24,11 +24,13 @@ import { renderFooterHtml, bindFooter } from '../components/footer.js';
 import { initAllHovers } from '../components/hovers.js';
 import { openMobilePinTip, getBookCallModal } from '../components/modal.js';
 import { Configurator } from '../configurator.js';
+import { getPetals } from '../components/petals.js';
+import { mountStory, renderStoryHtml } from '../story/story.js';
 
 const HERO_PINS = [
-  { project: 'the-ark-music-shillong', leftPct: 29.58, topPct: 69.8, leftMob: 23.03, topMob: 70.91, role: 'Music Academy' },
-  { project: 'ri-and-last', leftPct: 50.94, topPct: 74.2, leftMob: 51.24, topMob: 74.03, role: 'Artisan Store' },
-  { project: 'robert-junior-patisserie', leftPct: 67.36, topPct: 69.5, leftMob: 72.94, topMob: 70.47, role: 'Bakery & Cafe' },
+  { project: 'the-ark-music-shillong', leftPct: 29.58, topPct: 63.3, leftMob: 23.03, topMob: 70.91, role: 'Music Academy' },
+  { project: 'ri-and-last', leftPct: 50.94, topPct: 66.3, leftMob: 51.24, topMob: 74.03, role: 'Artisan Store' },
+  { project: 'robert-junior-patisserie', leftPct: 67.36, topPct: 63.1, leftMob: 72.94, topMob: 70.47, role: 'Bakery & Cafe' },
 ];
 
 const REASONS = [
@@ -257,8 +259,8 @@ export function renderHomeHtml() {
           <div class="container hero-w_ctn">
             <div class="hero-w_copy" data-hero-copy>
               <div class="hero-title_wrap" data-glide-hero data-glide-target>
-                <h1 class="h1 hero_h1 hero-s_title_h1" data-assert="hero-h1" data-hero-part="h">JEREMY BAREH</h1>
-                <span class="a1 hero_script hero-s_logo_a" data-assert="hero-script" data-hero-part="a">websites</span>
+                <h1 class="wordmark_name hero_h1 hero-s_title_h1" data-assert="hero-h1" data-hero-part="h">Jeremy Bareh</h1>
+                <span class="wordmark_sub hero_script hero-s_logo_a" data-assert="hero-script" data-hero-part="a">websites</span>
               </div>
               <div class="hero_line_w" data-hero-part="ctn" data-hero-late>
                 <span class="p1">A site —</span>
@@ -342,7 +344,7 @@ export function renderHomeHtml() {
         </div>
       </section>
 
-      <!-- SECTION 6: SIDEWAYS CHAPTER (3 PANELS PINNED) -->
+      <!-- SECTION 6: SIDEWAYS CHAPTER (2 PANELS PINNED) -->
       <section class="loc-scroll-area theme_on-light" data-bg="light" data-scroll-horizontal>
         <div class="loc-pin" data-hor-pin>
           <div class="loc-track" data-hor-track>
@@ -375,7 +377,7 @@ export function renderHomeHtml() {
                   <span class="h2" data-drift-line="2" data-scroll-reveal="h">TO LIVE</span>
                 </div>
                 <div class="loc-panel_media">
-                  <div class="loc-process-frame" data-scroll-reveal="slide">
+                  <div class="loc-process-frame" data-story-frame data-scroll-reveal="slide">
                     <img src="${assetUrl('images/scenes/process-studio.webp')}" alt="Sketchpad with pencil beside laptop displaying real client website" class="img-cover" loading="lazy" />
                   </div>
                   <div data-scroll-reveal="ctn">
@@ -384,54 +386,12 @@ export function renderHomeHtml() {
                 </div>
               </div>
             </div>
-
-            <!-- Panel 3: 5-stop Process Path -->
-            <div class="loc-panel loc-panel--path">
-              <div class="flower flower--loc-path" data-blossom aria-hidden="true">
-                <img src="${assetUrl('media/blossom-3.webp')}" alt="" loading="lazy" />
-              </div>
-              <div class="grid fill" data-scroll-reveal="w">
-                <div class="loc-path_wrap">
-                  <h3 class="h4" data-scroll-reveal="h">The site you wanted yours this year</h3>
-                  <div class="loc-path_svg-box" data-path-draw>
-                    <svg viewBox="0 0 1100 120" width="1100" height="120" fill="none" aria-hidden="true">
-                      <path d="M20 90 C 160 10, 260 110, 410 60 C 560 10, 660 110, 820 55 C 930 20, 1020 75, 1080 35" stroke="currentColor" stroke-width="1.5" />
-                      <circle cx="20" cy="90" r="5" fill="currentColor" />
-                      <circle cx="285" cy="76" r="5" fill="currentColor" />
-                      <circle cx="550" cy="40" r="5" fill="currentColor" />
-                      <circle cx="820" cy="55" r="5" fill="currentColor" />
-                      <circle cx="1080" cy="35" r="5" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <ol class="loc-path_stops">
-                    <li class="loc-path_stop" data-scroll-reveal="ctn"><span class="l1">01 · Call</span><p class="p2 text-muted">A 30-minute call to align on goals.</p></li>
-                    <li class="loc-path_stop" data-scroll-reveal="ctn"><span class="l1">02 · Brief</span><p class="p2 text-muted">Written brief, timeline and fixed price.</p></li>
-                    <li class="loc-path_stop" data-scroll-reveal="ctn"><span class="l1">03 · Design</span><p class="p2 text-muted">Real fonts, colours and layout before code.</p></li>
-                    <li class="loc-path_stop" data-scroll-reveal="ctn"><span class="l1">04 · Build</span><p class="p2 text-muted">Hand-coded front end tested on phones.</p></li>
-                    <li class="loc-path_stop" data-scroll-reveal="ctn"><span class="l1">05 · Launch</span><p class="p2 text-muted">Go live with clean handoff and support.</p></li>
-                  </ol>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 7: CLOUDS & KHASI HILLS LANDSCAPE -->
-      <section class="section loc-w theme_on-brand" data-bg="light" data-assert="sky-section">
-        <picture>
-          <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/khasi-hills-m.webp')}" />
-          <img src="${assetUrl('images/scenes/khasi-hills.webp')}" alt="Layered misty pine ridges of the Khasi Hills in Shillong" class="loc-w_img" data-hills-img loading="lazy" />
-        </picture>
-        <div class="loc-clouds" aria-hidden="true">
-          <div class="loc-cloud_layer is-1"><img src="${assetUrl('images/scenes/cloud-1.webp')}" alt="" loading="lazy" /><img src="${assetUrl('images/scenes/cloud-1.webp')}" alt="" loading="lazy" /></div>
-          <div class="loc-cloud_layer is-2"><img src="${assetUrl('images/scenes/cloud-2.webp')}" alt="" loading="lazy" /><img src="${assetUrl('images/scenes/cloud-2.webp')}" alt="" loading="lazy" /></div>
-          <div class="loc-cloud_layer is-3"><img src="${assetUrl('images/scenes/cloud-3.webp')}" alt="" loading="lazy" /><img src="${assetUrl('images/scenes/cloud-3.webp')}" alt="" loading="lazy" /></div>
-        </div>
-        <div class="loc-w_caption" data-scroll-reveal="w">
-          <p class="c1" data-assert="c1" data-scroll-reveal="h">Shillong, Meghalaya, India</p>
-        </div>
-      </section>
+      <!-- SECTION 7: HOW WE WORK (pop-up sketchbook that turns into the Khasi Hills) -->
+      ${renderStoryHtml()}
 
       <!-- SECTION 8: WHAT I BUILD SLIDER -->
       <section class="section theme_on-light slider-section slider-section--angled" data-bg="light" data-slider="what">
@@ -511,7 +471,7 @@ export function renderHomeHtml() {
         <div class="container">
           <div class="grid">
             <div class="make-yours_head" data-scroll-reveal="w">
-              <h2 class="h2" data-scroll-reveal="h">The site to Make yours</h2>
+              <h2 class="h2" data-scroll-reveal="h"><span>The site to</span> <span>make yours</span></h2>
             </div>
 
             <div class="make-yours_cols">
@@ -622,12 +582,6 @@ export function renderHomeHtml() {
       <!-- SECTION 12: CRAFTSMANSHIP TWO-WINDOW ZOOM -->
       <section class="arch-scroll-area theme_on-dark" data-bg="dark" data-craft-section>
         <div class="arch-pin">
-          <div class="flower flower--arch-l" aria-hidden="true">
-            <img src="${assetUrl('media/blossom-1.webp')}" alt="" loading="lazy" />
-          </div>
-          <div class="flower flower--arch-r" aria-hidden="true">
-            <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
-          </div>
           <div class="arch-windows">
             <picture>
               <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/craft-full-m.webp')}" />
@@ -686,6 +640,7 @@ export function renderHomeHtml() {
 
 export function mountHomePage(root) {
   const cleanups = [];
+  getPetals()?.setNight(false);
   const reduced = isReducedMotion();
 
   // 1. Hero Day / Night Switch + Clip Wipe
@@ -694,6 +649,7 @@ export function mountHomePage(root) {
   const heroNight = root.querySelector('[data-hero-night]');
   root.querySelectorAll('[data-tab-trigger]').forEach((btn) => {
     const onClick = () => {
+      if (btn.classList.contains('is-active')) return;
       const mode = btn.dataset.tabTrigger;
       root.querySelectorAll('[data-tab-trigger]').forEach((b) => {
         const active = b.dataset.tabTrigger === mode;
@@ -701,7 +657,18 @@ export function mountHomePage(root) {
         b.setAttribute('aria-pressed', String(active));
       });
       if (heroNight && heroDay) {
-        gsap.to(heroNight, { opacity: mode === 'night' ? 1 : 0, duration: reduced ? 0 : DUR_M, ease: 'InOut' });
+        const night = mode === 'night';
+        getPetals()?.setNight(night);
+        if (reduced) { gsap.set(heroNight, { opacity: night ? 1 : 0 }); return; }
+        // the other time of day opens like an arched window, and closes the same way
+        const shut = 'inset(104% 44% 0% 44% round 50vw 50vw 0vw 0vw)';
+        const open = 'inset(-62% -16% 0% -16% round 60vw 60vw 0vw 0vw)';
+        heroNight.loading = 'eager';
+        const run = () => gsap.fromTo(heroNight, { opacity: 1, clipPath: night ? shut : open }, {
+          clipPath: night ? open : shut, duration: 1.5, ease: 'InOut', overwrite: true,
+          onComplete: () => gsap.set(heroNight, { opacity: night ? 1 : 0, clipPath: 'none' }),
+        });
+        heroNight.decode().then(run, run);
       }
     };
     btn.addEventListener('click', onClick);
@@ -888,11 +855,10 @@ export function mountHomePage(root) {
     });
   });
 
-  // 6. Sideways Chapter (Desktop pinned horizontal scroll + 2.4s SVG path draw)
+  // 6. Sideways Chapter (Desktop pinned horizontal scroll)
   const horHost = root.querySelector('[data-scroll-horizontal]');
   const horPin = root.querySelector('[data-hor-pin]');
   const horTrack = root.querySelector('[data-hor-track]');
-  const pathBox = root.querySelector('[data-path-draw]');
   if (horHost && horPin && horTrack) {
     if (!reduced) {
       const mm = gsap.matchMedia();
@@ -928,92 +894,16 @@ export function mountHomePage(root) {
         horHost.querySelectorAll('[data-blossom]').forEach((bl) => {
           gsap.to(bl, { xPercent: -25, ease: 'none', scrollTrigger: { trigger: horHost, start: 'top bottom', end: 'bottom top', scrub: true } });
         });
-
-        if (pathBox) {
-          ScrollTrigger.create({
-            trigger: pathBox,
-            containerAnimation: horTween,
-            start: 'left bottom',
-            once: true,
-            onEnter: () => gsap.to(pathBox, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.4, delay: 0.8, ease: 'Out' }),
-          });
-        }
       });
       mm.add(`(max-width: ${BREAKPOINT - 1}px)`, () => {
         horHost._horizontalTween = null;
-        if (pathBox) {
-          ScrollTrigger.create({
-            trigger: pathBox,
-            start: 'top 90%',
-            once: true,
-            onEnter: () => gsap.to(pathBox, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.0, ease: 'Out' }),
-          });
-        }
       });
       cleanups.push(() => mm.revert());
-    } else if (pathBox) {
-      pathBox.style.clipPath = 'inset(0% 0% 0% 0%)';
     }
   }
 
-  // Mobile horizontal drag for process path
-  if (pathBox) {
-    let pStart = 0;
-    let pCur = 0;
-    const onPDown = (e) => { if (window.innerWidth < BREAKPOINT) pStart = e.clientX - pCur; };
-    const onPMove = (e) => {
-      if (window.innerWidth >= BREAKPOINT || !pStart) return;
-      pCur = Math.max(-80, Math.min(80, e.clientX - pStart));
-      pathBox.style.transform = `translate3d(${pCur}px,0,0)`;
-    };
-    const onPUp = () => { pStart = 0; pCur = 0; gsap.to(pathBox, { x: 0, duration: DUR_M, ease: 'Out' }); };
-    pathBox.addEventListener('pointerdown', onPDown);
-    pathBox.addEventListener('pointermove', onPMove);
-    pathBox.addEventListener('pointerup', onPUp);
-    cleanups.push(() => {
-      pathBox.removeEventListener('pointerdown', onPDown);
-      pathBox.removeEventListener('pointermove', onPMove);
-      pathBox.removeEventListener('pointerup', onPUp);
-    });
-  }
-
-  // 7. Clouds & Khasi Hills Settle (1.15 -> 1) + Draggable on Mobile
-  const hillsSec = root.querySelector('.loc-w');
-  const hillsImg = root.querySelector('[data-hills-img]');
-  if (hillsSec && hillsImg) {
-    if (!reduced) {
-      gsap.fromTo(
-        hillsImg,
-        { scale: 1.15 },
-        { scale: 1, ease: 'Ease', scrollTrigger: { trigger: hillsSec, start: 'top bottom', end: 'bottom bottom', scrub: 0.25 } }
-      );
-    }
-    let startX = 0;
-    let curX = 0;
-    const onDown = (e) => {
-      if (window.innerWidth >= BREAKPOINT) return;
-      startX = e.clientX - curX;
-      hillsSec.setPointerCapture?.(e.pointerId);
-    };
-    const onMove = (e) => {
-      if (window.innerWidth >= BREAKPOINT || !startX) return;
-      curX = Math.max(-60, Math.min(60, e.clientX - startX));
-      hillsImg.style.transform = `translate3d(${curX}px,0,0) scale(1.12)`;
-    };
-    const onUp = () => {
-      startX = 0;
-      curX = 0;
-      gsap.to(hillsImg, { x: 0, duration: DUR_M, ease: 'Out' });
-    };
-    hillsSec.addEventListener('pointerdown', onDown);
-    hillsSec.addEventListener('pointermove', onMove);
-    hillsSec.addEventListener('pointerup', onUp);
-    cleanups.push(() => {
-      hillsSec.removeEventListener('pointerdown', onDown);
-      hillsSec.removeEventListener('pointermove', onMove);
-      hillsSec.removeEventListener('pointerup', onUp);
-    });
-  }
+  // 7. How we work: the pop-up sketchbook, ending on the Khasi Hills
+  cleanups.push(mountStory(root, root.querySelector('[data-story-frame]')));
 
   // 9. Short Statement Scale Reveal (0.75 -> 1)
   const shortSec = root.querySelector('[data-short-statement]');
@@ -1095,7 +985,7 @@ export function mountHomePage(root) {
     gsap.fromTo(
       amenStage,
       { scale: 1, opacity: 1 },
-      { scale: 2, opacity: 0, ease: 'In', scrollTrigger: { trigger: amenSec, start: '60% top', end: 'bottom bottom', scrub: true } }
+      { ...(window.innerWidth < BREAKPOINT ? { scale: 1.12, opacity: 0.55 } : { scale: 2, opacity: 0 }), ease: 'In', scrollTrigger: { trigger: amenSec, start: '60% top', end: 'bottom bottom', scrub: true } }
     );
   }
 

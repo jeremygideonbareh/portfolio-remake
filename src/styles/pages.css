@@ -9,6 +9,10 @@
   background: var(--surface);
   color: var(--fg);
 }
+.page > section {
+  position: relative;
+  z-index: 2;
+}
 
 /* ===========================================================================
  * 1-2. HERO (580vh desktop / ~323vh phone, pinned stage + pan/zoom + pins)
@@ -39,6 +43,7 @@
   position: relative;
   width: 100%;
   height: 144vh;
+  container-type: size;
   will-change: transform;
   transform-origin: 50% 75%;
 }
@@ -68,11 +73,18 @@
   z-index: 3;
   background: linear-gradient(
     to bottom,
-    rgba(23, 35, 59, 0.36) 0%,
-    rgba(23, 35, 59, 0.14) 36%,
-    rgba(23, 35, 59, 0.45) 100%
+    rgba(16, 26, 48, 0.48) 0%,
+    rgba(16, 26, 48, 0.16) 40%,
+    rgba(16, 26, 48, 0.56) 100%
   );
   pointer-events: none;
+}
+.hero-scroll-area .btn-circle,
+.amen-scroll-area .btn-circle {
+  border-radius: 50%;
+  background: rgba(18, 26, 44, 0.46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .hero-w_ctn {
@@ -83,7 +95,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: calc(var(--offset-l) + var(--1-cell-v) * 0.65);
+  padding-top: clamp(104px, calc(var(--offset-l) + var(--1-cell-v) * 0.75), 17vh);
   padding-bottom: calc(var(--offset-l) * 1.4);
   pointer-events: none;
 }
@@ -107,15 +119,11 @@
 
 .hero_h1 {
   color: var(--c-bg);
-  white-space: nowrap;
   text-shadow: 0 2px 24px rgba(10, 14, 24, 0.32);
 }
 
 .hero_script {
   color: var(--c-blush);
-  margin-top: calc(var(--24px) * -1);
-  transform: rotate(-12deg);
-  display: block;
   text-shadow: 0 2px 20px rgba(10, 14, 24, 0.35);
 }
 
@@ -163,8 +171,14 @@
 }
 
 .hero-pins {
+  /* the same box the cropped photo fills, so the pins stay on the screens at any size */
+  --photo: calc(1440 / 1928);
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * var(--photo));
+  height: max(100cqh, 100cqw / var(--photo));
+  translate: -50% -50%;
   z-index: 5;
   pointer-events: none;
 }
@@ -402,21 +416,20 @@
 .quote-w_scrim {
   position: absolute;
   inset: 0;
-  background: rgba(23, 35, 59, 0.48);
+  background: rgba(18, 24, 40, 0.58);
   z-index: 2;
 }
-
 .quote-w_ctn {
   position: relative;
   z-index: 3;
   width: 100%;
 }
-
 .quote-w_inner {
   grid-column: 2 / 10;
   display: flex;
   flex-direction: column;
   gap: var(--u-32);
+  text-shadow: 0 2px 24px rgba(10, 14, 24, 0.45);
 }
 
 /* ===========================================================================
@@ -424,7 +437,7 @@
  * =========================================================================== */
 .loc-scroll-area {
   position: relative;
-  height: 501.56vh;
+  height: 320vh;
   background: var(--c-bg);
   color: var(--c-ink);
 }
@@ -451,7 +464,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  padding: var(--u-64) var(--offset-r) var(--u-64) var(--offset-l);
+  padding: max(120px, var(--u-96)) var(--offset-r) var(--u-64) var(--offset-l);
   position: relative;
   overflow: clip;
 }
@@ -474,6 +487,7 @@
   grid-column: 1 / 7;
   display: flex;
   flex-direction: column;
+  align-self: center;
 }
 .loc-panel--title .loc-panel_media {
   grid-column: 7 / 11;
@@ -485,37 +499,8 @@
 
 .loc-process-frame {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   overflow: hidden;
-}
-
-.loc-panel--path .loc-path_wrap {
-  grid-column: 1 / 11;
-  display: flex;
-  flex-direction: column;
-  gap: var(--u-48);
-  position: relative;
-}
-
-.loc-path_svg-box {
-  width: 100%;
-  position: relative;
-  clip-path: inset(0% 100% 0% 0%);
-}
-
-.loc-path_stops {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--grid-gap);
-  margin-top: var(--u-24);
-}
-
-.loc-path_stop {
-  display: flex;
-  flex-direction: column;
-  gap: var(--u-8);
-  border-top: 1px solid var(--line);
-  padding-top: var(--u-16);
 }
 
 /* ===========================================================================
@@ -556,24 +541,28 @@ html.reduced .flower img {
   height: calc(var(--80px) * 5.4);
 }
 .flower--loc-intro {
-  bottom: calc(var(--64px) * -1.5);
-  left: calc(var(--64px) * -1.2);
-  transform: rotate(92deg);
+  bottom: calc(var(--80px) * -1.1);
+  left: 0;
+  width: calc(var(--80px) * 4.6);
+  height: calc(var(--80px) * 4.6);
+  transform: rotate(180deg);
 }
+/* This branch is cut off along its top and right. Fade those edges so they never show as a line. */
+.flower--loc-intro img,
+.flower--apart-info img,
+.flower--interior img {
+  -webkit-mask: linear-gradient(to left, transparent 1%, #000 13%), linear-gradient(to bottom, transparent 1%, #000 11%);
+  mask: linear-gradient(to left, transparent 1%, #000 13%), linear-gradient(to bottom, transparent 1%, #000 11%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  filter: none; /* turned upside down, so its shadow would fall upwards */
+}
+/* Let the branch drift past the edge of its panel instead of being cut by it. */
+.loc-panel--title { overflow: visible; }
 .flower--loc-intro img {
   animation-duration: 9.8s;
   animation-delay: -2.4s;
 }
-.flower--loc-path {
-  top: calc(var(--64px) * -1.1);
-  right: calc(var(--48px) * -1.2);
-  transform: scaleX(-1);
-}
-.flower--loc-path img {
-  animation-duration: 7.8s;
-  animation-delay: -4.1s;
-}
-
 /* Section 9 Short Statement blossom */
 .flower--apart-info {
   left: calc(var(--48px) * -1.2);
@@ -585,54 +574,17 @@ html.reduced .flower img {
 .flower--interior {
   top: calc(var(--32px) * -0.4);
   right: calc(var(--48px) * -1.1);
-  width: calc(var(--80px) * 6.4);
-  height: calc(var(--80px) * 6.4);
+  width: calc(var(--80px) * 4.4);
+  height: calc(var(--80px) * 4.4);
 }
 .flower--interior img {
   animation-duration: 9.2s;
   animation-delay: -1.8s;
 }
 
-/* Section 12 Craftsmanship corner blossoms */
-.flower--arch-l {
-  z-index: 2;
-  left: calc(var(--64px) * -1.3);
-  bottom: calc(var(--64px) * -1.4);
-  width: calc(var(--80px) * 6.2);
-  height: calc(var(--80px) * 6.2);
-  transform: rotate(-150deg);
-  opacity: 0.92;
-}
-.flower--arch-r {
-  z-index: 2;
-  right: calc(var(--48px) * -1.3);
-  bottom: calc(var(--64px) * -1.4);
-  width: calc(var(--80px) * 6.2);
-  height: calc(var(--80px) * 6.2);
-  transform: rotate(65deg);
-  opacity: 0.92;
-}
-
 /* ===========================================================================
- * 7. CLOUDS & KHASI HILLS LANDSCAPE (140vh desktop)
+ * 7. CLOUDS & CAPTION OVER THE KHASI HILLS (see story.css)
  * =========================================================================== */
-.loc-w {
-  position: relative;
-  height: calc(var(--100svh) * 1.4);
-  overflow: hidden;
-  background: var(--c-sky);
-  color: var(--c-bg);
-}
-
-.loc-w_img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: center center;
-}
-
 .loc-clouds {
   position: absolute;
   inset: 0;
@@ -674,7 +626,16 @@ html.reduced .flower img {
   justify-content: center;
   text-align: center;
   padding: var(--u-48);
-  text-shadow: 0 2px 16px rgba(23, 35, 59, 0.4);
+}
+.loc-w_caption .c1 {
+  color: var(--c-bg);
+  background: rgba(18, 26, 44, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 243, 236, 0.24);
+  text-shadow: 0 2px 14px rgba(10, 14, 24, 0.55);
 }
 
 /* ===========================================================================
@@ -751,7 +712,7 @@ html.reduced .flower img {
 
 .amen-media-layer {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 34%;
   z-index: 1;
 }
 
@@ -770,7 +731,7 @@ html.reduced .flower img {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(16, 18, 28, 0.84) 0%, rgba(16, 18, 28, 0.62) 55%, rgba(16, 18, 28, 0.48) 100%);
+  background: linear-gradient(90deg, var(--c-plum) 0%, rgba(52, 12, 36, 0.55) 14%, rgba(52, 12, 36, 0) 34%);
 }
 
 .amen-ui {
@@ -782,7 +743,7 @@ html.reduced .flower img {
 }
 
 .amen-tabs_list {
-  grid-column: 1 / 5;
+  grid-column: 1 / 4;
   display: flex;
   flex-direction: column;
   gap: var(--u-12);
@@ -792,7 +753,7 @@ html.reduced .flower img {
 .amen-tab_btn {
   text-align: left;
   padding: var(--u-12) var(--u-16);
-  color: rgba(255, 255, 255, 0.56);
+  color: rgba(243, 243, 236, 0.84);
   transition: color var(--dur-s) var(--ease-out);
   position: relative;
   z-index: 2;
@@ -810,19 +771,28 @@ html.reduced .flower img {
   position: absolute;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border-left: 2px solid var(--c-blush);
   pointer-events: none;
   z-index: 1;
 }
 
 .amen-detail {
-  grid-column: 7 / 11;
+  grid-column: 1 / 4;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--u-32);
+  gap: var(--u-12);
+  padding-left: var(--u-16);
+  min-height: 5.6em;
 }
+.amen-detail .h5 { font-size: clamp(20px, calc(26rem / var(--scale-ratio)), 34px); line-height: 1.15; }
+.amen-detail [data-cat-cta-wrap] {
+  position: absolute;
+  right: var(--offset-r);
+  bottom: var(--u-64);
+}
+.amen-ui .grid { row-gap: var(--u-48); align-content: center; padding-top: 72px; }
+.amen-slide-bg .img-cover { object-position: 82% 50%; }
 
 /* ===========================================================================
  * 11. ARCH: "THE SITE TO MAKE YOURS" + BUILD YOURS CONFIGURATOR
@@ -846,6 +816,7 @@ html.reduced .flower img {
   text-align: center;
   margin-bottom: var(--u-64);
 }
+.make-yours_head .h2 > span { display: block; }
 
 .make-yours_cols {
   grid-column: 1 / 11;
@@ -891,7 +862,7 @@ html.reduced .flower img {
 .config-studio_stage {
   grid-column: 1 / 6;
   position: sticky;
-  top: var(--u-160);
+  top: 176px;
   display: flex;
   flex-direction: column;
   gap: var(--u-16);
@@ -981,10 +952,11 @@ html.reduced .flower img {
   gap: 2px;
 }
 .swatch__chip i {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   display: block;
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.45);
 }
 .swatch__chip i:nth-child(1) { background: var(--a); }
 .swatch__chip i:nth-child(2) { background: var(--b); }
@@ -1020,7 +992,7 @@ html.reduced .flower img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--u-48) var(--offset-r) var(--u-48) var(--offset-l);
+  padding: var(--u-48) var(--offset-r) var(--u-24) var(--offset-l);
 }
 
 .arch-windows {
@@ -1029,12 +1001,21 @@ html.reduced .flower img {
   z-index: 1;
 }
 
+.arch-windows::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgba(22, 8, 18, 0.86) 0%, rgba(22, 8, 18, 0.5) 42%, rgba(22, 8, 18, 0.13) 74%, rgba(22, 8, 18, 0) 100%);
+}
+
 .arch-full-bg {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  /* Taller than the frame, so the strip of wall under the table is cropped off. */
+  height: 113%;
   object-fit: cover;
+  object-position: 50% 0;
   opacity: 0;
 }
 
@@ -1059,8 +1040,9 @@ html.reduced .flower img {
 .arch-title_bar {
   position: relative;
   z-index: 3;
-  margin-top: auto;
-  width: 100%;
+  margin: auto auto 0;
+  /* Sized to sit on the drawer front, below the laptop. */
+  width: 49%;
   text-align: center;
 }
 
@@ -1069,14 +1051,17 @@ html.reduced .flower img {
   text-transform: uppercase;
   font-family: var(--font-display);
   line-height: 0.9;
+  text-shadow: 0 4px 28px rgba(10, 6, 12, 0.55);
 }
 
 /* ===========================================================================
  * 13. ACCORDION FAQ (818px desktop)
  * =========================================================================== */
 .faq-section {
+  position: relative;
+  z-index: 3;
   min-height: 90.89vh;
-  padding: var(--u-96) 0;
+  padding: clamp(136px, 11vw, 184px) 0 var(--u-96);
   background: var(--c-bg);
   color: var(--c-ink);
 }
@@ -1173,8 +1158,9 @@ html.reduced .flower img {
  * /work/ ALL WORK PAGE
  * =========================================================================== */
 .work-hero {
-  padding-top: calc(var(--offset-l) * 3.2);
+  padding-top: clamp(148px, 13vw, 196px);
   padding-bottom: var(--u-48);
+  background: var(--c-bg);
 }
 
 .work-hero_top {
@@ -1320,8 +1306,9 @@ html.reduced .flower img {
  * /work/<slug>/ PROJECT DETAIL PAGE (Desktop/Laptop/Phone + makePlayer)
  * =========================================================================== */
 .proj-hero {
-  padding-top: calc(var(--offset-l) * 3.0);
+  padding-top: clamp(148px, 13vw, 196px);
   padding-bottom: var(--u-48);
+  background: var(--c-bg);
 }
 
 .proj-head {
@@ -1447,6 +1434,7 @@ html.reduced .flower img {
 .contact-hero {
   padding-top: clamp(148px, 13vw, 196px);
   padding-bottom: var(--u-160);
+  background: var(--c-bg);
 }
 
 .contact-grid {
@@ -1493,15 +1481,10 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .hero-w_bg-inner {
     height: 100vh;
   }
+  .hero-pins { --photo: calc(780 / 1688); }
   .hero-pin {
     left: var(--pin-l-m, var(--pin-l, 50%));
     top: var(--pin-t-m, var(--pin-t, 55%));
-  }
-  .hero_h1 {
-    white-space: normal;
-  }
-  .hero_script {
-    margin-top: calc(var(--12px) * -1);
   }
   .hero_line_w {
     margin-top: var(--u-24);
@@ -1524,9 +1507,12 @@ body:has([data-page="contact"]) .s-bar-wrap {
   [data-slider="what"] {
     min-height: 91.71vh;
   }
-  .slider-stage { grid-column: 1 / 5; }
-  .slider-slide { grid-template-columns: 1fr; row-gap: var(--u-24); }
-  .slider-slide_left, .slider-slide_right, .slider-progress, .slider-nav { grid-column: 1 / 5; }
+  .slider-shell { grid-template-columns: minmax(0, 1fr); }
+  .slider-stage, .slider-progress, .slider-nav { grid-column: 1 / -1; }
+  .slider-slide { grid-template-columns: minmax(0, 1fr); row-gap: var(--u-24); }
+  .slider-slide_left, .slider-slide_right { grid-column: 1 / -1; }
+  .slider-nav { flex-wrap: wrap; gap: var(--u-16); }
+  .slider-dots { flex-wrap: wrap; gap: 0 4px; margin-left: calc(var(--u-12) * -1); }
 
   .quote-w {
     height: 46.21vh;
@@ -1535,7 +1521,6 @@ body:has([data-page="contact"]) .s-bar-wrap {
 
   .loc-scroll-area {
     height: auto;
-    min-height: 265.52vh;
   }
   .loc-pin {
     height: auto;
@@ -1550,52 +1535,43 @@ body:has([data-page="contact"]) .s-bar-wrap {
     height: auto;
     padding: var(--u-64) var(--offset-r) var(--u-64) var(--offset-l);
   }
+  .loc-panel > .grid { row-gap: var(--u-32); }
+  .loc-panel--intro { padding-top: clamp(210px, 52vw, 360px); }
+  .loc-panel--title { min-height: var(--100svh); align-items: flex-end; }
   .loc-panel--intro .loc-panel_col1,
   .loc-panel--intro .loc-panel_col2,
   .loc-panel--title .loc-drift-lines,
-  .loc-panel--title .loc-panel_media,
-  .loc-panel--path .loc-path_wrap {
+  .loc-panel--title .loc-panel_media {
     grid-column: 1 / 5;
-  }
-  .loc-path_stops {
-    grid-template-columns: 1fr;
   }
   .flower {
     width: calc(var(--40px) * 5.6);
     height: calc(var(--40px) * 5.6);
   }
   .flower--loc-info {
-    top: calc(var(--32px) * -0.9);
-    left: calc(var(--32px) * -1.2);
+    top: 0;
+    left: calc(var(--32px) * -0.8);
+    width: clamp(190px, 48vw, 330px);
+    height: clamp(190px, 48vw, 330px);
   }
   .flower--loc-intro {
-    bottom: calc(var(--24px) * -0.8);
-    left: calc(var(--48px) * -1.2);
-    transform: rotate(170deg);
-  }
-  .flower--loc-path {
-    top: calc(var(--24px) * -0.8);
-    right: calc(var(--32px) * -1.2);
+    bottom: -8px;
+    left: 0;
+    width: clamp(130px, 42vw, 300px);
+    height: clamp(130px, 42vw, 300px);
+    transform: rotate(180deg);
   }
   .flower--apart-info {
     left: calc(var(--32px) * -1.1);
     bottom: calc(var(--24px) * -0.8);
   }
   .flower--interior {
-    width: calc(var(--40px) * 5.0);
-    height: calc(var(--40px) * 5.0);
-    top: calc(var(--16px) * -0.5);
-    right: calc(var(--32px) * -1.1);
-  }
-  .flower--arch-l,
-  .flower--arch-r {
-    width: calc(var(--40px) * 4.8);
-    height: calc(var(--40px) * 4.8);
+    width: clamp(150px, 42vw, 300px);
+    height: clamp(150px, 42vw, 300px);
+    top: 0;
+    right: -20px;
   }
 
-  .loc-w {
-    height: 80.92vh;
-  }
   .loc-info-w {
     min-height: 89.69vh;
   }
@@ -1604,17 +1580,26 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .amen-scroll-area {
     height: 273.1vh;
   }
-  .amen-ui .grid {
-    align-content: center;
-    row-gap: var(--u-32);
-    height: auto !important;
-  }
+  .amen-media-layer { inset: 0 0 auto; height: 41%; }
+  .amen-slide-bg::after { background: linear-gradient(to top, var(--c-plum) 0%, rgba(52, 12, 36, 0) 38%); }
+  .amen-ui { align-items: flex-end; padding-bottom: max(24px, calc(100vh - 100svh + 20px)); }
+  .amen-ui .grid { align-content: end; row-gap: var(--u-16); height: auto !important; }
+  .amen-tabs_list { gap: 0; }
+  .amen-tab_btn { padding-top: 6px; padding-bottom: 6px; }
+  .amen-detail { min-height: 8em; }
+  .amen-ui .grid { padding-top: 0; position: relative; }
+  .amen-detail [data-cat-cta-wrap] { bottom: auto; top: 76px; right: 0; z-index: 3; }
+  .amen-detail .btn-circle { width: 124px; height: 124px; padding: 14px; }
   .amen-tabs_list, .amen-detail { grid-column: 1 / 5; }
+  /* On phones the longer names reach further right, so the button sits beside the short ones. */
+  @media (max-width: 600px) {
+    .amen-detail [data-cat-cta-wrap] { top: 178px; }
+  }
 
   .make-yours-arch {
     min-height: auto;
     margin-top: calc(var(--u-160) * -1);
-    padding-top: var(--u-64);
+    padding-top: clamp(170px, 46vw, 330px);
     padding-bottom: var(--u-64);
   }
   .make-yours_head, .make-yours_cols, .config-studio { grid-column: 1 / 5; }
@@ -1624,10 +1609,13 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .config-studio { padding-top: var(--u-48); }
   .make-yours_col-l, .make-yours_col-r, .config-studio_stage, .config-studio_form { grid-column: 1 / 5; padding-top: 0; position: static; }
 
+  /* The shape of the photo above its table edge, so the laptop and the phone both fit. */
   .arch-scroll-area {
-    height: 122.63vh;
+    height: auto;
+    aspect-ratio: 780 / 920;
   }
-  .arch-pin { height: 100%; }
+  .arch-pin { height: 100%; padding-bottom: 3.4vw; }
+  .arch-title_bar { width: 100%; }
   .arch-win { display: none; }
   .arch-full-bg { opacity: 1 !important; }
 
