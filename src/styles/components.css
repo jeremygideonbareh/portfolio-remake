@@ -199,7 +199,14 @@ body.is-loading .petals { z-index: 11001; }
 }
 @media screen and (max-width: 991px) {
   .header-logo, .header-nav { transition: translate 0.5s var(--ease-out), background var(--dur-s) var(--ease-out), color var(--dur-s) var(--ease-out); }
-  .hud-away .site-hud:not(:focus-within) :is(.header-logo, .header-nav) { translate: 0 -110px; }
+  .hud-away .site-hud:not(:focus-within) :is(.header-logo, .header-nav) { translate: 0 -160px; }
+}
+/* Sideways phones and tablets: vw units would blow the menu up into the hero. */
+@media screen and (min-width: 600px) and (max-width: 991px) {
+  .header-logo .logo_symbol { width: 40px; height: 40px; }
+  .header-nav { top: 24px; right: 24px; }
+  .header-nav .btn-menu { height: 44px; padding: 0 18px; gap: 12px; font-size: 12px; line-height: 1; }
+  .header-nav .btn-menu_label { font-size: inherit; line-height: inherit; }
 }
 .header-logo.theme_on-light { background: color-mix(in srgb, var(--surface) 95%, transparent); }
 @media screen and (min-width: 992px) {

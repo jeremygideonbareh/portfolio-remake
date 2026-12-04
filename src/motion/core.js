@@ -322,7 +322,7 @@ export function initScrollElementsReveal(root = document) {
       ScrollTrigger.create({
         trigger: trig,
         containerAnimation: horHost?._horizontalTween,
-        start: onPhone() ? 'clamp(top 94%)' : horHost ? 'left bottom' : isFirstHor ? 'top 96%' : 'top 88%',
+        start: onPhone() ? 'clamp(top 97%)' : horHost ? 'left bottom' : isFirstHor ? 'top 96%' : 'top 88%',
         once: true,
         onEnter: () => fn(items, 'reveal', isFirstHor ? 0.05 : undefined),
       });

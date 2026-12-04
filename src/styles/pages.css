@@ -1655,7 +1655,7 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .hero-w .wordmark_name { font-size: 21vh; }
   .hero-w .wordmark_sub { font-size: 12vh; }
   .hero_line_w { flex-direction: row; margin-top: 12px; }
-  .hero-w .btn-circle { width: 104px; height: 104px; padding: 12px; }
+  .hero-w .btn-circle { position: absolute; right: 20px; bottom: 12px; width: 84px; height: 84px; padding: 8px; font-size: 11px; }
 
   .flower--apart-info { display: none; }
 

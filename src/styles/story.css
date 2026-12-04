@@ -190,7 +190,9 @@ body.in-story :is(.s-down, .s-bar-wrap) { opacity: 0 !important; visibility: hid
 
 /* Phone held sideways: words on the left, book on the right, as on a desktop */
 @media screen and (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
-  .story:not(.is-static) .story_texts { right: auto; top: 46%; bottom: auto; width: 36vw; min-height: 0; transform: translateY(-50%); }
+  .story:not(.is-static) .story_texts { right: auto; top: 46%; bottom: auto; width: 33vw; min-height: 0; transform: translateY(-50%); }
   .story:not(.is-static) .story_nav { right: auto; bottom: 20px; }
+  .story:not(.is-static) .story_steps { gap: 12px; }
+  .story:not(.is-static) .story_step { font-size: 11px; letter-spacing: 0; }
   .story:not(.is-static) .story_arrows { display: none; }
 }
