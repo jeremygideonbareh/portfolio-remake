@@ -1,7 +1,7 @@
 // The pop-up book, drawn with three.js. Folding and paper shader adapted from
 // github.com/Dksie09/unfold, MIT License, Copyright (c) 2026 Dakshi (tools/story/LICENSE-unfold.txt).
 import {
-  BufferAttribute, BufferGeometry, Color, DoubleSide, FrontSide, Group, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace,
+  DataTexture, BufferAttribute, BufferGeometry, Color, DoubleSide, FrontSide, Group, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace,
   Mesh, NoColorSpace, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, WebGLRenderer,
 } from 'three';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
@@ -121,22 +121,26 @@ function writeEdge(arr, at, a, b, seed) {
  * @param canvas
  * @param base    url prefix of the baked drawings
  * @param photo   url of the photo the cover starts as
+ * @param onUpdate called when a later room's drawings have arrived
  * @returns {{render: Function, resize: Function, dispose: Function}}
+ *
+ * Resolves once the cover and the first room are in. The other rooms follow, as blank paper until then.
  */
-export async function createBook({ canvas, base, photo, scale = 1 }) {
+export async function createBook({ canvas, base, photo, scale = 1, onUpdate }) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = LinearSRGBColorSpace; // colours are passed straight through
   renderer.setClearColor(0x000000, 0);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const load = (n) => loadTexture(`${base}${n}.webp`, aniso, scale);
 
-  const [front, back, photoTex, ...rooms] = await Promise.all([
-    load('cover'), load('back'), loadTexture(photo, aniso, scale),
-    ...ROOMS.map(async (r) => {
-      const [left, right, floor, ...pops] = await Promise.all([load(`${r.name}-left`), load(`${r.name}-right`), load(`${r.name}-floor`), ...r.popups.map((_, j) => load(`${r.name}-pop${j}`))]);
-      return { left, right, floor, pops };
-    }),
-  ]);
+  const blank = (a) => { const t = new DataTexture(new Uint8Array([255, 255, 255, a]), 1, 1); t.needsUpdate = true; return t; };
+  const blankPage = blank(128), blankPop = blank(0);
+  const loadRoom = async (r) => {
+    const [left, right, floor, ...pops] = await Promise.all([load(`${r.name}-left`), load(`${r.name}-right`), load(`${r.name}-floor`), ...r.popups.map((_, j) => load(`${r.name}-pop${j}`))]);
+    return { left, right, floor, pops };
+  };
+  const [front, back, photoTex, first] = await Promise.all([load('cover'), load('back'), loadTexture(photo, aniso, scale), loadRoom(ROOMS[0])]);
+  const rooms = ROOMS.map((r, i) => (i ? { left: blankPage, right: blankPage, floor: blankPage, pops: r.popups.map(() => blankPop) } : first));
 
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 30);
@@ -302,13 +306,36 @@ export async function createBook({ canvas, base, photo, scale = 1 }) {
   }
 
   // Send everything to the graphics card now, a little per frame, so nothing stutters later.
-  const textures = [front, back, photoTex, ...rooms.flatMap((r) => [r.left, r.right, r.floor, ...r.pops])];
-  for (const t of textures) {
-    renderer.initTexture(t);
-    await new Promise((r) => { setTimeout(r, 12); });
-  }
+  const textures = [blankPage, blankPop];
+  let gone = false;
+  const upload = async (list) => {
+    textures.push(...list);
+    for (const t of list) {
+      if (gone) return;
+      renderer.initTexture(t);
+      await new Promise((r) => { setTimeout(r, 12); });
+    }
+  };
+  const all = (r) => [r.left, r.right, r.floor, ...r.pops];
+  await upload([front, back, photoTex, ...all(first)]);
+
+  (async () => {
+    for (let i = 1; i < N; i++) {
+      const r = await loadRoom(ROOMS[i]).catch(() => loadRoom(ROOMS[i])); // one more try on a bad connection
+      if (gone) { all(r).forEach((t) => { t.dispose(); t.image?.close?.(); }); return; }
+      await upload(all(r));
+      if (gone) return;
+      const p = logical(i);
+      pages[p].f.uniforms.uTex.value = r.right;
+      pages[p + 1].b.uniforms.uTex.value = r.left;
+      floors[p].mat.uniforms.uTex.value = r.floor;
+      pops[p].forEach((pu, j) => { pu.mat.uniforms.uTex.value = r.pops[j]; pu.v = 0; });
+      onUpdate?.();
+    }
+  })().catch((err) => console.warn('Some storybook drawings did not load.', err));
 
   function dispose() {
+    gone = true;
     scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
     textures.forEach((t) => { t.dispose(); t.image?.close?.(); });
     renderer.dispose();

@@ -43,6 +43,7 @@ export function renderStoryHtml() {
             <div class="loc-clouds" data-story-clouds aria-hidden="true">${cloud(1, 'is-1')}${cloud(2, 'is-2')}${cloud(3, 'is-3')}</div>
             <div class="loc-w_caption" data-story-caption><p class="c1" data-assert="c1">Shillong, Meghalaya, India</p></div>
           </div>
+          <img class="story_wait" data-story-wait src="${assetUrl('images/scenes/process-studio.webp')}" alt="" loading="lazy" />
           <canvas class="story_canvas" data-story-canvas aria-hidden="true"></canvas>
           <div class="story_grab" data-story-grab aria-hidden="true"></div>
           <div class="story_ui" data-story-ui>
@@ -86,6 +87,7 @@ export function mountStory(root, frame) {
   const stage = q('[data-story-stage]'), canvas = q('[data-story-canvas]'), grab = q('[data-story-grab]'), ui = q('[data-story-ui]'), nav = q('[data-story-nav]');
   const hills = q('[data-story-hills]'), media = q('[data-story-media]'), painted = q('[data-story-painted]'), clouds = q('[data-story-clouds]'), caption = q('[data-story-caption]');
   const texts = [...sec.querySelectorAll('[data-story-text]')], steps = [...sec.querySelectorAll('[data-story-go]')];
+  const wait = q('[data-story-wait]');
   const photo = assetUrl('images/scenes/process-studio.webp');
 
   let book = null, dead = false, loading = false;
@@ -110,6 +112,7 @@ export function mountStory(root, frame) {
       cover = { cx: W / 2, cy: top + space / 2, s: Math.min(space * 0.84, W * 0.7) };
     }
     flatView = { cx: W / 2, cy: H / 2, s: Math.min((W * 0.88) / 2, H * 0.62) };
+    wait.style.width = `${cover.s}px`;
     grab.style.cssText = `left:${room.cx - room.s * 0.72}px;top:${room.cy - room.s * 0.8}px;width:${room.s * 1.44}px;height:${room.s * 1.6}px`;
     book?.resize(W, H, Math.min(window.devicePixelRatio || 1, W < BREAKPOINT ? 2 : 1.75));
     key = '';
@@ -118,10 +121,12 @@ export function mountStory(root, frame) {
   async function load() {
     if (loading || dead) return;
     loading = true;
+    const img = frame?.querySelector('img');
+    if (img) img.loading = 'eager';
     try {
       const { createBook } = await import('./book.js');
       if (dead) return;
-      const b = await createBook({ canvas, base: assetUrl('images/story/'), photo, scale: W < BREAKPOINT ? 0.7 : 1 });
+      const b = await createBook({ canvas, base: assetUrl('images/story/'), photo, scale: W < BREAKPOINT ? 0.7 : 1, onUpdate: () => { key = ''; } });
       if (dead) { b.dispose(); return; }
       book = b;
       measure();
@@ -129,6 +134,7 @@ export function mountStory(root, frame) {
     } catch (err) {
       console.warn('The storybook could not load, showing the plain version.', err);
       sec.classList.add('is-static');
+      if (frame) frame.style.visibility = '';
       ScrollTrigger.refresh();
     }
   }
@@ -159,7 +165,7 @@ export function mountStory(root, frame) {
     const r = sec.getBoundingClientRect();
     if (sec.classList.contains('is-static')) return;
     if (r.top > H * 1.2 || r.bottom < -H * 0.2) {
-      if (key !== 'off') { key = 'off'; document.body.classList.remove('in-story'); canvas.style.visibility = 'hidden'; if (frame) frame.style.visibility = ''; }
+      if (key !== 'off') { key = 'off'; document.body.classList.remove('in-story'); canvas.style.visibility = 'hidden'; wait.style.visibility = 'hidden'; if (frame) frame.style.visibility = ''; }
       return;
     }
     const p = -r.top / H; // screens scrolled since the stage stuck
@@ -206,8 +212,10 @@ export function mountStory(root, frame) {
 
     const drawBook = !!book && on && !hillsOn;
     canvas.style.visibility = drawBook ? 'visible' : 'hidden';
-    if (frame) frame.style.visibility = book && on ? 'hidden' : '';
-    if (!drawBook) { key = ''; return; }
+    const waiting = !book && on && !hillsOn; // still loading: the photo stands in for the book
+    if (frame) frame.style.visibility = on ? 'hidden' : '';
+    wait.style.visibility = waiting ? 'visible' : 'hidden';
+    if (!drawBook && !waiting) { key = ''; return; }
 
     // on-screen place of the book: the photo, the cover, the open room, then the flat painting
     let view = cover;
@@ -221,6 +229,11 @@ export function mountStory(root, frame) {
     } else if (open > 0) {
       const t = smooth(open);
       view = { cx: mix(cover.cx, room.cx, t), cy: mix(cover.cy, room.cy, t), s: mix(cover.s, room.s, t) };
+    }
+    if (waiting) {
+      wait.style.transform = `translate3d(${view.cx - cover.s / 2}px, ${view.cy - cover.s / 2}px, 0) scale(${view.s / cover.s})`;
+      key = '';
+      return;
     }
     if (flat > 0) {
       const t = inOut(flat);
@@ -266,6 +279,9 @@ export function mountStory(root, frame) {
 
   const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '350% 0px' });
   io.observe(sec);
+  // Start at the first scroll, so the book is there well before anyone reaches it.
+  const early = () => { if (window.scrollY > 40) { window.removeEventListener('scroll', early); load(); } };
+  window.addEventListener('scroll', early, { passive: true });
   const ro = new ResizeObserver(measure);
   ro.observe(stage);
   measure();
@@ -278,6 +294,7 @@ export function mountStory(root, frame) {
     io.disconnect();
     ro.disconnect();
     gsap.ticker.remove(tick);
+    window.removeEventListener('scroll', early);
     window.removeEventListener('pointermove', hover);
     window.removeEventListener('keydown', keys);
     book?.dispose();

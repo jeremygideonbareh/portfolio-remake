@@ -15,6 +15,18 @@
   height: var(--100svh);
   overflow: hidden;
 }
+/* The photo, standing in for the book while it loads */
+.story_wait {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  aspect-ratio: 1;
+  height: auto;
+  max-width: none;
+  object-fit: cover;
+  visibility: hidden;
+}
 .story_canvas {
   position: absolute;
   inset: 0;
@@ -164,7 +176,7 @@ body.in-story :is(.s-down, .s-bar-wrap) { opacity: 0 !important; visibility: hid
 /* Motion off, or no WebGL: the five steps as a plain list, then the hills */
 .story.is-static { height: auto; margin-top: 0; pointer-events: auto; }
 .story.is-static .story_stage { position: relative; height: auto; display: flex; flex-direction: column; }
-.story.is-static :is(.story_canvas, .story_grab, .story_nav) { display: none; }
+.story.is-static :is(.story_canvas, .story_wait, .story_grab, .story_nav) { display: none; }
 .story.is-static .story_ui { position: static; order: -1; height: auto; padding: var(--u-96) var(--offset-r) var(--u-96) var(--offset-l); }
 .story.is-static .story_texts { position: static; width: auto; transform: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--u-48) var(--u-32); }
 .story.is-static .story_text { grid-area: auto; align-self: start; }
