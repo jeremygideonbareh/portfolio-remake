@@ -40,6 +40,7 @@
 }
 
 .hero-w_bg-inner {
+  --photo: calc(1440 / 1928);
   position: relative;
   width: 100%;
   height: 144vh;
@@ -48,12 +49,27 @@
   transform-origin: 50% 75%;
 }
 
-.hero-w_bg-img {
+/* The full photo and its hotspots share one plane. The hero clips that plane
+   after the camera moves, so a shallow window never crops it twice. */
+.hero-w_photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * var(--photo));
+  height: max(100cqh, 100cqw / var(--photo));
+  translate: -50% -50%;
+}
+
+.hero-w_bg-img,
+.hero-pins {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+}
+
+.hero-w_bg-img {
+  max-width: none;
   transform-origin: 50% 75%;
 }
 
@@ -99,7 +115,7 @@
   align-items: center;
   text-align: center;
   will-change: transform;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .hero-title_wrap {
@@ -158,19 +174,12 @@
 .hero_bottom_cta {
   display: flex;
   justify-content: flex-end;
-  pointer-events: auto;
+  pointer-events: none;
   margin-top: auto;
 }
+.hero_bottom_cta .editorial-action { pointer-events: auto; }
 
 .hero-pins {
-  /* the same box the cropped photo fills, so the pins stay on the screens at any size */
-  --photo: calc(1440 / 1928);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100cqw, 100cqh * var(--photo));
-  height: max(100cqh, 100cqw / var(--photo));
-  translate: -50% -50%;
   z-index: 5;
   pointer-events: none;
 }
@@ -1665,10 +1674,12 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .hero-w_bg-inner {
     height: 100vh;
   }
-  .hero-pins { --photo: calc(780 / 1688); }
-  .hero-pin {
-    left: var(--pin-l-m, var(--pin-l, 50%));
-    top: var(--pin-t-m, var(--pin-t, 55%));
+  @media (orientation: portrait) {
+    .hero-w_bg-inner { --photo: calc(780 / 1688); }
+    .hero-pin {
+      left: var(--pin-l-m, var(--pin-l, 50%));
+      top: var(--pin-t-m, var(--pin-t, 55%));
+    }
   }
   .hero_line_w {
     margin-top: var(--u-24);
@@ -1677,7 +1688,7 @@ body:has([data-page="contact"]) .s-bar-wrap {
   }
 
   .benefits-intro-w {
-    margin-top: calc(var(--100svh) * -0.95);
+    margin-top: calc(var(--100svh) * -0.65);
     height: 59.48vh;
   }
 
@@ -1837,6 +1848,16 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .contact-right { margin-top: var(--u-48); }
   .contact-form_right .btn { min-height: 44px; }
   .modal_cta_left .a2 { margin-top: 0; }
+}
+
+html.reduced .hero-scroll-area { height: auto; }
+html.reduced .benefits-intro-w { margin-top: 0; }
+
+@media (min-width: 992px) and (max-height: 420px) {
+  .hero-w_ctn { padding-top: clamp(66px, 22vh, 88px); padding-bottom: 12px; }
+  .hero-w .wordmark_name { font-size: 21vh; }
+  .hero-w .wordmark_sub { font-size: 11vh; }
+  .hero_line_w { margin-top: 12px; }
 }
 
 /* ===========================================================================

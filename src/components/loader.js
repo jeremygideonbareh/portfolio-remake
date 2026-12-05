@@ -45,7 +45,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   const archMidY = `${archTop}vh`;
   const heroStartScale = desktop ? 0.75 : 1.15;
 
-  setTimeout(scrollToTop, 60);
+  const introScroll = setTimeout(scrollToTop, 60);
   lockScroll();
 
   // Mount Home right behind the navy screen so hero targets can be measured
@@ -62,12 +62,21 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
 
   // Failsafe: never trap anyone on loader past 5s total
   let finished = false;
+  let introTimeline;
+  let progressTween;
   const finishCleanly = () => {
     if (finished) return;
     finished = true;
+    clearTimeout(introScroll);
+    clearTimeout(failsafe);
+    introTimeline?.kill();
+    progressTween?.kill();
     if (heroTarget) gsap.set(heroTarget, { opacity: 1, clearProps: 'opacity' });
     document.querySelectorAll('.hero-s [data-hero-late]').forEach((n) => gsap.set(n, { opacity: 1, clearProps: 'opacity' }));
-    if (heroBg) gsap.set(heroBg, { scale: 1 });
+    if (heroBg) {
+      gsap.killTweensOf(heroBg);
+      gsap.set(heroBg, { clearProps: 'transform,transformOrigin' });
+    }
     unlockScroll();
     document.body.classList.remove('is-loading');
     el.style.display = 'none';
@@ -86,7 +95,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     if (heroTarget) gsap.set(heroTarget, { opacity: 1 });
     document.querySelectorAll('.hero-s [data-hero-late]').forEach((n) => gsap.set(n, { opacity: 1 }));
 
-    const tl = gsap.timeline({ onComplete: () => { clearTimeout(failsafe); finishCleanly(); } });
+    const tl = introTimeline = gsap.timeline({ onComplete: finishCleanly });
     tl.fromTo(bgA, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' })
       .fromTo(el, { '--arch-w': archMidW, '--arch-y': '104vh' }, { '--arch-y': archMidY, duration: 0.7, ease: 'InOut' }, '<')
       .to(el, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: 1.3, ease: 'diveIn' }, '<90%')
@@ -132,23 +141,20 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
     archLines.forEach((l, i) => { l.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, i < 2 ? load.p : load.p * 1.25 - 0.25))); });
     if (pctEl) pctEl.textContent = String(Math.round(load.p * 100));
   };
-  const progressTw = gsap.to(load, { p: 0.92, duration: 1.4, ease: 'loaderEase', onUpdate: show });
+  progressTween = gsap.to(load, { p: 0.92, duration: 1.4, ease: 'loaderEase', onUpdate: show });
 
   await Promise.all([waitFonts, waitHeroImg]);
   const elapsed = (performance.now() - tStart) / 1000;
   const remainingMin = Math.max(0, 0.7 - elapsed);
   if (remainingMin > 0) await new Promise((r) => setTimeout(r, remainingMin * 1000));
+  if (finished) return;
 
-  progressTw.kill();
+  progressTween.kill();
   await new Promise((resolve) => { gsap.to(load, { p: 1, duration: 0.3, ease: 'Out', onUpdate: show, onComplete: resolve }); });
+  if (finished) return;
 
   // The view rises inside the window, then we move through it while the same letters glide to the hero
-  const tl = gsap.timeline({
-    onComplete: () => {
-      clearTimeout(failsafe);
-      finishCleanly();
-    },
-  });
+  const tl = introTimeline = gsap.timeline({ onComplete: finishCleanly });
 
   tl.to(el, { '--arch-y': archMidY, duration: 0.85, ease: 'InOut' })
     .add(() => {

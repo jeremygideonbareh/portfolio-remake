@@ -19,6 +19,7 @@ import {
   fitAllText,
 } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
+import { showcaseFrame } from '../motion/showcase-frame.js';
 import { MARK_SVG } from '../components/mark.js';
 import { renderAction } from '../components/action.js';
 import { renderFooterHtml, bindFooter } from '../components/footer.js';
@@ -28,6 +29,7 @@ import { mountBuilderInvitation, renderBuilderInvitation } from '../components/b
 import { getPetals } from '../components/petals.js';
 import { mountStory, renderStoryHtml } from '../story/story.js';
 
+const PORTRAIT_STUDIO = `(max-width: ${BREAKPOINT - 1}px) and (orientation: portrait)`;
 const HERO_PINS = [
   { project: 'the-ark-music-shillong', leftPct: 29.58, topPct: 63.3, leftMob: 23.03, topMob: 70.91, role: 'Music Academy' },
   { project: 'ri-and-last', leftPct: 50.94, topPct: 66.3, leftMob: 51.24, topMob: 74.03, role: 'Artisan Store' },
@@ -217,15 +219,17 @@ export function renderHomeHtml() {
         <div class="hero-w hero-s theme_on-dark" id="hero">
           <div class="hero-w_bg">
             <div class="hero-w_bg-inner" data-hero-bg>
-              <picture>
-                <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/hero-day-m.webp')}" />
-                <img src="${assetUrl('images/scenes/hero-day.webp')}" alt="Jeremy Bareh creative studio desk overlooking Khasi Hills by day" class="hero-w_bg-img hero-w_bg_master_img is-day" data-hero-day fetchpriority="high" />
-              </picture>
-              <picture>
-                <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/hero-night-m.webp')}" />
-                <img src="${assetUrl('images/scenes/hero-night.webp')}" alt="Jeremy Bareh studio desk overlooking Shillong lights by night" class="hero-w_bg-img is-night" data-hero-night loading="lazy" />
-              </picture>
-              <div class="hero-pins" data-hero-pins data-hero-late>${pinsHtml}</div>
+              <div class="hero-w_photo">
+                <picture>
+                  <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-day-m.webp')}" />
+                  <img src="${assetUrl('images/scenes/hero-day.webp')}" alt="Jeremy Bareh creative studio desk overlooking Khasi Hills by day" class="hero-w_bg-img hero-w_bg_master_img is-day" data-hero-day fetchpriority="high" />
+                </picture>
+                <picture>
+                  <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-night-m.webp')}" />
+                  <img src="${assetUrl('images/scenes/hero-night.webp')}" alt="Jeremy Bareh studio desk overlooking Shillong lights by night" class="hero-w_bg-img is-night" data-hero-night loading="lazy" />
+                </picture>
+                <div class="hero-pins" data-hero-pins data-hero-late>${pinsHtml}</div>
+              </div>
             </div>
             <div class="hero-w_scrim" aria-hidden="true"></div>
           </div>
@@ -622,30 +626,42 @@ export function mountHomePage(root) {
     });
   });
 
-  // 3. Hero Pinned Pan & 1->2 Zoom
-  if (!reduced && heroSection) {
+  // 3. Frame the three devices before the next section covers the studio.
+  if (heroSection) {
     const heroPin = heroSection.querySelector('#hero');
     const heroBg = heroSection.querySelector('[data-hero-bg]');
     const heroCopy = heroSection.querySelector('[data-hero-copy]');
-    if (heroPin && heroBg && heroCopy) {
+    const photo = heroSection.querySelector('.hero-pins');
+    const heroAction = heroSection.querySelector('.hero_bottom_cta');
+    if (heroPin && heroBg && heroCopy && photo && heroAction) {
       const mm = gsap.matchMedia();
-      mm.add(`(min-width: ${BREAKPOINT}px)`, () => {
-        const bgH = heroBg.offsetHeight || window.innerHeight * 1.44;
-        const vh = window.innerHeight;
-        const panDist = Math.max(80, bgH - vh);
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: heroSection, start: 'top top', end: 'bottom bottom', scrub: true },
+      mm.add({ always: 'all', desktop: `(min-width: ${BREAKPOINT}px)`, portrait: PORTRAIT_STUDIO }, ({ conditions }) => {
+        const { desktop, portrait } = conditions;
+        const frame = (zoom, still = false) => showcaseFrame(heroPin, heroBg, photo, { portrait, zoom, still });
+        gsap.set(heroBg, { transformOrigin: '50% 75%' });
+        if (reduced) {
+          const positionStill = () => gsap.set(heroBg, frame(1, true));
+          positionStill();
+          window.addEventListener('resize', positionStill);
+          return () => window.removeEventListener('resize', positionStill);
+        }
+        const moveTo = (zoom, still = false) => ({
+          x: () => frame(zoom, still).x,
+          y: () => frame(zoom, still).y,
+          scale: () => frame(zoom, still).scale,
         });
-        tl.to(heroBg, { y: -panDist, ease: 'Ease', duration: 0.45 }, 0)
-          .to(heroCopy, { y: -(panDist * 1.25), opacity: 0, ease: 'Ease', duration: 0.45 }, 0)
-          .to(heroBg, { scale: 2, transformOrigin: '50% 75%', ease: 'In', duration: 0.55 }, 0.45);
-        ScrollTrigger.create({ trigger: heroSection, start: 'top top', end: 'bottom bottom', pin: heroPin, pinSpacing: false });
-      });
-      mm.add(`(max-width: ${BREAKPOINT - 1}px)`, () => {
-        // Phones hold the hero with CSS (position: sticky), which never jumps on iPhones
-        gsap.timeline({ scrollTrigger: { trigger: heroSection, start: 'top top', end: 'bottom bottom', scrub: true } })
-          .to(heroBg, { scale: 1.36, transformOrigin: '50% 75%', ease: 'power1.in', duration: 1 }, 0)
-          .to(heroCopy, { yPercent: -14, opacity: 0, ease: 'power1.in', duration: 0.62 }, 0.1);
+        if (desktop) ScrollTrigger.create({ trigger: heroSection, start: 'top top', end: 'bottom bottom', pin: heroPin, pinSpacing: false });
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: heroSection, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+          },
+        });
+        const revealEnd = desktop ? .38 : .32;
+        const fadeStart = desktop ? .53 : portrait ? .55 : .44;
+        tl.fromTo(heroBg, moveTo(1, true), { ...moveTo(portrait ? 1.24 : 1.65), ease: 'power2.inOut', duration: revealEnd }, 0)
+          .to(heroCopy, { yPercent: -18, autoAlpha: 0, ease: 'power1.inOut', duration: revealEnd * .75 }, revealEnd * .15)
+          .to([heroBg, heroAction], { autoAlpha: 0, ease: 'power1.inOut', duration: desktop ? .12 : .14 }, fadeStart)
+          .set(heroBg, { autoAlpha: 0 }, 1);
       });
       cleanups.push(() => mm.revert());
     }
