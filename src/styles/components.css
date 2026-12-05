@@ -4,7 +4,6 @@
 
 /* 1. Preloader: navy screen with an arch window cut out of it */
 .preloader {
-  --intro-bg: #141D2A;
   --intro-glow: #293B52;
   --intro-accent: #C3D6EF;
   position: fixed;
@@ -18,7 +17,7 @@
 .preloader_screen {
   position: absolute;
   inset: 0 0 calc(var(--100svh) * -1) 0;
-  background-color: var(--intro-bg);
+  background-color: var(--c-navy);
   mask-image:
     linear-gradient(white, white),
     linear-gradient(white, white),
@@ -314,7 +313,7 @@ body.is-loading .petals { z-index: 11001; }
 }
 .btn--light {
   --fg: var(--c-bg);
-  --surface: var(--c-plum);
+  --surface: var(--c-navy);
 }
 .btn--hud {
   --btn-dur: var(--dur-s);
@@ -552,7 +551,7 @@ body.is-loading .petals { z-index: 11001; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: var(--c-plum);
+  background: var(--c-navy);
   color: var(--c-bg);
 }
 .modal_menu_links {

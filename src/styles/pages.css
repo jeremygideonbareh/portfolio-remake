@@ -27,7 +27,7 @@
   width: 100%;
   height: var(--100svh);
   overflow: hidden;
-  background: var(--c-plum);
+  background: var(--c-navy);
   color: var(--c-bg);
 }
 
@@ -403,7 +403,7 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  background: var(--c-plum);
+  background: var(--c-navy);
   color: var(--c-bg);
 }
 
@@ -691,7 +691,7 @@ html.reduced .flower img {
 .amen-scroll-area {
   position: relative;
   height: 330vh;
-  background: var(--c-plum);
+  background: var(--c-navy);
   color: var(--c-white);
 }
 
@@ -731,7 +731,7 @@ html.reduced .flower img {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--c-plum) 0%, rgba(52, 12, 36, 0.55) 14%, rgba(52, 12, 36, 0) 34%);
+  background: linear-gradient(90deg, var(--c-navy) 0%, color-mix(in srgb, var(--c-navy) 55%, transparent) 14%, transparent 34%);
 }
 
 .amen-ui {
@@ -981,7 +981,7 @@ html.reduced .flower img {
 .arch-scroll-area {
   position: relative;
   height: 375.44vh;
-  background: var(--c-plum);
+  background: var(--c-navy);
   color: var(--c-bg);
 }
 
@@ -1122,7 +1122,7 @@ html.reduced .flower img {
   position: relative;
   height: 175.44vh;
   overflow: hidden;
-  background: var(--c-plum);
+  background: var(--c-navy);
   color: var(--c-bg);
   z-index: 2;
   will-change: clip-path;
@@ -1585,7 +1585,7 @@ body:has([data-page="contact"]) .s-bar-wrap {
     height: 190vh;
   }
   .amen-media-layer { inset: 0 0 auto; height: 41%; }
-  .amen-slide-bg::after { background: linear-gradient(to top, var(--c-plum) 0%, rgba(52, 12, 36, 0) 38%); }
+  .amen-slide-bg::after { background: linear-gradient(to top, var(--c-navy) 0%, transparent 38%); }
   .amen-ui { align-items: flex-end; padding-bottom: max(24px, calc(100vh - 100svh + 20px)); }
   .amen-ui .grid { align-content: end; row-gap: var(--u-16); height: auto !important; }
   .amen-tabs_list { gap: 0; }
@@ -1662,7 +1662,7 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .amen-scroll-area, .amen-pin, .amen-stage { height: auto; }
   .amen-pin { position: relative; }
   .amen-media-layer { inset: 0 0 0 42%; height: auto; }
-  .amen-slide-bg::after { background: linear-gradient(90deg, var(--c-plum) 0%, rgba(52, 12, 36, 0) 46%); }
+  .amen-slide-bg::after { background: linear-gradient(90deg, var(--c-navy) 0%, transparent 46%); }
   .amen-ui { height: auto; padding-top: 72px; padding-bottom: calc(var(--u-160) + 40px); }
   .amen-detail { max-width: 52%; }
 }

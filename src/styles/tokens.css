@@ -7,7 +7,7 @@
   --c-bg: #F3F3EC;
   --c-ink: #17233B;
   --c-sky: #B5CEDB;
-  --c-plum: #340C24;
+  --c-navy: #141D2A;
   --c-blush: #F8BBCB;
   --c-white: #FFFFFF;
 
@@ -242,7 +242,7 @@
 }
 
 .theme_on-color {
-  --surface: var(--c-plum);
+  --surface: var(--c-navy);
   --fg: var(--white-100);
   --fg-muted: var(--white-80);
   --fg-disabled: var(--white-40);
@@ -252,7 +252,7 @@
 }
 
 .theme_on-dark {
-  --surface: var(--c-plum);
+  --surface: var(--c-navy);
   --fg: var(--bg-100);
   --fg-muted: var(--bg-60);
   --fg-disabled: var(--bg-30);

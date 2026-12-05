@@ -28,7 +28,7 @@ Multi-page static HTML entry points are emitted at `dist/index.html`, `dist/work
 | Area | Reference (`era-residence.com`) | This Build (`jeremybareh.me`) |
 | --- | --- | --- |
 | Identity & Mark | ERA Residence, flower mark | Jeremy Bareh, geometric double-arch mark (`MARK_SVG`) with rotating ring (`JEREMY BAREH • WEBSITES • STORES • APPS`) |
-| Palette (single token root) | `#F3F3EC`, `#17233B`, `#B5CEDB`, `#340C24`, `#F8BBCB`, `#FFFFFF` | Exact hex tokens centralized in `src/styles/tokens.css` |
+| Palette (single token root) | `#F3F3EC`, `#17233B`, `#B5CEDB`, `#340C24`, `#F8BBCB`, `#FFFFFF` | Site colors are defined in `src/styles/tokens.css`, with `#141D2A` for navy surfaces |
 | Scaling & Grid | `1rem = 1vw` desktop (`10` cols, `16` gap, `48` margins) | Exact desktop (`10` cols, `scale-ratio: 10`) & mobile (`4` cols, `scale-ratio: 4.16`) CSS tokens |
 | Hero (Day / Night + Pins) | Courtyard pool scene, 3 apartment pins | Sunlit architectural veranda studio overlooking the Khasi Hills (`hero-day` / `hero-night` + mobile portrait variants), 3 pins opening real projects (`the-ark-music-shillong`, `ri-and-last`, `robert-junior-patisserie`) |
 | Sideways Chapter (#6) | Developer story + project journey | Jeremy Bareh studio bio, `FROM / SKETCH / TO LIVE`, 5-stop SVG build timeline (`Call`, `Brief`, `Design`, `Build`, `Launch`) |
