@@ -19,11 +19,12 @@ import {
   fitAllText,
 } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
-import { MARK_SVG, renderCircleButton } from '../components/mark.js';
+import { MARK_SVG } from '../components/mark.js';
+import { renderAction } from '../components/action.js';
 import { renderFooterHtml, bindFooter } from '../components/footer.js';
 import { initAllHovers } from '../components/hovers.js';
-import { openMobilePinTip, getBookCallModal } from '../components/modal.js';
-import { Configurator, renderConfigurator } from '../configurator.js';
+import { openMobilePinTip } from '../components/modal.js';
+import { mountBuilderInvitation, renderBuilderInvitation } from '../components/builder-dialog.js';
 import { getPetals } from '../components/petals.js';
 import { mountStory, renderStoryHtml } from '../story/story.js';
 
@@ -246,7 +247,7 @@ export function renderHomeHtml() {
             </div>
 
             <div class="hero_bottom_cta" data-hero-part="ctn" data-hero-late>
-              ${renderCircleButton({ label: 'See the work', href: routeHref('work/'), extraClass: 'theme_on-dark' })}
+              ${renderAction({ label: 'See the work', href: routeHref('work/'), inverted: true })}
             </div>
           </div>
         </div>
@@ -333,7 +334,7 @@ export function renderHomeHtml() {
                   <p class="p1" data-scroll-reveal="p">I design and build websites, online stores, portfolios and apps for small businesses, studios and founders. They load quickly, work well on phones and are easy to update.</p>
                 </div>
                 <div class="loc-panel_col2" data-scroll-reveal="ctn">
-                  ${renderCircleButton({ label: 'Get in touch', href: routeHref('contact/') })}
+                  ${renderAction({ label: 'Get in touch', href: routeHref('contact/') })}
                 </div>
               </div>
             </div>
@@ -354,7 +355,7 @@ export function renderHomeHtml() {
                     <img src="${assetUrl('images/scenes/process-studio.webp')}" alt="Sketchpad with pencil beside laptop displaying real client website" class="img-cover" loading="lazy" />
                   </div>
                   <div data-scroll-reveal="ctn">
-                    ${renderCircleButton({ label: 'See the work', href: routeHref('work/') })}
+                    ${renderAction({ label: 'See the work', href: routeHref('work/') })}
                   </div>
                 </div>
               </div>
@@ -422,11 +423,11 @@ export function renderHomeHtml() {
                   <span class="l1 text-muted" data-cat-desc-count>${counts[CATEGORIES[0][0]] || 0} projects</span>
                   <p class="h5" data-assert="h5" data-cat-desc>${CAT_DESCS[CATEGORIES[0][0]]}</p>
                   <div data-cat-cta-wrap>
-                    ${renderCircleButton({
+                    ${renderAction({
                       label: CAT_SCENE_IMG[CATEGORIES[0][0]].cta(counts[CATEGORIES[0][0]] || 0),
                       href: routeHref(`work/?type=${CATEGORIES[0][0]}`),
-                      extraClass: 'theme_on-dark',
-                      attrs: 'data-cat-cta data-assert="btn-circle"',
+                      inverted: true,
+                      attrs: 'data-cat-cta data-assert="editorial-action"',
                     })}
                   </div>
                 </div>
@@ -473,7 +474,7 @@ export function renderHomeHtml() {
               </div>
             </div>
 
-            ${renderConfigurator()}
+            ${renderBuilderInvitation()}
           </div>
         </div>
       </section>
@@ -521,10 +522,10 @@ export function renderHomeHtml() {
           <p class="l2 text-muted" data-assert="l2" data-scroll-reveal="p">Ready when you are</p>
           <h2 class="h1" data-scroll-reveal="h">Let's build yours</h2>
           <div data-scroll-reveal="ctn">
-            ${renderCircleButton({
+            ${renderAction({
               label: 'Book a call',
               href: routeHref('contact/'),
-              extraClass: 'theme_on-dark',
+              inverted: true,
               attrs: 'data-closing-cta',
             })}
           </div>
@@ -853,13 +854,12 @@ export function mountHomePage(root) {
       if (catDesc) catDesc.textContent = CAT_DESCS[catId] || '';
       if (catCount) catCount.textContent = `${n} projects`;
       if (catCtaWrap) {
-        catCtaWrap.innerHTML = renderCircleButton({
+        catCtaWrap.innerHTML = renderAction({
           label: meta.cta(n),
           href: routeHref(`work/?type=${catId}`),
-          extraClass: 'theme_on-dark',
+          inverted: true,
           attrs: 'data-cat-cta',
         });
-        initAllHovers(catCtaWrap);
       }
     };
     btn.addEventListener('click', onClick);
@@ -885,19 +885,7 @@ export function mountHomePage(root) {
   }
 
   // 11. Starter site builder
-  const builder = root.querySelector('[data-config-studio]');
-  if (builder) {
-    const configurator = new Configurator(builder, {
-      samplePhotoUrl: (path) => new URL(assetUrl(path), location.href).href,
-      onSend: (brief, type) => {
-        const modal = getBookCallModal();
-        if (!modal) return false;
-        modal.open({ message: brief, type });
-        return true;
-      },
-    });
-    cleanups.push(() => configurator.destroy());
-  }
+  cleanups.push(mountBuilderInvitation(root));
 
   // 12. Craftsmanship Two-Window Zoom (desktop >= 992px only)
   const craftSec = root.querySelector('[data-craft-section]');

@@ -16,22 +16,3 @@ export const RING_SVG = `
     <textPath href="#hud-ring-path">JEREMY BAREH • WEBSITES • STORES • APPS •</textPath>
   </text>
 </svg>`;
-
-export function renderCircleButton({ label, href = null, attrs = '', extraClass = '' }) {
-  const tag = href
-    ? `<a href="${href}" data-link class="btn-circle_link" ${attrs} aria-label="${label}"></a>`
-    : `<button type="button" class="btn-circle_link" ${attrs} aria-label="${label}"></button>`;
-  return `
-    <div class="btn-circle ${extraClass}" data-magnetic-btn data-hover-btn-circle data-assert="btn-circle">
-      <div class="btn-circle_bg" data-magnetic-inner>
-        <svg data-circle viewBox="0 0 208 208" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle data-arc cx="104" cy="104" r="103.5" stroke="currentColor" stroke-width="1" fill="none" transform="rotate(-150 104 104)" />
-          <circle data-arc cx="104" cy="104" r="103.5" stroke="currentColor" stroke-width="1" fill="none" transform="rotate(30 104 104)" />
-          <circle cx="104" cy="104" r="103.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="1" fill="none" />
-        </svg>
-      </div>
-      <span class="btn-circle_label l1" data-magnetic-inner>${label}</span>
-      ${tag}
-    </div>
-  `;
-}

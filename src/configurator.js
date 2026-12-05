@@ -19,7 +19,7 @@ export function renderConfigurator() {
       <span class="swatch__name">${p.label}</span>
     </label>`).join('');
   return `
-    <div class="config-studio" id="build-yours" data-config-studio>
+    <div class="config-studio" data-config-studio>
       <header class="builder-heading">
         <div class="builder-intro">
           <h3 class="h3" id="builder-title">Build your own site</h3>
@@ -83,13 +83,17 @@ export function renderConfigurator() {
           <details class="builder-details">
             <summary>Cover image</summary>
             <div class="builder-fields">
-              <label class="jb-field"><span class="l1">Upload a photo</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>
+              <label class="builder-dropzone" data-builder-dropzone>
+                <input class="sr-only" type="file" name="cover" accept="image/jpeg,image/png,image/webp" aria-label="Upload a cover photo" aria-describedby="builder-photo-note">
+                <span class="builder-dropzone_icon" aria-hidden="true">↑</span>
+                <span><strong>Choose a cover photo</strong><small>Or drop a JPG, PNG or WebP here</small></span>
+              </label>
               ${field('imageAlt', 'Image description', { placeholder: 'Describe the image for screen readers' })}
               <div class="builder-photo-actions">
                 <button type="button" data-action="remove-cover">Remove image</button>
                 <button type="button" data-action="sample-cover">Use sample image</button>
               </div>
-              <p class="p2" data-builder-photo-note>JPG, PNG or WebP up to 12 MB.</p>
+              <p class="p2" id="builder-photo-note" data-builder-photo-note>JPG, PNG or WebP up to 12 MB.</p>
               <p class="p2" data-builder-photo-status role="status"></p>
             </div>
           </details>
@@ -122,6 +126,7 @@ export class Configurator {
     this.viewport = root.querySelector('.builder-viewport');
     this.onSend = onSend;
     this.samplePhotoUrl = samplePhotoUrl;
+    this.sampleCovers = new Map();
     this.lifetime = new AbortController();
     const shared = decodeDraft(location.hash);
     this.state = shared ?? this.readLocalDraft();
@@ -190,7 +195,21 @@ export class Configurator {
       if (name === 'type') this.syncForm();
       this.changed();
     }, { signal });
-    this.form.elements.cover.addEventListener('change', () => this.uploadCover(), { signal });
+    const dropzone = this.root.querySelector('[data-builder-dropzone]');
+    this.form.elements.cover.addEventListener('change', (event) => this.uploadCover(event.target.files[0]), { signal });
+    dropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      dropzone.classList.add('is-dragging');
+    }, { signal });
+    dropzone.addEventListener('dragleave', (event) => {
+      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('is-dragging');
+    }, { signal });
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('is-dragging');
+      this.uploadCover(event.dataTransfer.files[0]);
+    }, { signal });
     window.addEventListener('pagehide', () => this.saveDraft(), { signal });
   }
 
@@ -219,13 +238,39 @@ export class Configurator {
     this.saveTimer = setTimeout(() => this.saveDraft(), 320);
   }
 
-  imageSrc(state = this.state) {
-    return state.imageData || (state.samplePhoto ? this.samplePhotoUrl(TEMPLATES[state.type].photo) : '');
+  sampleCover(type) {
+    if (this.sampleCovers.has(type)) return this.sampleCovers.get(type);
+    const cover = { data: '' };
+    cover.ready = (async () => {
+      try {
+        const response = await fetch(this.samplePhotoUrl(TEMPLATES[type].photo), { signal: this.lifetime.signal });
+        if (!response.ok) return '';
+        const blob = await response.blob();
+        cover.data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        return cover.data;
+      } catch {
+        return '';
+      }
+    })();
+    this.sampleCovers.set(type, cover);
+    return cover;
   }
 
   render() {
     const s = this.state;
-    this.frame.srcdoc = renderStarterSite(s, { imageSrc: this.imageSrc(), preview: true });
+    const cover = s.samplePhoto && !s.imageData ? this.sampleCover(s.type) : null;
+    if (cover && !cover.data && this.previewCover !== cover) {
+      cover.ready.then((data) => {
+        if (data && this.previewCover === cover && !this.lifetime.signal.aborted) this.render();
+      });
+    }
+    this.previewCover = cover;
+    this.frame.srcdoc = renderStarterSite(s, { imageSrc: s.imageData || cover?.data, preview: true });
     this.form.elements.radiusOut.value = `${s.radius}px`;
     this.root.querySelector('[data-builder-section-label]').textContent = TEMPLATES[s.type].sectionTitle;
     this.root.querySelector('[data-cfg-summary]').textContent = `${TEMPLATES[s.type].label} · ${PALETTES[s.palette].label} · ${FONTS[s.font].label}`;
@@ -250,9 +295,8 @@ export class Configurator {
     this.changed();
   }
 
-  async uploadCover() {
+  async uploadCover(file) {
     const control = this.form.elements.cover;
-    const file = control.files[0];
     if (!file) return;
     const request = Symbol();
     this.photoRequest = request;
@@ -308,25 +352,8 @@ export class Configurator {
     }
     button.disabled = true;
     const draft = { ...this.state };
-    const imageSrc = this.imageSrc(draft);
-    let embedded = draft.imageData;
-    try {
-      if (imageSrc && !embedded) {
-        const response = await fetch(imageSrc, { signal: this.lifetime.signal });
-        if (!response.ok) throw new Error('Sample image unavailable.');
-        const blob = await response.blob();
-        embedded = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-      }
-    } catch {
-      if (!this.lifetime.signal.aborted) this.status('Sample image unavailable. The download will contain the rest of your site.');
-    } finally {
-      button.disabled = false;
-    }
+    const embedded = draft.imageData || (draft.samplePhoto ? await this.sampleCover(draft.type).ready : '');
+    button.disabled = false;
     if (this.lifetime.signal.aborted) return;
     const html = renderStarterSite(draft, { imageSrc: embedded });
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
@@ -338,7 +365,8 @@ export class Configurator {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    if (!imageSrc || embedded) this.status('HTML downloaded. Open the file in any browser.');
+    this.status(draft.samplePhoto && !embedded ?
+      'HTML downloaded. The sample photo was unavailable.' : 'HTML downloaded. Open the file in any browser.');
   }
 
   send() {

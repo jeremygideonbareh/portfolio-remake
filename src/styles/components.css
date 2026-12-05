@@ -351,42 +351,53 @@ body.is-loading .petals { z-index: 11001; }
 }
 .btn-ico .btn_ico { position: relative; z-index: 2; color: var(--btn-text-c); transition: color var(--btn-dur) var(--btn-ease); }
 
-/* Circular Magnetic Arc Button */
-.btn-circle {
-  position: relative;
-  width: calc((var(--1-cell-v) * 2) + var(--grid-gap));
-  height: calc((var(--1-cell-v) * 2) + var(--grid-gap));
-  padding: var(--u-48);
-  aspect-ratio: 1;
+/* Primary portfolio actions */
+.editorial-action {
+  --action-bg: var(--c-navy);
+  --action-fg: var(--c-bg);
+  --action-hover: #283b51;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 9px 16px 9px 19px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--action-bg);
+  color: var(--action-fg);
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: .075em;
+  text-align: start;
+  text-transform: uppercase;
+  transition: background-color .24s ease, box-shadow .24s ease;
 }
-@media screen and (min-width: 600px) and (max-width: 991px) {
-  .btn-circle { width: 190px; height: 190px; padding: 24px; }
+.editorial-action--inverse {
+  --action-bg: var(--c-bg);
+  --action-fg: var(--c-navy);
+  --action-hover: #e3e6e9;
 }
-.btn-circle_bg {
-  position: absolute;
-  inset: 0;
-  color: var(--fg);
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
+.editorial-action:is(:hover, :focus-visible) {
+  background: var(--action-hover);
+  box-shadow: 0 5px 18px rgb(10 20 33 / 14%);
 }
-.btn-circle_label {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  color: var(--fg);
+.editorial-action:focus-visible { outline-color: var(--action-bg); }
+.editorial-action_arrow {
+  flex: 0 0 auto;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding-inline-start: 10px;
+  font: 18px/1 system-ui, sans-serif;
+  transition: transform .24s var(--ease-out);
 }
-.btn-circle_link {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: 50%;
+.editorial-action:is(:hover, :focus-visible) .editorial-action_arrow { transform: translateX(3px); }
+html.reduced :is(.editorial-action, .editorial-action_arrow) { transition: none; }
+html.reduced .editorial-action:is(:hover, :focus-visible) .editorial-action_arrow { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .editorial-action, .editorial-action_arrow { transition: none; }
+  .editorial-action:is(:hover, :focus-visible) .editorial-action_arrow { transform: none; }
 }
 
 /* Link Letter Flip */

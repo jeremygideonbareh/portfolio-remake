@@ -1,57 +1,6 @@
-/* Interactive Hovers: Magnetic Pull, Circular Arcs, Nav Item Roll, Link Flip */
-import { gsap, SplitText, BREAKPOINT, DUR_M, STAGGER } from '../motion/core.js';
+/* Interactive Hovers: Nav Item Roll, Link Flip */
+import { gsap, SplitText, DUR_M, STAGGER } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
-
-export function initMagneticEffect(root = document) {
-  if (isReducedMotion() || window.innerWidth < BREAKPOINT) return;
-  root.querySelectorAll('[data-magnetic-btn]').forEach((btn) => {
-    if (btn.dataset.magBound) return;
-    btn.dataset.magBound = '1';
-    const inners = btn.querySelectorAll('[data-magnetic-inner]');
-    const reset = (el, instant) => {
-      gsap.killTweensOf(el);
-      (instant ? gsap.set : gsap.to)(el, {
-        x: 0, y: 0, force3D: true, clearProps: 'all',
-        ...(!instant ? { ease: 'elastic.out(1, 0.3)', duration: 1.6 } : {}),
-      });
-    };
-    btn.addEventListener('mouseenter', () => {
-      reset(btn, true);
-      inners.forEach((n) => reset(n, true));
-    });
-    btn.addEventListener('mousemove', (e) => {
-      const r = btn.getBoundingClientRect();
-      const s = parseFloat(btn.dataset.magneticStrength) || 25;
-      const si = parseFloat(btn.dataset.magneticStrengthInner) || s;
-      const dx = (e.clientX - r.left) / (btn.offsetWidth || 1) - 0.5;
-      const dy = (e.clientY - r.top) / (btn.offsetHeight || 1) - 0.5;
-      gsap.to(btn, { x: `${dx * (s / 16)}em`, y: `${dy * (s / 16)}em`, force3D: true, ease: 'power4.out', duration: 1.6 });
-      inners.forEach((n) => {
-        gsap.to(n, { x: `${dx * (si / 16)}em`, y: `${dy * (si / 16)}em`, force3D: true, ease: 'power4.out', duration: 2 });
-      });
-    });
-    btn.addEventListener('mouseleave', () => {
-      reset(btn, false);
-      inners.forEach((n) => reset(n, false));
-    });
-  });
-}
-
-export function initBtnCircleHover(root = document) {
-  root.querySelectorAll('[data-hover-btn-circle]').forEach((btn) => {
-    if (btn.dataset.arcBound) return;
-    btn.dataset.arcBound = '1';
-    const arcs = btn.querySelectorAll('[data-arc]');
-    if (!arcs.length) return;
-    const c = 2 * Math.PI * 103.5;
-    const rest = 0.0417 * c;
-    gsap.set(arcs, { strokeDasharray: `${rest} ${c}` });
-    if (isReducedMotion()) return;
-    const tl = gsap.timeline({ paused: true }).to(arcs, { strokeDasharray: `${c / 2} ${c}`, duration: DUR_M, ease: 'InOut' });
-    btn.addEventListener('mouseenter', () => tl.play());
-    btn.addEventListener('mouseleave', () => tl.reverse());
-  });
-}
 
 export function initNavItemHover(root = document) {
   if (isReducedMotion()) return;
@@ -113,8 +62,6 @@ export function initLinkHover(root = document) {
 }
 
 export function initAllHovers(root = document) {
-  initMagneticEffect(root);
-  initBtnCircleHover(root);
   initNavItemHover(root);
   initLinkHover(root);
 }
