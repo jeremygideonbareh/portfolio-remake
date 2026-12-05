@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * Preloader: an arched window draws itself on a plum screen as the page loads,
+ * Preloader: an arched window draws itself on a navy screen as the page loads,
  * the view rises inside it, and the visitor moves through the window while the
  * name glides into its place in the hero. Petals drift across all of it.
  * --------------------------------------------------------------------------- */
@@ -48,7 +48,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   setTimeout(scrollToTop, 60);
   lockScroll();
 
-  // Mount Home right behind the plum screen so hero targets can be measured
+  // Mount Home right behind the navy screen so hero targets can be measured
   onReadyToMountHero?.();
   const heroBg = document.querySelector('.hero-w_bg_master_img');
   const heroTarget = document.querySelector('[data-glide-target]');
@@ -103,7 +103,7 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
   const archEl = el.querySelector('.preloader_arch');
   const archLines = [...el.querySelectorAll('[data-arch-line]')];
   const drawArch = () => {
-    // the same shape as the opening in the plum screen, each half drawn from the sill up to the crown
+    // the same shape as the opening in the navy screen, each half drawn from the sill up to the crown
     const W = window.innerWidth, H = window.innerHeight;
     const half = (gap, side) => {
       const r = (W * archMid) / 200 + gap, cx = W / 2, top = (H * archTop) / 100 - gap;

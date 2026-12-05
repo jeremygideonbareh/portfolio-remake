@@ -10,7 +10,9 @@ let api = null;
 
 const TINTS = [['#fbd3de', '#f29bb6'], ['#fde6ec', '#f8bbcb'], ['#f7b4c8', '#e2809f']];
 
-function petalSprite([light, deep]) {
+const INTRO_TINTS = [['#D5E2F3', '#8BA8CC'], ['#DFE9F7', '#C3D6EF'], ['#B0C7E3', '#7894B9']];
+
+function petalSprite([light, deep], vein = 'rgba(190,90,125,.22)') {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const g = c.getContext('2d');
@@ -26,7 +28,7 @@ function petalSprite([light, deep]) {
   f.addColorStop(1, deep);
   g.fillStyle = f;
   g.fill();
-  g.strokeStyle = 'rgba(190,90,125,.22)';
+  g.strokeStyle = vein;
   g.lineWidth = 1.4;
   g.beginPath();
   g.moveTo(0, 24);
@@ -56,7 +58,8 @@ export function initPetals() {
   cv.setAttribute('aria-hidden', 'true');
   document.body.append(cv);
   const g = cv.getContext('2d');
-  const sprites = TINTS.map(petalSprite);
+  const sprites = TINTS.map((tint) => petalSprite(tint));
+  const introSprites = INTRO_TINTS.map((tint) => petalSprite(tint, 'rgba(52,79,112,.22)'));
   const glow = glowSprite();
   const list = [];
   const ptr = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
@@ -79,7 +82,6 @@ export function initPetals() {
 
   // Petals belong to the loader, the hero and the end of the storybook
   const zone = () => {
-    if (document.body.classList.contains('is-loading')) return 1;
     const hero = document.querySelector('.hero-scroll-area');
     if (hero) {
       const arch = document.querySelector('.benefits-intro-w')?.getBoundingClientRect().top ?? 0;
@@ -92,7 +94,8 @@ export function initPetals() {
 
   const tick = (time, dtMs) => {
     const dt = Math.min(dtMs / 1000, 0.05);
-    const goal = document.hidden ? 0 : zone();
+    const isLoading = document.body.classList.contains('is-loading');
+    const goal = document.hidden ? 0 : (isLoading ? 1 : zone());
     amount += (goal - amount) * (1 - Math.exp(-dt * 3));
     if (amount < 0.01 && !goal) {
       amount = 0;
@@ -109,6 +112,7 @@ export function initPetals() {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
 
+    const daySprites = isLoading ? introSprites : sprites;
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i];
       const day = 1 - night;
@@ -147,7 +151,7 @@ export function initPetals() {
         const c = Math.cos(p.rot), s = Math.sin(p.rot), k = (p.s / 64) * dpr, ky = k * (0.25 + 0.75 * Math.abs(tilt));
         g.globalAlpha = a * day * (0.55 + 0.45 * p.z);
         g.setTransform(c * k, s * k, -s * ky, c * ky, p.x * dpr, p.y * dpr);
-        g.drawImage(sprites[p.k], -32, -32);
+        g.drawImage(daySprites[p.k], -32, -32);
       }
       if (night > 0.02 && i % 2 === 0) {
         const r = p.s * 0.85 * dpr;

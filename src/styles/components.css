@@ -2,8 +2,11 @@
  * Shared Components: Preloader, HUD, Buttons, Hovers, Modals, Tips, Footer
  * --------------------------------------------------------------------------- */
 
-/* 1. Preloader: plum screen with an arch window cut out of it */
+/* 1. Preloader: navy screen with an arch window cut out of it */
 .preloader {
+  --intro-bg: #141D2A;
+  --intro-glow: #293B52;
+  --intro-accent: #C3D6EF;
   position: fixed;
   inset: 0;
   z-index: 11000;
@@ -15,7 +18,7 @@
 .preloader_screen {
   position: absolute;
   inset: 0 0 calc(var(--100svh) * -1) 0;
-  background-color: var(--c-plum);
+  background-color: var(--intro-bg);
   mask-image:
     linear-gradient(white, white),
     linear-gradient(white, white),
@@ -34,7 +37,7 @@
 .preloader_bg_a {
   position: absolute;
   inset: 0 0 50% 0;
-  background: radial-gradient(circle at 50% 60%, rgba(248, 187, 203, 0.3), transparent 62%);
+  background: radial-gradient(circle at 50% 60%, var(--intro-glow), transparent 62%);
   opacity: 0;
 }
 .preloader_arch {
@@ -44,7 +47,7 @@
   height: 100%;
 }
 .preloader_arch path {
-  stroke: var(--c-blush);
+  stroke: var(--intro-accent);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 1 1;
@@ -91,7 +94,7 @@
 }
 /* Smaller than the hero, so the name sits inside the window. It grows as it glides into place. */
 .preloader_name { color: var(--c-white); font-size: calc(var(--h1-size) * 0.66); }
-.preloader_script { color: var(--c-blush); font-size: calc(var(--h1-size) * 0.365); }
+.preloader_script { color: var(--intro-accent); font-size: calc(var(--h1-size) * 0.365); }
 @media screen and (max-width: 991px) {
   .preloader_name { font-size: calc(var(--h1-size) * 0.82); }
   .preloader_script { font-size: calc(var(--h1-size) * 0.454); }
@@ -109,7 +112,7 @@
   font-size: clamp(30px, calc(44rem / var(--scale-ratio)), 60px);
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--c-blush);
+  color: var(--intro-accent);
 }
 .preloader_skip {
   min-height: 44px;
