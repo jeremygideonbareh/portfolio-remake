@@ -50,7 +50,8 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
 
   // Mount Home right behind the navy screen so hero targets can be measured
   onReadyToMountHero?.();
-  const heroBg = document.querySelector('.hero-w_bg_master_img');
+  const heroBg = document.querySelector('[data-hero-day-layer]');
+  const heroImage = heroBg?.querySelector('img');
   const heroTarget = document.querySelector('[data-glide-target]');
   const heroTitleH = heroTarget?.querySelector('.hero-s_title_h1');
   const heroTitleScript = heroTarget?.querySelector('.hero-s_logo_a');
@@ -127,8 +128,8 @@ export async function runPreloader({ onReadyToMountHero, onRevealRestOfHero, ski
 
   // Real asset readiness (fonts + hero image) clamped between 0.7s and 1.4s
   const waitFonts = document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1400))]) : Promise.resolve();
-  const waitHeroImg = heroBg && !heroBg.complete
-    ? Promise.race([new Promise((r) => { heroBg.addEventListener('load', r, { once: true }); heroBg.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 1400))])
+  const waitHeroImg = heroImage && !heroImage.complete
+    ? Promise.race([new Promise((r) => { heroImage.addEventListener('load', r, { once: true }); heroImage.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 1400))])
     : Promise.resolve();
 
   const tStart = performance.now();

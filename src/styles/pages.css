@@ -41,6 +41,10 @@
 
 .hero-w_bg-inner {
   --photo: calc(1440 / 1928);
+  --monitor-bezel-left: 61.77%;
+  --monitor-bezel-top: 56.69%;
+  --monitor-bezel-width: 1.042%;
+  --monitor-bezel-height: 14.134%;
   position: relative;
   width: 100%;
   height: 144vh;
@@ -60,6 +64,7 @@
   translate: -50% -50%;
 }
 
+.hero-w_light,
 .hero-w_bg-img,
 .hero-pins {
   position: absolute;
@@ -73,14 +78,31 @@
   transform-origin: 50% 75%;
 }
 
-.hero-w_bg-img.is-day {
+.hero-w_light.is-day {
   z-index: 1;
-  opacity: 1;
+  --monitor-top: #181918;
+  --monitor-bottom: #262219;
 }
 
-.hero-w_bg-img.is-night {
+.hero-w_light.is-night {
   z-index: 2;
   opacity: 0;
+  --monitor-top: #2d2920;
+  --monitor-bottom: #4a3a25;
+}
+
+/* Close the missing left edge of the portrait monitor in the original shot.
+   The coordinates follow the photo through the intro, zoom and lighting wipe. */
+.hero-w_monitor-bezel {
+  position: absolute;
+  left: var(--monitor-bezel-left);
+  top: var(--monitor-bezel-top);
+  width: var(--monitor-bezel-width);
+  height: var(--monitor-bezel-height);
+  clip-path: polygon(18% .2%, 100% .25%, 100% 3.3%, 57% 3.3%, 46% 97.7%, 53% 98.7%, 42% 99.6%, 13% 99.5%, 0% 98.1%, 4% 1.7%);
+  background: linear-gradient(90deg, rgb(0 0 0 / 28%), transparent 35%, rgb(0 0 0 / 22%)),
+    linear-gradient(var(--monitor-top), var(--monitor-bottom));
+  pointer-events: none;
 }
 
 .hero-w_scrim {
@@ -1675,7 +1697,13 @@ body:has([data-page="contact"]) .s-bar-wrap {
     height: 100vh;
   }
   @media (orientation: portrait) {
-    .hero-w_bg-inner { --photo: calc(780 / 1688); }
+    .hero-w_bg-inner {
+      --photo: calc(780 / 1688);
+      --monitor-bezel-left: 65.538%;
+      --monitor-bezel-top: 64.603%;
+      --monitor-bezel-width: 1.385%;
+      --monitor-bezel-height: 11.57%;
+    }
     .hero-pin {
       left: var(--pin-l-m, var(--pin-l, 50%));
       top: var(--pin-t-m, var(--pin-t, 55%));

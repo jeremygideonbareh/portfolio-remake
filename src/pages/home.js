@@ -220,14 +220,20 @@ export function renderHomeHtml() {
           <div class="hero-w_bg">
             <div class="hero-w_bg-inner" data-hero-bg>
               <div class="hero-w_photo">
-                <picture>
-                  <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-day-m.webp')}" />
-                  <img src="${assetUrl('images/scenes/hero-day.webp')}" alt="Jeremy Bareh creative studio desk overlooking Khasi Hills by day" class="hero-w_bg-img hero-w_bg_master_img is-day" data-hero-day fetchpriority="high" />
-                </picture>
-                <picture>
-                  <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-night-m.webp')}" />
-                  <img src="${assetUrl('images/scenes/hero-night.webp')}" alt="Jeremy Bareh studio desk overlooking Shillong lights by night" class="hero-w_bg-img is-night" data-hero-night loading="lazy" />
-                </picture>
+                <div class="hero-w_light is-day" data-hero-day-layer>
+                  <picture>
+                    <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-day-m.webp')}" />
+                    <img src="${assetUrl('images/scenes/hero-day.webp')}" alt="Jeremy Bareh creative studio desk overlooking Khasi Hills by day" class="hero-w_bg-img" data-hero-day fetchpriority="high" />
+                  </picture>
+                  <span class="hero-w_monitor-bezel" aria-hidden="true"></span>
+                </div>
+                <div class="hero-w_light is-night" data-hero-night-layer>
+                  <picture>
+                    <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-night-m.webp')}" />
+                    <img src="${assetUrl('images/scenes/hero-night.webp')}" alt="Jeremy Bareh studio desk overlooking Shillong lights by night" class="hero-w_bg-img" data-hero-night loading="lazy" />
+                  </picture>
+                  <span class="hero-w_monitor-bezel" aria-hidden="true"></span>
+                </div>
                 <div class="hero-pins" data-hero-pins data-hero-late>${pinsHtml}</div>
               </div>
             </div>
@@ -549,8 +555,8 @@ export function mountHomePage(root) {
 
   // 1. Hero Day / Night Switch + Clip Wipe
   const heroSection = root.querySelector('.hero-scroll-area');
-  const heroDay = root.querySelector('[data-hero-day]');
   const heroNight = root.querySelector('[data-hero-night]');
+  const nightLayer = root.querySelector('[data-hero-night-layer]');
   root.querySelectorAll('[data-tab-trigger]').forEach((btn) => {
     const onClick = () => {
       if (btn.classList.contains('is-active')) return;
@@ -560,17 +566,17 @@ export function mountHomePage(root) {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', String(active));
       });
-      if (heroNight && heroDay) {
+      if (heroNight && nightLayer) {
         const night = mode === 'night';
         getPetals()?.setNight(night);
-        if (reduced) { gsap.set(heroNight, { opacity: night ? 1 : 0 }); return; }
+        if (reduced) { gsap.set(nightLayer, { opacity: night ? 1 : 0 }); return; }
         // the other time of day opens like an arched window, and closes the same way
         const shut = 'inset(104% 44% 0% 44% round 50vw 50vw 0vw 0vw)';
         const open = 'inset(-62% -16% 0% -16% round 60vw 60vw 0vw 0vw)';
         heroNight.loading = 'eager';
-        const run = () => gsap.fromTo(heroNight, { opacity: 1, clipPath: night ? shut : open }, {
+        const run = () => gsap.fromTo(nightLayer, { opacity: 1, clipPath: night ? shut : open }, {
           clipPath: night ? open : shut, duration: 1.5, ease: 'InOut', overwrite: true,
-          onComplete: () => gsap.set(heroNight, { opacity: night ? 1 : 0, clipPath: 'none' }),
+          onComplete: () => gsap.set(nightLayer, { opacity: night ? 1 : 0, clipPath: 'none' }),
         });
         heroNight.decode().then(run, run);
       }
