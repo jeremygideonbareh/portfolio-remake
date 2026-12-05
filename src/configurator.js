@@ -1,227 +1,377 @@
-// "Build yours": a live site configurator. State → painter → preview canvas
-// (which is also the texture on the island's 3D monitor).
-import { PALETTES, FONTS, DEFAULT_CONFIG, DEFAULT_HEADLINES, SITE } from './config.js';
-import { paintSite } from './sitepainter.js';
+import { FONTS, PALETTES, SITE } from './config.js';
+import { actionUrl, decodeDraft, encodeDraft, normalizeDraft, readItems, renderStarterSite, TEMPLATE_FIELDS, TEMPLATES, TEXT_LIMITS, templateValue } from './starter-site.js';
 
-const TYPE_LABEL = { store: 'Online store', portfolio: 'Portfolio', app: 'App', website: 'Website' };
+const DRAFT_KEY = 'jeremy-starter-site-v2';
+const MAX_IMAGE_SIZE = 12 * 1024 * 1024;
+const radio = (name, value, label) => `<label class="config-chip"><input type="radio" name="${name}" value="${value}"><span>${label}</span></label>`;
+const radioGroup = (name, label, choices) => `<fieldset class="builder-group"><legend class="l1">${label}</legend><div class="config-chips">${choices.map(([id, nameLabel]) => radio(name, id, nameLabel)).join('')}</div></fieldset>`;
+const field = (key, label, { multiline = false, placeholder = '', describedBy = '' } = {}) => `
+  <label class="jb-field">
+    <span class="l1">${label}</span>
+    ${multiline ? `<textarea name="${key}" rows="3" maxlength="${TEXT_LIMITS[key]}" placeholder="${placeholder}"></textarea>` : `<input type="text" name="${key}" maxlength="${TEXT_LIMITS[key]}" placeholder="${placeholder}"${describedBy ? ` aria-describedby="${describedBy}"` : ''}>`}
+  </label>`;
+
+export function renderConfigurator() {
+  const swatches = Object.entries(PALETTES).map(([id, p]) => `
+    <label class="swatch" title="${p.label}">
+      <input type="radio" name="palette" value="${id}">
+      <span class="swatch__chip" style="--a:${p.bg};--b:${p.accent};--c:${p.ink}" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="swatch__name">${p.label}</span>
+    </label>`).join('');
+  return `
+    <div class="config-studio" id="build-yours" data-config-studio>
+      <header class="builder-heading">
+        <div class="builder-intro">
+          <h3 class="h3" id="builder-title">Build your own site</h3>
+          <p class="p1">Make a one-page starter with your content, then share the draft or download it as HTML.</p>
+        </div>
+        <div class="builder-publish">
+          <div class="config-actions">
+            <button type="button" class="builder-primary" data-action="download">Download HTML</button>
+            <button type="button" class="builder-secondary" data-action="share">Copy preview link</button>
+          </div>
+          <p class="p2" data-cfg-status role="status"></p>
+        </div>
+      </header>
+      <div class="config-studio_stage" id="builder-preview" tabindex="-1">
+        <div class="builder-toolbar">
+          <span class="l1">Live preview</span>
+          <div class="builder-toggle" role="group" aria-label="Preview screen size">
+            <button type="button" data-builder-view="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" data-builder-view="phone" aria-pressed="false">Phone</button>
+          </div>
+        </div>
+        <div class="builder-viewport" data-lenis-prevent>
+          <iframe class="builder-frame" title="Live website preview" sandbox referrerpolicy="no-referrer"></iframe>
+        </div>
+        <p class="p2 text-muted" data-cfg-summary></p>
+      </div>
+      <form id="cfg" class="config-studio_form" aria-labelledby="builder-title">
+        <div class="builder-toolbar">
+          <div class="builder-toggle" role="group" aria-label="Editor panel">
+            <button type="button" data-builder-tab="content" aria-pressed="true" aria-controls="builder-content">Content</button>
+            <button type="button" data-builder-tab="design" aria-pressed="false" aria-controls="builder-design">Design</button>
+          </div>
+          <button type="button" class="builder-jump" data-action="preview">View preview</button>
+        </div>
+        <div class="builder-fields" id="builder-content" data-builder-panel="content">
+  <label class="jb-field">
+            <span class="l1">Starter template</span>
+            <select name="type">${Object.entries(TEMPLATES).map(([id, template]) => `<option value="${id}">${template.label}</option>`).join('')}</select>
+          </label>
+          ${field('name', 'Site name')}
+          ${field('headline', 'Headline')}
+          ${field('description', 'Introduction', { multiline: true })}
+          <div class="builder-pair">
+            ${field('buttonLabel', 'Main button text')}
+            ${field('buttonUrl', 'Link or email', { placeholder: 'https://… or you@example.com', describedBy: 'builder-link-error' })}
+          </div>
+          <p class="p2 builder-error" id="builder-link-error" hidden>Enter a web address, email, or phone link such as tel:+919876543210.</p>
+          <details class="builder-details">
+            <summary>Page sections</summary>
+            <div class="builder-fields">
+              <label class="builder-check"><input type="checkbox" name="showItems"><span data-builder-section-label>Featured products</span></label>
+              <label class="jb-field">
+                <span class="l1">Section entries</span>
+                <textarea name="items" rows="4" maxlength="${TEXT_LIMITS.items}" aria-describedby="builder-entries-hint"></textarea>
+                <small class="p2" id="builder-entries-hint">Up to six entries, one per line. Use a vertical bar to add a description.</small>
+              </label>
+              <label class="builder-check"><input type="checkbox" name="showAbout">About section</label>
+              ${field('about', 'About text', { multiline: true })}
+            </div>
+          </details>
+          <details class="builder-details">
+            <summary>Cover image</summary>
+            <div class="builder-fields">
+              <label class="jb-field"><span class="l1">Upload a photo</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>
+              ${field('imageAlt', 'Image description', { placeholder: 'Describe the image for screen readers' })}
+              <div class="builder-photo-actions">
+                <button type="button" data-action="remove-cover">Remove image</button>
+                <button type="button" data-action="sample-cover">Use sample image</button>
+              </div>
+              <p class="p2" data-builder-photo-note>JPG, PNG or WebP up to 12 MB.</p>
+              <p class="p2" data-builder-photo-status role="status"></p>
+            </div>
+          </details>
+        </div>
+        <div class="builder-fields" id="builder-design" data-builder-panel="design" hidden>
+          <fieldset class="builder-group"><legend class="l1">Palette</legend><div class="swatches">${swatches}</div></fieldset>
+          ${radioGroup('font', 'Typography', Object.entries(FONTS).map(([id, value]) => [id, value.label]))}
+          ${radioGroup('layout', 'Layout', [['split', 'Split'], ['centered', 'Centered'], ['editorial', 'Editorial']])}
+          ${radioGroup('motion', 'Export motion', [['calm', 'Still'], ['lively', 'Gentle'], ['max', 'Photo and text']])}
+          <label class="jb-field">
+            <span class="l1">Corner radius</span>
+            <span class="builder-range"><input type="range" name="radius" min="0" max="32"><output name="radiusOut" class="l1"></output></span>
+          </label>
+        </div>
+        <div class="builder-export">
+          <div class="config-actions">
+            <button type="button" class="builder-secondary" data-action="send">Send project brief</button>
+          </div>
+          <p class="p2 text-muted" data-builder-draft>Edits are saved on this device.</p>
+        </div>
+      </form>
+    </div>`;
+}
 
 export class Configurator {
-  constructor({ form, canvas, summaryEl, statusEl, onChange, onSend }) {
+  constructor(root, { onSend, samplePhotoUrl }) {
+    this.root = root;
+    this.form = root.querySelector('#cfg');
+    this.frame = root.querySelector('.builder-frame');
+    this.viewport = root.querySelector('.builder-viewport');
     this.onSend = onSend;
-    this.form = form;
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
-    this.summaryEl = summaryEl;
-    this.statusEl = statusEl;
-    this.onChange = onChange || (() => {});
-    const shared = readHash();
-    this.state = { ...DEFAULT_CONFIG, ...shared };
-    if (Object.keys(shared).length) delete this.state.photos; // a shared setup shows its own layout, not the demo photos
-    this.enter = 1;
-    this.enterStart = 0;
-    this.active = true;
-    this.acc = 0;
-    this.time = 0;
-
-    this.#buildSwatches();
-    this.#syncForm();
-    this.#bind();
-    this.paint(0);
+    this.samplePhotoUrl = samplePhotoUrl;
+    this.lifetime = new AbortController();
+    const shared = decodeDraft(location.hash);
+    this.state = shared ?? this.readLocalDraft();
+    this.syncForm();
+    this.setView(this.viewport.clientWidth < 560 ? 'phone' : 'desktop');
+    this.previewObserver = new ResizeObserver(() => this.sizeDesktopPreview());
+    this.previewObserver.observe(this.viewport);
+    this.render();
+    this.bind();
   }
 
-  #buildSwatches() {
-    const wrap = this.form.querySelector('.swatches');
-    wrap.innerHTML = Object.entries(PALETTES)
-      .map(([id, p]) => `
-        <label class="swatch" title="${p.label}">
-          <input type="radio" name="palette" value="${id}" />
-          <span class="swatch__chip" style="--a:${p.bg};--b:${p.accent};--c:${p.ink}" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="swatch__name">${p.label}</span>
-        </label>`)
-      .join('');
+  readLocalDraft() {
+    try { return normalizeDraft(JSON.parse(localStorage.getItem(DRAFT_KEY))); }
+    catch { return normalizeDraft(); }
   }
 
-  #syncForm() {
-    const f = this.form;
-    for (const key of ['type', 'palette', 'font', 'layout', 'motion']) {
-      const input = f.querySelector(`input[name="${key}"][value="${this.state[key]}"]`);
-      if (input) input.checked = true;
+  saveDraft() {
+    if (!this.unsaved) return;
+    const draftMessage = this.root.querySelector('[data-builder-draft]');
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(this.state));
+      this.unsaved = false;
+      draftMessage.textContent = 'Draft saved on this device.';
+    } catch {
+      draftMessage.textContent = 'This browser could not save the draft. Copy a link or download your site.';
     }
-    f.elements.name.value = this.state.name;
-    f.elements.headline.value = this.state.headline;
-    f.elements.headline.placeholder = DEFAULT_HEADLINES[this.state.type];
-    f.elements.radius.value = this.state.radius;
-    f.elements.radiusOut.value = `${this.state.radius}px`;
-    this.#summary();
   }
 
-  #summary() {
-    const s = this.state;
-    if (this.summaryEl) this.summaryEl.textContent = `${TYPE_LABEL[s.type]} · ${PALETTES[s.palette].label} · ${FONTS[s.font].label} · ${s.layout}`;
+  syncForm() {
+    const { elements } = this.form;
+    for (const key of [...Object.keys(TEXT_LIMITS), 'type', 'palette', 'font', 'layout', 'motion', 'radius']) elements.namedItem(key).value = this.state[key];
+    for (const key of ['showItems', 'showAbout']) elements.namedItem(key).checked = this.state[key];
   }
 
-  #bind() {
-    this.form.addEventListener('input', (e) => {
-      const el = e.target;
-      if (!el.name || el.name === 'radiusOut') return;
-      const v = el.type === 'range' ? Number(el.value) : el.value;
-      const structural = ['type', 'layout', 'palette', 'font'].includes(el.name);
-      this.set({ [el.name]: v }, structural);
-    });
-    this.form.addEventListener('submit', (e) => e.preventDefault());
-    this.form.querySelector('[data-action="random"]').addEventListener('click', () => this.randomize());
-    this.form.querySelector('[data-action="share"]').addEventListener('click', () => this.share());
-    this.form.querySelector('[data-action="send"]').addEventListener('click', (e) => {
-      e.preventDefault();
-      if (this.onSend) {
-        this.onSend(this.briefText(), TYPE_LABEL[this.state.type]);
-        this.status('Your brief is in the form below.');
-      } else {
-        window.location.href = this.mailto();
-        this.status('Opening your email app with the brief…');
+  bind() {
+    const { signal } = this.lifetime;
+    const actions = {
+      download: (button) => this.download(button),
+      share: () => this.share(),
+      send: () => this.send(),
+      preview: () => this.root.querySelector('#builder-preview').focus(),
+      'remove-cover': () => this.setPhoto('', false, 'Cover image removed.'),
+      'sample-cover': () => this.setPhoto('', true, 'Sample cover added.'),
+    };
+    this.root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const { builderView, builderTab, action } = button.dataset;
+      if (builderView) this.setView(builderView);
+      if (builderTab) {
+        this.root.querySelectorAll('[data-builder-tab]').forEach((item) => item.setAttribute('aria-pressed', item === button));
+        this.root.querySelectorAll('[data-builder-panel]').forEach((panel) => { panel.hidden = panel.dataset.builderPanel !== builderTab; });
       }
-    });
+      actions[action]?.(button);
+    }, { signal });
+    this.form.addEventListener('submit', (event) => event.preventDefault(), { signal });
+    this.form.addEventListener('input', (event) => {
+      const { name, type, value, checked } = event.target;
+      if (!Object.hasOwn(this.state, name)) return;
+      if (name === 'type') {
+        for (const key of TEMPLATE_FIELDS) {
+          if (this.state[key] === templateValue(this.state.type, key)) this.state[key] = templateValue(value, key);
+        }
+      }
+      this.state[name] = type === 'range' ? event.target.valueAsNumber : type === 'checkbox' ? checked : value;
+      if (name === 'type') this.syncForm();
+      this.changed();
+    }, { signal });
+    this.form.elements.cover.addEventListener('change', () => this.uploadCover(), { signal });
+    window.addEventListener('pagehide', () => this.saveDraft(), { signal });
   }
 
-  set(patch, replay = true) {
-    const prevType = this.state.type;
-    Object.assign(this.state, patch);
-    // photography belongs to a specific concept; drop it when the visitor changes what they're building
-    if (patch.type && patch.type !== prevType) delete this.state.photos;
-    if (patch.type && patch.type !== prevType && !this.state.headline) {
-      this.form.elements.headline.placeholder = DEFAULT_HEADLINES[this.state.type];
+  setView(view) {
+    this.viewport.dataset.view = view;
+    this.sizeDesktopPreview();
+    this.root.querySelectorAll('[data-builder-view]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.builderView === view));
+  }
+
+  sizeDesktopPreview() {
+    const width = this.viewport.clientWidth;
+    const scale = width / 880;
+    this.viewport.classList.toggle('is-scaled', width > 0 && width < 560);
+    if (scale > 0) {
+      this.viewport.style.setProperty('--desktop-scale', scale);
+      this.viewport.style.setProperty('--desktop-height', `${Math.ceil(this.viewport.clientHeight / scale)}px`);
     }
-    if (patch.radius !== undefined) this.form.elements.radiusOut.value = `${this.state.radius}px`;
-    if (replay) this.enterStart = this.time;
-    if (replay) this.enter = 0;
-    this.#summary();
-    this.paint(this.time);
-    this.onChange(this.state);
   }
 
-  load(cfg) {
-    this.state = { ...DEFAULT_CONFIG, photos: undefined, ...cfg, headline: cfg.headline || '' };
-    this.#syncForm();
-    this.enter = 0;
-    this.enterStart = this.time;
-    this.paint(this.time);
-    this.onChange(this.state);
+  changed() {
+    if (/^#cfg=/.test(location.hash)) history.replaceState(history.state, '', '#build-yours');
+    this.unsaved = true;
+    clearTimeout(this.previewTimer);
+    clearTimeout(this.saveTimer);
+    this.previewTimer = setTimeout(() => this.render(), 100);
+    this.saveTimer = setTimeout(() => this.saveDraft(), 320);
   }
 
-  randomize() {
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const names = ['Fable Goods', 'Northline', 'Orbit Labs', 'Maison Vale', 'Pico Studio', 'Field Notes', 'Halo Fitness'];
-    this.load({
-      type: pick(['store', 'portfolio', 'app', 'website']),
-      palette: pick(Object.keys(PALETTES)),
-      font: pick(Object.keys(FONTS)),
-      layout: pick(['split', 'centered', 'editorial']),
-      radius: pick([0, 6, 14, 22, 30]),
-      motion: pick(['calm', 'lively', 'max']),
-      name: pick(names),
-      headline: '',
-    });
-    this.status('Shuffled. Keep what you like.');
+  imageSrc(state = this.state) {
+    return state.imageData || (state.samplePhoto ? this.samplePhotoUrl(TEMPLATES[state.type].photo) : '');
+  }
+
+  render() {
+    const s = this.state;
+    this.frame.srcdoc = renderStarterSite(s, { imageSrc: this.imageSrc(), preview: true });
+    this.form.elements.radiusOut.value = `${s.radius}px`;
+    this.root.querySelector('[data-builder-section-label]').textContent = TEMPLATES[s.type].sectionTitle;
+    this.root.querySelector('[data-cfg-summary]').textContent = `${TEMPLATES[s.type].label} · ${PALETTES[s.palette].label} · ${FONTS[s.font].label}`;
+    this.root.querySelector('[data-builder-photo-note]').textContent = s.imageData ?
+      'Your uploaded photo is saved on this device and included in the HTML download.' : 'JPG, PNG or WebP up to 12 MB.';
+    this.validateLink();
+  }
+
+  validateLink() {
+    const error = !!this.state.buttonUrl.trim() && !actionUrl(this.state.buttonUrl);
+    this.form.elements.buttonUrl.setAttribute('aria-invalid', error);
+    this.root.querySelector('#builder-link-error').hidden = !error;
+    return !error;
+  }
+
+  setPhoto(imageData, samplePhoto, message) {
+    this.photoRequest = null;
+    Object.assign(this.state, { imageData, samplePhoto, imageAlt: '' });
+    this.form.elements.cover.value = '';
+    this.form.elements.imageAlt.value = '';
+    this.photoStatus(message);
+    this.changed();
+  }
+
+  async uploadCover() {
+    const control = this.form.elements.cover;
+    const file = control.files[0];
+    if (!file) return;
+    const request = Symbol();
+    this.photoRequest = request;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > MAX_IMAGE_SIZE) {
+      this.photoStatus('Choose a JPG, PNG or WebP under 12 MB.');
+      control.value = '';
+      return;
+    }
+    try {
+      const photo = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(photo.width, photo.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(photo.width * scale));
+      canvas.height = Math.max(1, Math.round(photo.height * scale));
+      canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
+      photo.close();
+      const image = canvas.toDataURL('image/webp', .78);
+      if (image.length >= 1500000) throw new Error('Photo is too large to save.');
+      if (this.photoRequest !== request) return;
+      this.setPhoto(image, false, 'Cover image added.');
+    } catch {
+      if (this.photoRequest === request) {
+        this.photoStatus('That photo could not be loaded. Try a smaller JPG, PNG or WebP.');
+        control.value = '';
+      }
+    }
+  }
+
+  shareUrl() {
+    const url = new URL(location.href);
+    url.hash = '#cfg=' + encodeDraft(this.state);
+    return url.href;
   }
 
   async share() {
-    const url = `${location.origin}${location.pathname}#cfg=${encodeHash(this.state)}`;
+    const url = this.shareUrl();
+    const photoNote = this.state.imageData ? ' Uploaded photos are included in the HTML download only.' : '';
     try {
       await navigator.clipboard.writeText(url);
-      this.status('Link copied. Anyone who opens it sees this design.');
+      this.status('Preview link copied.' + photoNote);
     } catch {
-      history.replaceState(null, '', url);
-      this.status('The link is in your address bar. Copy it from there.');
+      history.replaceState(history.state, '', url);
+      this.status('Copy the preview link from your address bar.' + photoNote);
     }
   }
 
-  mailto() {
+  async download(button) {
+    if (!this.validateLink()) {
+      this.root.querySelector('[data-builder-tab="content"]').click();
+      this.form.elements.buttonUrl.focus();
+      this.status('Fix or clear the main button link to download.');
+      return;
+    }
+    button.disabled = true;
+    const draft = { ...this.state };
+    const imageSrc = this.imageSrc(draft);
+    let embedded = draft.imageData;
+    try {
+      if (imageSrc && !embedded) {
+        const response = await fetch(imageSrc, { signal: this.lifetime.signal });
+        if (!response.ok) throw new Error('Sample image unavailable.');
+        const blob = await response.blob();
+        embedded = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+    } catch {
+      if (!this.lifetime.signal.aborted) this.status('Sample image unavailable. The download will contain the rest of your site.');
+    } finally {
+      button.disabled = false;
+    }
+    if (this.lifetime.signal.aborted) return;
+    const html = renderStarterSite(draft, { imageSrc: embedded });
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    const slug = draft.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    link.download = `${slug || 'starter-site'}.html`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (!imageSrc || embedded) this.status('HTML downloaded. Open the file in any browser.');
+  }
+
+  send() {
     const s = this.state;
-    const body = [
-      `Hi ${SITE.name},`,
-      '',
-      `I'd like to build: ${TYPE_LABEL[s.type]}`,
-      `Brand: ${s.name}`,
-      `Headline idea: ${s.headline || DEFAULT_HEADLINES[s.type]}`,
-      `Palette: ${PALETTES[s.palette].label} · Type: ${FONTS[s.font].label} · Layout: ${s.layout}`,
-      `Corners: ${s.radius}px · Motion: ${s.motion}`,
-      '',
-      `Preview link: ${location.origin}${location.pathname}#cfg=${encodeHash(s)}`,
-      '',
-      'A bit about the project:',
-      '',
-    ].join('\n');
-    return `mailto:${SITE.email}?subject=${encodeURIComponent(`New ${TYPE_LABEL[s.type].toLowerCase()} from ${s.name}`)}&body=${encodeURIComponent(body)}`;
+    const template = TEMPLATES[s.type];
+    const brief = [
+      `Project: ${s.name.trim() || template.name} · ${template.label}`,
+      `Headline: ${s.headline.trim() || templateValue(s.type, 'headline')}`,
+      s.description && `Introduction: ${s.description}`,
+      actionUrl(s.buttonUrl) && `Main button: ${s.buttonLabel || 'Get in touch'} (${actionUrl(s.buttonUrl)})`,
+      s.showItems && readItems(s.items).length && `${template.sectionTitle}: ${readItems(s.items).map((item) => item.title).join(', ')}`,
+      s.showAbout && s.about && `About: ${s.about}`,
+      `Design: ${PALETTES[s.palette].label}, ${FONTS[s.font].label}, ${s.layout} layout`,
+      `Preview: ${this.shareUrl()}`,
+    ].filter(Boolean).join('\n');
+    if (this.onSend?.(brief, template.briefType)) this.status('Your starter is attached as a link in the project brief.');
+    else location.href = `mailto:${SITE.email}?subject=${encodeURIComponent('New project brief')}&body=${encodeURIComponent(brief)}`;
   }
 
-  briefText() {
-    const s = this.state;
-    return [
-      `Setup from Build yours:`,
-      `• ${TYPE_LABEL[s.type]} for ${s.name || 'my brand'}`,
-      `• Headline idea: ${s.headline || DEFAULT_HEADLINES[s.type]}`,
-      `• ${PALETTES[s.palette].label} palette · ${FONTS[s.font].label} type · ${s.layout} layout · ${s.radius}px corners · ${s.motion} motion`,
-      `• Preview: ${location.origin}${location.pathname}#cfg=${encodeHash(s)}`,
-      '',
-      '',
-    ].join('\n');
+  status(message) {
+    this.root.querySelector('[data-cfg-status]').textContent = message;
   }
 
-  status(msg) {
-    this.statusEl.textContent = msg;
-    clearTimeout(this._st);
-    this._st = setTimeout(() => (this.statusEl.textContent = ''), 4000);
+  photoStatus(message) {
+    this.root.querySelector('[data-builder-photo-status]').textContent = message;
   }
 
-  paint(t) {
-    paintSite(this.ctx, this.canvas.width, this.canvas.height, this.state, t, this.enter, { chrome: true });
-    this.dirty = true;
-  }
-
-  /** call every frame; paints ~30fps while active */
-  tick(time, dt) {
-    this.time = time;
-    if (this.enter < 1) this.enter = Math.min(1, (time - this.enterStart) / 1.1);
-    if (!this.active) return false;
-    this.acc += dt;
-    // full rate only while a change animates in; idle shimmer at 10fps keeps phones cool
-    if (this.acc < (this.enter < 1 ? 1 / 30 : 1 / 10)) return false;
-    this.acc = 0;
-    this.paint(time);
-    return true;
-  }
-}
-
-// short, readable share links: #cfg=store.noir.serif.split.14.max~Brand%20Name~Headline
-function encodeHash(s) {
-  return `${s.type}.${s.palette}.${s.font}.${s.layout}.${s.radius}.${s.motion}~${encodeURIComponent(s.name || '')}~${encodeURIComponent(s.headline || '')}`;
-}
-
-function parseHash(v) {
-  const compact = v.match(/^(\w+)\.(\w+)\.(\w+)\.(\w+)\.(\d+)\.(\w+)~([^~]*)~?(.*)$/);
-  if (compact) {
-    const [, type, palette, font, layout, radius, motion, name, headline] = compact;
-    return { type, palette, font, layout, radius: +radius, motion, name: decodeURIComponent(name), headline: decodeURIComponent(headline) };
-  }
-  return JSON.parse(decodeURIComponent(escape(atob(v)))); // older base64 links keep working
-}
-
-function readHash() {
-  const m = location.hash.match(/cfg=([^&]+)/);
-  if (!m) return {};
-  try {
-    const obj = parseHash(m[1]);
-    const clean = {};
-    if (['store', 'portfolio', 'app', 'website'].includes(obj.type)) clean.type = obj.type;
-    if (PALETTES[obj.palette]) clean.palette = obj.palette;
-    if (FONTS[obj.font]) clean.font = obj.font;
-    if (['split', 'centered', 'editorial'].includes(obj.layout)) clean.layout = obj.layout;
-    if (['calm', 'lively', 'max'].includes(obj.motion)) clean.motion = obj.motion;
-    if (Number.isFinite(obj.radius)) clean.radius = Math.max(0, Math.min(32, obj.radius));
-    if (typeof obj.name === 'string') clean.name = obj.name.slice(0, 22);
-    if (typeof obj.headline === 'string') clean.headline = obj.headline.slice(0, 42);
-    return clean;
-  } catch {
-    return {};
+  destroy() {
+    this.saveDraft();
+    this.photoRequest = null;
+    this.previewObserver.disconnect();
+    clearTimeout(this.previewTimer);
+    clearTimeout(this.saveTimer);
+    this.lifetime.abort();
   }
 }

@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
  * Home Page (15 ERA-matched sections, 10% Jeremy Bareh brand & projects)
  * --------------------------------------------------------------------------- */
-import { CATEGORIES, PALETTES, FONTS, WORK, catLabel, countByCategory, shotUrl, routeHref, assetUrl } from './helpers.js';
+import { CATEGORIES, WORK, catLabel, countByCategory, shotUrl, routeHref, assetUrl } from './helpers.js';
 import {
   gsap,
   ScrollTrigger,
@@ -23,7 +23,7 @@ import { MARK_SVG, renderCircleButton } from '../components/mark.js';
 import { renderFooterHtml, bindFooter } from '../components/footer.js';
 import { initAllHovers } from '../components/hovers.js';
 import { openMobilePinTip, getBookCallModal } from '../components/modal.js';
-import { Configurator } from '../configurator.js';
+import { Configurator, renderConfigurator } from '../configurator.js';
 import { getPetals } from '../components/petals.js';
 import { mountStory, renderStoryHtml } from '../story/story.js';
 
@@ -195,33 +195,6 @@ export function renderHomeHtml() {
         <img src="${meta.src}" alt="${label} showcase monitor" class="img-cover" loading="${i === 0 ? 'eager' : 'lazy'}" />
       </div>`;
   }).join('');
-
-  const radioChip = (name, val, label) => `
-    <label class="config-chip l1">
-      <input type="radio" name="${name}" value="${val}" class="sr-only" />
-      <span>${label}</span>
-    </label>`;
-
-  const fontChipsHtml = Object.entries(FONTS).map(([k, v]) => radioChip('font', k, v.label)).join('');
-
-  const typeChipsHtml = [
-    ['store', 'Store'],
-    ['website', 'Website'],
-    ['portfolio', 'Portfolio'],
-    ['app', 'App'],
-  ].map(([k, label]) => radioChip('type', k, label)).join('');
-
-  const layoutChipsHtml = [
-    ['split', 'Split'],
-    ['centered', 'Centered'],
-    ['editorial', 'Editorial'],
-  ].map(([k, label]) => radioChip('layout', k, label)).join('');
-
-  const motionChipsHtml = [
-    ['calm', 'Calm'],
-    ['lively', 'Lively'],
-    ['max', 'Max'],
-  ].map(([k, label]) => radioChip('motion', k, label)).join('');
 
   const faqHtml = FAQ_ITEMS.map((item, idx) => `
     <div class="faq-item" data-accordion-card>
@@ -464,7 +437,7 @@ export function renderHomeHtml() {
       </section>
 
       <!-- SECTION 11: ARCH "THE SITE TO MAKE YOURS" + BUILD YOURS -->
-      <section class="section arch theme_on-light make-yours-arch" id="build-yours" data-bg="light">
+      <section class="section arch theme_on-light make-yours-arch" data-bg="light">
         <div class="flower flower--interior" data-parallax="ctn-up" aria-hidden="true">
           <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
         </div>
@@ -500,81 +473,7 @@ export function renderHomeHtml() {
               </div>
             </div>
 
-            <!-- Interactive Build Yours Tool -->
-            <div class="config-studio">
-              <div class="config-studio_stage">
-                <div class="config-studio_canvas-wrap">
-                  <canvas id="preview-canvas" class="config-studio_canvas" width="1200" height="825" aria-label="Live interactive website preview canvas"></canvas>
-                </div>
-                <p class="p2 text-muted" data-cfg-summary></p>
-                <p class="l2 text-muted" data-cfg-status aria-live="polite"></p>
-              </div>
-
-              <form id="cfg" class="config-studio_form">
-                <div>
-                  <p class="l1 text-muted">Interactive configurator</p>
-                  <h3 class="h4">Build your brief</h3>
-                </div>
-
-                <label class="jb-field">
-                  <span class="l1">Business name</span>
-                  <input type="text" name="name" placeholder="Your studio or shop name" />
-                </label>
-
-                <label class="jb-field">
-                  <span class="l1">Headline idea</span>
-                  <input type="text" name="headline" placeholder="What should visitors read first?" />
-                </label>
-
-                <div class="jb-field">
-                  <span class="l1">Type</span>
-                  <div class="config-chips">${typeChipsHtml}</div>
-                </div>
-
-                <div class="jb-field">
-                  <span class="l1">Palette</span>
-                  <div class="swatches"></div>
-                </div>
-
-                <div class="jb-field">
-                  <span class="l1">Typography</span>
-                  <div class="config-chips">${fontChipsHtml}</div>
-                </div>
-
-                <div class="jb-field">
-                  <span class="l1">Layout</span>
-                  <div class="config-chips">${layoutChipsHtml}</div>
-                </div>
-
-                <div class="jb-field">
-                  <span class="l1">Motion</span>
-                  <div class="config-chips">${motionChipsHtml}</div>
-                </div>
-
-                <label class="jb-field">
-                  <span class="l1">Corner radius</span>
-                  <div style="display:flex;gap:var(--u-16);align-items:center;">
-                    <input type="range" name="radius" min="0" max="32" value="14" aria-label="Corner radius" />
-                    <output name="radiusOut" class="l1" style="min-width:3.5rem;">14px</output>
-                  </div>
-                </label>
-
-                <div class="config-actions">
-                  <button type="button" class="btn" data-action="random" data-hover-btn>
-                    <span class="btn_label"><span class="l1" data-hover="text">Shuffle look</span></span>
-                    <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                  </button>
-                  <button type="button" class="btn" data-action="share" data-hover-btn>
-                    <span class="btn_label"><span class="l1" data-hover="text">Copy preview link</span></span>
-                    <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                  </button>
-                  <button type="button" class="btn" data-action="send" data-hover-btn>
-                    <span class="btn_label"><span class="l1" data-hover="text">Send this brief</span></span>
-                    <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                  </button>
-                </div>
-              </form>
-            </div>
+            ${renderConfigurator()}
           </div>
         </div>
       </section>
@@ -985,44 +884,19 @@ export function mountHomePage(root) {
     );
   }
 
-  // 11. Build Yours Configurator
-  const cfgForm = root.querySelector('#cfg');
-  const cfgCanvas = root.querySelector('#preview-canvas');
-  if (cfgForm && cfgCanvas) {
-    const configurator = new Configurator({
-      form: cfgForm,
-      canvas: cfgCanvas,
-      summaryEl: root.querySelector('[data-cfg-summary]'),
-      statusEl: root.querySelector('[data-cfg-status]'),
-      onSend: (brief, typeLabel) => {
+  // 11. Starter site builder
+  const builder = root.querySelector('[data-config-studio]');
+  if (builder) {
+    const configurator = new Configurator(builder, {
+      samplePhotoUrl: (path) => new URL(assetUrl(path), location.href).href,
+      onSend: (brief, type) => {
         const modal = getBookCallModal();
-        if (modal) modal.open({ message: brief, type: typeLabel });
+        if (!modal) return false;
+        modal.open({ message: brief, type });
+        return true;
       },
     });
-
-    let rafId = 0;
-    const tick = (now) => {
-      configurator.tick(now / 1000, 1 / 60);
-      rafId = requestAnimationFrame(tick);
-    };
-    const cfgIo = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        if (!rafId) rafId = requestAnimationFrame(tick);
-      } else {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    });
-    cfgIo.observe(cfgCanvas);
-
-    if (/cfg=/.test(location.hash) || location.hash === '#build-yours') {
-      setTimeout(() => root.querySelector('#build-yours')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), 350);
-    }
-
-    cleanups.push(() => {
-      cancelAnimationFrame(rafId);
-      cfgIo.disconnect();
-    });
+    cleanups.push(() => configurator.destroy());
   }
 
   // 12. Craftsmanship Two-Window Zoom (desktop >= 992px only)

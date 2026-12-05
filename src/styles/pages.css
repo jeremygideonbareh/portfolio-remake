@@ -848,46 +848,130 @@ html.reduced .flower img {
   overflow: hidden;
 }
 
-/* Embedded Configurator */
+/* Starter site builder */
 .config-studio {
   grid-column: 1 / 11;
   border-top: 1px solid var(--line);
-  padding-top: var(--u-96);
+  padding-top: var(--u-64);
+  scroll-margin-top: 104px;
   display: grid;
   grid-template-columns: repeat(10, 1fr);
-  column-gap: var(--grid-gap);
+  gap: clamp(20px, 3vw, 48px) var(--grid-gap);
   align-items: start;
 }
 
+.builder-heading {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px;
+}
+.builder-intro,
+.builder-publish { display: grid; gap: 12px; }
+.builder-publish { justify-items: end; }
+.builder-publish .config-actions { justify-content: flex-end; }
+.builder-publish [data-cfg-status] { min-height: 1.4em; text-align: end; }
+.builder-heading p { max-width: 54ch; }
+
 .config-studio_stage {
-  grid-column: 1 / 6;
+  grid-column: 1 / 7;
+  min-width: 0;
   position: sticky;
-  top: 176px;
+  top: 104px;
   display: flex;
   flex-direction: column;
-  gap: var(--u-16);
+  gap: 12px;
+  scroll-margin-top: 104px;
 }
 
-.config-studio_canvas-wrap {
-  width: 100%;
-  aspect-ratio: 16 / 11;
-  background: var(--c-ink);
-  overflow: hidden;
+.builder-viewport {
+  display: grid;
+  justify-items: center;
+  height: clamp(350px, 54vh, 620px);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow-float);
+  background: var(--c-navy);
+  overflow: hidden;
 }
 
-.config-studio_canvas {
+.builder-frame {
   width: 100%;
   height: 100%;
   display: block;
+  background: var(--c-bg);
+}
+.builder-viewport[data-view="phone"] .builder-frame { width: min(100%, 375px); }
+.builder-viewport.is-scaled[data-view="desktop"] { justify-items: start; align-items: start; }
+.builder-viewport.is-scaled[data-view="desktop"] .builder-frame {
+  width: 880px;
+  height: var(--desktop-height);
+  transform: scale(var(--desktop-scale));
+  transform-origin: top left;
 }
 
 .config-studio_form {
-  grid-column: 6 / 11;
+  grid-column: 7 / 11;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--u-24);
+  gap: 20px;
+}
+
+.builder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 44px;
+}
+.builder-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.builder-toggle button,
+.builder-primary,
+.builder-secondary {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.builder-toggle button[aria-pressed="true"],
+.builder-primary { background: var(--c-navy); color: var(--c-white); border-color: var(--c-navy); }
+.builder-primary:disabled { opacity: .6; cursor: wait; }
+.builder-secondary:hover { border-color: var(--c-navy); }
+.builder-jump { display: none; }
+.builder-fields { display: grid; gap: 16px; }
+.builder-fields[hidden] { display: none; }
+.builder-fields .jb-field > :is(input, textarea, select) { min-width: 0; }
+.builder-fields .jb-field > input[type="file"] { font-size: 14px; }
+.builder-fields .jb-field > textarea { min-height: 74px; }
+.builder-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.builder-group { display: grid; gap: 10px; min-width: 0; }
+.builder-group legend { margin-bottom: 10px; }
+.builder-details { border-block-start: 1px solid var(--line); }
+.builder-details summary { cursor: pointer; padding: 14px 0; font-size: 14px; font-weight: 650; }
+.builder-details .builder-fields { padding-bottom: 14px; }
+.builder-details [data-builder-photo-status]:empty { display: none; }
+.builder-check { display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.builder-check input,
+.builder-range input { accent-color: var(--c-navy); }
+.builder-range { display: flex; gap: 12px; align-items: center; }
+.builder-range output { min-width: 42px; }
+.builder-photo-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+.builder-photo-actions button,
+.builder-jump {
+  font-size: 14px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.builder-error { color: #9f2924; }
+.builder-export {
+  display: grid;
+  gap: 8px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 6px;
 }
 
 .config-chips {
@@ -902,11 +986,15 @@ html.reduced .flower img {
   border-radius: var(--40px);
   border: 1px solid var(--line);
   color: var(--fg);
+  font-size: 14px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   transition: background var(--dur-s) var(--ease-out), color var(--dur-s) var(--ease-out), border-color var(--dur-s) var(--ease-out);
 }
+.config-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.config-chip:has(input:focus-visible),
+.swatch:has(input:focus-visible) { outline: 2px solid var(--c-navy); outline-offset: 3px; }
 @media (min-width: 992px) {
   .config-chip { min-height: 0; }
 }
@@ -1611,7 +1699,18 @@ body:has([data-page="contact"]) .s-bar-wrap {
   .make-yours_cols { margin-bottom: var(--u-64); }
   .make-yours_img-frame { aspect-ratio: 4 / 3; }
   .config-studio { padding-top: var(--u-48); }
+  .builder-heading { grid-template-columns: minmax(0, 1fr); }
+  .builder-publish { justify-items: start; }
+  .builder-publish .config-actions { justify-content: flex-start; }
+  .builder-publish [data-cfg-status] { min-height: 0; text-align: start; }
+  .builder-publish [data-cfg-status]:empty { display: none; }
   .make-yours_col-l, .make-yours_col-r, .config-studio_stage, .config-studio_form { grid-column: 1 / 5; padding-top: 0; position: static; }
+  .builder-viewport { height: clamp(330px, 54vh, 480px); }
+  .builder-jump { display: inline-flex; align-items: center; }
+  .builder-fields .jb-field > :is(input, textarea, select) { font-size: 16px; }
+  @media (max-width: 520px) {
+    .builder-pair { grid-template-columns: minmax(0, 1fr); }
+  }
 
   /* The shape of the photo above its table edge, so the laptop and the phone both fit. */
   .arch-scroll-area {
