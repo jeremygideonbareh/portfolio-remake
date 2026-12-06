@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Jeremy Bareh · Websites, online stores &amp; apps</title>
-  <meta name="description" content="I design and build websites, online stores, portfolios and apps for small businesses. See real launches, compare them on desktop and phone, and send a brief." />
+  <title>Jeremy Bareh · Personal portfolio</title>
+  <meta name="description" content="Personal portfolio of Jeremy Bareh, web designer and developer and founder of Bridging Beyond. Browse client projects, independent demos and design studies." />
   <meta name="theme-color" content="#141D2A" />
-  <link rel="preload" as="image" media="(max-width: 991px)" href="%BASE_URL%images/scenes/hero-day-m.webp" />
-  <link rel="preload" as="image" media="(min-width: 992px)" href="%BASE_URL%images/scenes/hero-day.webp" />
+  <link rel="preload" as="image" media="(max-width: 991px) and (orientation: portrait)" href="%BASE_URL%images/scenes/hero-day-m.webp" />
+  <link rel="preload" as="image" media="(min-width: 992px), (orientation: landscape)" href="%BASE_URL%images/scenes/hero-day.webp" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/cormorant/files/cormorant-latin-500-normal.woff2" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/cormorant/files/cormorant-latin-500-italic.woff2" />
@@ -23,128 +23,30 @@
     })();
   </script>
 </head>
-<body class="body is-loading">
+<body class="body">
   <a class="skip-link" href="#main">Skip to content</a>
-
-  <!-- Preloader: an arch window draws itself as the page loads, then opens onto the hero -->
-  <div class="preloader" data-preloader aria-hidden="true">
-    <div class="preloader_screen"><div class="preloader_bg_a"></div></div>
-    <svg class="preloader_arch" fill="none" aria-hidden="true">
-      <path data-arch-line pathLength="1" /><path data-arch-line pathLength="1" />
-      <path class="is-inner" data-arch-line pathLength="1" /><path class="is-inner" data-arch-line pathLength="1" />
-    </svg>
-    <div class="preloader_ctn">
-      <div class="preloader_top">
-        <div class="preloader_mark"></div>
-        <div class="preloader_captions">
-          <span class="l1">Design</span>
-          <span class="l1">Build</span>
-        </div>
-      </div>
-      <div class="preloader_center">
-        <div class="preloader_title_wrap" data-glide-source>
-          <span class="wordmark_name preloader_name">Jeremy Bareh</span>
-          <span class="wordmark_sub preloader_script">websites</span>
-        </div>
-      </div>
-      <div class="preloader_bottom">
-        <span class="preloader_pct">0</span>
-        <button type="button" class="l1 preloader_skip" data-preloader-skip>Skip intro</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Persistent Fixed HUD -->
-  <header class="site-hud" data-hud>
-    <a class="header-logo" href="./" data-link data-theme aria-label="Jeremy Bareh, back to top">
-      <span class="logo_symbol header" data-logo-mark></span>
-      <span class="header-logo_bg" data-logo-ring aria-hidden="true"></span>
-    </a>
-
-    <nav class="header-nav" aria-label="Primary" data-theme>
-      <div class="header-nav_list f-desk" data-hover-group>
-        <a class="nav-item" href="./work/" data-link data-hover-nav-item data-hover-item>
-          <span class="nav-item_label">
-            <span class="nav-item_label_text l1" data-hover="text">Work</span>
-            <span class="nav-item_label_text is-2 l1" data-hover="text" aria-hidden="true">Work</span>
-          </span>
-        </a>
-        <a class="nav-item" href="./#build-yours" data-link data-hover-nav-item data-hover-item>
-          <span class="nav-item_label">
-            <span class="nav-item_label_text l1" data-hover="text">Build yours</span>
-            <span class="nav-item_label_text is-2 l1" data-hover="text" aria-hidden="true">Build yours</span>
-          </span>
-        </a>
-        <a class="nav-item" href="./contact/" data-link data-hover-nav-item data-hover-item>
-          <span class="nav-item_label">
-            <span class="nav-item_label_text l1" data-hover="text">Contact</span>
-            <span class="nav-item_label_text is-2 l1" data-hover="text" aria-hidden="true">Contact</span>
-          </span>
-        </a>
-        <button type="button" class="btn btn--hud" data-modal-cta-btn="book-a-call" data-hover-btn data-hover-item>
-          <span class="btn_label">
-            <span class="l1" data-hover="text">Book a call</span>
-          </span>
-          <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-        </button>
-      </div>
-
-      <div class="f-mob" style="gap:var(--u-8);align-items:center;">
-        <button type="button" class="btn-menu l1" data-modal-cta-btn="book-a-call">
-          <span>Book call</span>
-        </button>
-        <button type="button" class="btn-menu" data-modal-menu-btn="mob" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
-          <span class="btn-menu_label is-active l1">Menu</span>
-          <span class="btn-menu_label l1">Close</span>
-          <span class="btn-menu_ico" aria-hidden="true">
-            <i data-ico-menu="is-1"></i>
-            <i data-ico-menu="is-2"></i>
-          </span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Draggable Scrollbar & 00-100 Counter (Desktop) -->
-    <div class="s-bar-wrap" data-theme aria-hidden="true">
-      <div class="s-bar" data-s-bar>
-        <div class="s-bar_track" data-s-bar-track></div>
-        <div class="s-bar_fill" data-s-bar-fill></div>
-        <div class="s-bar_thumb" data-s-bar-thumb>
-          <span class="l2 s-bar_label" data-s-bar-label>00</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Scroll Hint -->
-    <div class="s-down" data-theme aria-hidden="true">
-      <span class="l2">Scroll</span>
-      <svg class="s-down_arrow" viewBox="0 0 48 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M48 6H1M1 6L6 1M1 6L6 11" stroke="currentColor" stroke-width="1.2"/>
-      </svg>
+  <header class="portfolio-header">
+    <div class="portfolio-shell portfolio-header_inner">
+      <a class="portfolio-brand" href="%BASE_URL%" data-link aria-label="Jeremy Bareh, home">
+        <span class="portfolio-brand_mark" data-logo-mark aria-hidden="true"></span>
+        <span>Jeremy Bareh</span>
+      </a>
+      <nav class="portfolio-nav" aria-label="Main navigation">
+        <a class="editorial-action" href="%BASE_URL%contact/" data-link>Contact</a>
+        <details class="portfolio-menu" data-portfolio-menu>
+          <summary class="editorial-action">Menu <span class="menu-icon" aria-hidden="true"></span></summary>
+          <div class="portfolio-menu_panel">
+            <a href="%BASE_URL%#about" data-link>About</a>
+            <a href="%BASE_URL%work/" data-link>Work</a>
+            <a href="%BASE_URL%#services" data-link>Services</a>
+            <a href="%BASE_URL%#process" data-link>Process</a>
+            <a href="%BASE_URL%#build-yours" data-link>Website builder</a>
+            <a href="%BASE_URL%contact/" data-link>Contact</a>
+          </div>
+        </details>
+      </nav>
     </div>
   </header>
-
-  <!-- Mobile Full-Screen Menu -->
-  <div id="mobile-menu" class="modal menu theme_on-dark" data-modal-menu="mob" role="dialog" aria-modal="true" aria-label="Navigation menu" hidden>
-    <div class="modal_over" data-modal-over data-modal-close="mob"></div>
-    <div class="modal_menu_c" data-modal-container>
-      <div class="modal_menu_links">
-        <a class="modal_menu_link h2" href="./" data-link data-modal-close="mob" data-part="h">Home</a>
-        <a class="modal_menu_link h2" href="./work/" data-link data-modal-close="mob" data-part="h">All work</a>
-        <a class="modal_menu_link h2" href="./#build-yours" data-link data-modal-close="mob" data-part="h">Build yours</a>
-        <a class="modal_menu_link h2" href="./contact/" data-link data-modal-close="mob" data-part="h">Contact</a>
-      </div>
-      <div class="modal_menu_foot" data-part="ctn">
-        <button type="button" class="btn btn--light" data-modal-cta-btn="book-a-call" data-modal-close="mob" data-hover-btn>
-          <span class="btn_label"><span class="l1" data-hover="text">Book a call</span></span>
-          <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-        </button>
-        <button type="button" class="motion-toggle l1" data-motion-toggle aria-pressed="true">
-          Motion: <span data-motion-state>On</span>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Book a Call Swing Modal -->
   <div class="modal modal--cta" data-modal-cta="book-a-call" role="dialog" aria-modal="true" aria-labelledby="modal-call-title" hidden>
@@ -159,15 +61,6 @@
         </button>
         <div class="modal_cta_grid grid" id="modal-form-mount"></div>
       </div>
-    </div>
-  </div>
-
-  <!-- Mobile Pin Tip Sheet -->
-  <div class="modal modal--tip theme_on-light" data-modal-tip="pin" role="dialog" aria-modal="true" aria-label="Featured project" hidden>
-    <div class="modal_over" data-modal-over data-modal-close="pin"></div>
-    <div class="modal_tip_c" data-modal-container>
-      <button type="button" class="modal_tip_close l1" data-modal-close="pin">Close</button>
-      <div class="modal_tip_body" data-modal-tip-body></div>
     </div>
   </div>
 

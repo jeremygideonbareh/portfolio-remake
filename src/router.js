@@ -1,16 +1,13 @@
 /* ---------------------------------------------------------------------------
- * SPA History Router & ERA Page Transitions
- * Internal click: visible hide (0.4s) -> fade out (0.8s) -> swap -> fade in (0.8s)
- * popstate (Back button): immediate swap with zero fade delay.
+ * SPA History Router & short page transitions.
  * --------------------------------------------------------------------------- */
-import { gsap, ScrollTrigger, DUR_S, DUR_M, animateVisibleElements, scrollToTop } from './motion/core.js';
+import { gsap, ScrollTrigger, scrollToTop } from './motion/core.js';
 import { isReducedMotion } from './motion/preferences.js';
 import { BASE } from './pages/helpers.js';
 import { renderHomeHtml, mountHomePage } from './pages/home.js';
 import { renderWorkHtml, mountWorkPage } from './pages/work.js';
 import { renderProjectHtml, mountProjectPage } from './pages/project.js';
 import { renderContactHtml, mountContactPage } from './pages/contact.js';
-import { refreshHudForPage } from './components/hud.js';
 
 export function normalizeRoutePath(pathname = location.pathname) {
   const baseTrimmed = BASE.replace(/\/$/, '');
@@ -32,6 +29,19 @@ function matchRoute(rel) {
 export function createRouter(mainEl) {
   let unmountCurrent = null;
   let transitioning = false;
+  const motionOff = () => isReducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function revealSection(hash, focus = false) {
+    const id = /^#cfg=/.test(hash) ? 'build-yours' : /^#[A-Za-z_][\w-]*$/.test(hash) ? hash.slice(1) : '';
+    const target = id ? document.getElementById(id) : null;
+    if (!target || !mainEl.contains(target)) return false;
+    if (target.matches('details[data-portfolio-section]')) {
+      target.open = true;
+      if (focus) target.querySelector('summary')?.focus({ preventScroll: true });
+    }
+    target.scrollIntoView({ behavior: motionOff() ? 'instant' : 'smooth' });
+    return true;
+  }
 
   const renderAndMount = (rel, { hash = '', isInitial = false } = {}) => {
     if (unmountCurrent) {
@@ -44,7 +54,7 @@ export function createRouter(mainEl) {
     if (name === 'work') {
       mainEl.innerHTML = renderWorkHtml();
       unmountCurrent = mountWorkPage(mainEl, { navigate });
-      document.title = 'All work · Jeremy Bareh';
+      document.title = 'Selected work · Jeremy Bareh';
     } else if (name === 'project') {
       mainEl.innerHTML = renderProjectHtml(params.slug);
       unmountCurrent = mountProjectPage(mainEl, { params, navigate });
@@ -57,28 +67,14 @@ export function createRouter(mainEl) {
     } else {
       mainEl.innerHTML = renderHomeHtml();
       unmountCurrent = mountHomePage(mainEl, { navigate });
-      document.title = 'Jeremy Bareh · Websites, online stores & apps';
+      document.title = 'Jeremy Bareh · Personal portfolio';
     }
 
     if (hash) {
-      if (/^#cfg=/.test(hash)) {
-        const buildSec = mainEl.querySelector('#build-yours');
-        if (buildSec) setTimeout(() => buildSec.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' }), 60);
-      } else if (/^#[A-Za-z_][\w-]*$/.test(hash)) {
-        const target = mainEl.querySelector(hash);
-        if (target) setTimeout(() => target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' }), 60);
-        else scrollToTop();
-      } else {
-        scrollToTop();
-      }
-    } else if (!isInitial) {
-      scrollToTop();
-    }
+      if (!revealSection(hash, !isInitial)) scrollToTop();
+    } else if (!isInitial) scrollToTop();
 
-    if (!isInitial) {
-      refreshHudForPage(document);
-      ScrollTrigger.refresh();
-    }
+    if (!isInitial) ScrollTrigger.refresh();
   };
 
   async function navigate(urlStr, { push = true } = {}) {
@@ -92,29 +88,23 @@ export function createRouter(mainEl) {
     const nextRel = normalizeRoutePath(url.pathname);
     const curRel = normalizeRoutePath(location.pathname);
 
-    if (nextRel === curRel && url.search === location.search && url.hash) {
-      const target = mainEl.querySelector(url.hash);
-      if (target) {
-        target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });
-        if (push) history.pushState({}, '', url.pathname + url.search + url.hash);
-        return;
-      }
+    if (nextRel === curRel && url.search === location.search && url.hash && !/^#cfg=/.test(url.hash) && revealSection(url.hash, push)) {
+      if (push) history.pushState({}, '', url.pathname + url.search + url.hash);
+      return;
     }
 
     if (push) history.pushState({}, '', url.pathname + url.search + url.hash);
 
-    if (!push || isReducedMotion()) {
+    if (!push || motionOff()) {
       gsap.set(mainEl, { opacity: 1 });
       renderAndMount(nextRel, { hash: url.hash });
       return;
     }
 
     transitioning = true;
-    animateVisibleElements(mainEl, 'hide');
-    await new Promise((r) => setTimeout(r, DUR_S * 1000));
-    await gsap.to(mainEl, { opacity: 0, duration: DUR_M, ease: 'In' });
+    await gsap.to(mainEl, { opacity: 0, duration: .11, ease: 'power1.in' });
     renderAndMount(nextRel, { hash: url.hash });
-    await gsap.fromTo(mainEl, { opacity: 0 }, { opacity: 1, duration: DUR_M, ease: 'InOut' });
+    await gsap.fromTo(mainEl, { opacity: 0 }, { opacity: 1, duration: .18, ease: 'power2.out' });
     transitioning = false;
   }
 

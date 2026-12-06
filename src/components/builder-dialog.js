@@ -3,26 +3,17 @@ import { gsap, lockScroll, unlockScroll } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 import { assetUrl } from '../pages/helpers.js';
 import { renderAction } from './action.js';
-import { MARK_SVG } from './mark.js';
 import { getBookCallModal } from './modal.js';
 
 export function renderBuilderInvitation() {
   return `
-    <section id="build-yours" class="builder-invitation theme_on-dark" aria-labelledby="builder-invite-title">
+    <section id="build-yours" class="builder-invitation portfolio-builder" aria-labelledby="builder-invite-title">
       <div class="builder-invitation_copy">
-        <h3 class="h3" id="builder-invite-title">Start with your idea.</h3>
-        <p class="p1">Try your own content, colours and photos in a live website preview.</p>
+        <h3 id="builder-invite-title">Try the website builder</h3>
+        <p>Make a one-page draft with your own copy and photos.</p>
         <p class="p2" data-builder-shared hidden>This link contains a shared draft.</p>
-        ${renderAction({ label: 'Design your website', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}
       </div>
-      <div class="builder-invitation_details">
-        <div class="builder-invitation_mark" aria-hidden="true">${MARK_SVG}</div>
-        <ul>
-          <li>Four starter templates</li>
-          <li>Desktop and phone previews</li>
-          <li>Shareable draft and HTML export</li>
-        </ul>
-      </div>
+      ${renderAction({ label: 'Design your website', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}
     </section>
     <dialog id="builder-dialog" class="builder-dialog" aria-labelledby="builder-dialog-title">
       <div class="builder-dialog_scrim" data-builder-scrim aria-hidden="true"></div>

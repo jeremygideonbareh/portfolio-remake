@@ -27,13 +27,13 @@ function emitStaticRoutes() {
         fs.writeFileSync(path.join(targetDir, 'index.html'), html);
       };
 
-      writeRoute('work', `All Work · ${SITE.name} Bareh`, 'Websites, online stores, portfolios and apps built for small businesses.');
+      writeRoute('work', `Selected work · ${SITE.name} Bareh`, 'Client projects, independent demos and design studies from Jeremy Bareh’s personal portfolio.');
       writeRoute('contact', `Contact · ${SITE.name} Bareh`, 'Start a project or book a call with Jeremy Bareh.');
       for (const w of WORK) {
         writeRoute(
           path.join('work', w.repo),
           `${w.title} · ${SITE.name} Bareh`,
-          w.summary || `${w.title} — ${w.kind}`
+          (w.concept ? 'Demo project. ' : '') + (w.summary || `${w.title} · ${w.kind}`)
         );
       }
       fs.writeFileSync(path.join(distDir, '404.html'), baseHtml);

@@ -1,291 +1,155 @@
-/* ---------------------------------------------------------------------------
- * All Work Page (/work/) — Filters, Status Filter, Sort, Rolling Count & Grid
- * --------------------------------------------------------------------------- */
-import {
-  CATEGORIES, WORK,
-  assetUrl, routeHref, shotUrl, catLabel, statusOf, countByCategory,
-} from './helpers.js';
-import {
-  gsap, DUR_S, DUR_M, DUR_L,
-  initScrollElementsReveal,
-} from '../motion/core.js';
-import { isReducedMotion } from '../motion/preferences.js';
-import { initAllHovers } from '../components/hovers.js';
+import { CATEGORIES, WORK, routeHref, shotUrl, catLabel, statusOf } from './helpers.js';
+import { renderAction } from '../components/action.js';
 import { renderFooterHtml, bindFooter } from '../components/footer.js';
 
-const BENEFIT_CARDS = [
-  {
-    img: assetUrl('images/scenes/arch-showcase-1.webp'),
-    eyebrow: '01 · Clarity',
-    title: 'Built around one goal',
-    body: 'Every project begins with who it is for and the single action customers need to take.',
-  },
-  {
-    img: assetUrl('images/scenes/process-studio.webp'),
-    eyebrow: '02 · Craft',
-    title: 'Designed & coded together',
-    body: 'Real type, responsive motion and clean checkout — without handoff gaps.',
-  },
-  {
-    img: assetUrl('images/scenes/craft-full.webp'),
-    eyebrow: '03 · Mobile',
-    title: 'Tested on real phones',
-    body: 'Fast loading and comfortable tap targets on the screen sizes your customers actually use.',
-  },
-];
+const PAGE_SIZE = 9;
+const STATUSES = [['all', 'All examples'], ['demo', 'Demos'], ['project', 'Other projects']];
+const SORTS = [['featured', 'Featured first'], ['newest', 'Newest first'], ['az', 'A to Z']];
 
 function getInitialFilters() {
   const sp = new URLSearchParams(location.search);
-  const validCats = new Set(CATEGORIES.map(([k]) => k));
-  const rawType = sp.get('type') || 'all';
-  const rawStatus = sp.get('status') || 'all';
-  const rawSort = sp.get('sort') || 'featured';
+  const type = sp.get('type');
+  const sort = sp.get('sort');
+  const status = { concept: 'demo', live: 'project' }[sp.get('status')] || sp.get('status');
+  const page = Number(sp.get('page'));
   return {
-    type: validCats.has(rawType) ? rawType : 'all',
-    status: rawStatus === 'live' || rawStatus === 'concept' ? rawStatus : 'all',
-    sort: ['featured', 'newest', 'az'].includes(rawSort) ? rawSort : 'featured',
+    type: CATEGORIES.some(([id]) => id === type) ? type : 'all',
+    status: STATUSES.some(([id]) => id === status) ? status : 'all',
+    sort: SORTS.some(([id]) => id === sort) ? sort : 'featured',
+    page: Number.isInteger(page) && page > 0 ? page : 1,
   };
 }
 
-function filterAndSort({ type, status, sort }) {
-  let list = WORK.filter((w) => {
-    if (type !== 'all' && w.cat !== type) return false;
-    if (status === 'live' && w.concept) return false;
-    if (status === 'concept' && !w.concept) return false;
+function filteredWork({ type, status, sort }) {
+  let list = WORK.filter((item) => {
+    if (type !== 'all' && item.cat !== type) return false;
+    if (status === 'demo' && !item.concept) return false;
+    if (status === 'project' && item.concept) return false;
     return true;
   });
-  if (sort === 'newest') {
-    list = [...list].sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
-  } else if (sort === 'az') {
-    list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-  } else {
-    list = [...list].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-  }
+  if (sort === 'newest') list.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+  else if (sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
+  else list.sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
   return list;
 }
 
-function renderGridCardsHtml(list, isUnfiltered) {
-  if (!list.length) {
-    return `
-      <div class="work-card" style="grid-column:1/-1;text-align:center;padding:var(--u-64);">
-        <p class="h5">No projects match those filters.</p>
-        <p class="p1 text-muted">Reset the filters to see all ${WORK.length} projects.</p>
-      </div>`;
-  }
-  const out = [];
-  let benefitIdx = 0;
-  list.forEach((p, idx) => {
-    if (isUnfiltered && idx > 0 && idx % 6 === 0 && benefitIdx < BENEFIT_CARDS.length) {
-      const b = BENEFIT_CARDS[benefitIdx++];
-      out.push(`
-        <aside class="work-card work-card--benefit">
-          <img src="${b.img}" alt="${b.title}" class="img-cover" style="position:absolute;inset:0;" loading="lazy" />
-          <div class="work-card_benefit-body">
-            <span class="l2">${b.eyebrow}</span>
-            <h2 class="h5" style="color:var(--c-bg);margin:var(--u-8) 0;">${b.title}</h2>
-            <p class="p2" style="color:var(--bg-60);">${b.body}</p>
-          </div>
-        </aside>`);
-    }
-    const st = statusOf(p);
-    out.push(`
-      <article class="work-card">
-        <a href="${routeHref(`work/${p.repo}/`)}" data-link style="display:flex;flex-direction:column;gap:var(--u-16);height:100%;">
-          <div class="work-card_media">
-            <img src="${shotUrl(p)}" alt="${p.title} preview" loading="lazy" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:var(--u-8);flex:1;">
-            <div class="work-card_meta">
-              <span class="l2 text-muted">${catLabel(p.cat)}</span>
-              <span class="l2">${st} · ${p.year}</span>
-            </div>
-            <h2 class="h6">${p.title}</h2>
-            <p class="p2 text-muted">${p.line || p.summary}</p>
-          </div>
-        </a>
-      </article>`);
-  });
-  return out.join('');
+function getResults(state) {
+  const items = filteredWork(state);
+  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  state.page = Math.min(state.page, pages);
+  const index = (state.page - 1) * PAGE_SIZE;
+  const rows = items.slice(index, index + PAGE_SIZE);
+  return { rows, pages, summary: items.length ? `Showing ${index + 1}–${index + rows.length} of ${items.length} examples` : 'No examples match these filters' };
+}
+
+function renderCards(rows) {
+  if (!rows.length) return '<p class="work-empty">Try another category or clear your filters.</p>';
+  return rows.map(item => `
+    <article class="work-card">
+      <a href="${routeHref('work/' + item.repo + '/')}" data-link>
+        <div class="work-card_media"><img src="${shotUrl(item)}" alt="" loading="lazy" width="960" height="600"></div>
+        <div class="work-card_meta">
+          <span>${catLabel(item.cat)}</span><span>${statusOf(item)}</span>
+        </div>
+        <h2>${item.title}</h2>
+        <p>${item.line || item.summary}</p>
+      </a>
+    </article>`).join('');
+}
+
+function filters(items, type, active) {
+  return items.map(([id, label]) => `<button type="button" class="work-filter-btn" data-work-${type}="${id}" aria-pressed="${String(id === active)}">${label}</button>`).join('');
 }
 
 export function renderWorkHtml() {
-  const counts = countByCategory();
   const state = getInitialFilters();
-  const initialList = filterAndSort(state);
-  const unfiltered = state.type === 'all' && state.status === 'all';
-
+  const results = getResults(state);
   return `
-    <div class="page theme_on-light" data-page="work">
-      <section class="section work-hero theme_on-light" data-bg="light">
-        <div class="container">
-          <div class="grid">
-            <div class="work-hero_top">
-              <div>
-                <p class="l1 text-muted" data-scroll-reveal="p">Selected launches &amp; concepts</p>
-                <div class="u-16"></div>
-                <h1 class="h1" data-scroll-reveal="h">All work</h1>
-              </div>
-              <div class="work-count_wrap">
-                <span class="l2 text-muted">Showing</span>
-                <span class="h2" data-work-count>${String(initialList.length).padStart(2, '0')}</span>
-                <button type="button" class="btn" data-modal-cta-btn="book-a-call" data-hover-btn style="margin-top:var(--u-8);">
-                  <span class="btn_label"><span class="l1" data-hover="text">Book a call</span></span>
-                  <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                </button>
-              </div>
-            </div>
-
-            <div class="work-controls">
-              <div class="work-filters" role="group" aria-label="Filter by category">
-                <button type="button" class="work-filter-btn l1 ${state.type === 'all' ? 'is-active' : ''}" data-work-type="all">
-                  All (${WORK.length})
-                </button>
-                ${CATEGORIES.map(([id, label]) => `
-                  <button type="button" class="work-filter-btn l1 ${state.type === id ? 'is-active' : ''}" data-work-type="${id}">
-                    ${label} (${counts[id] || 0})
-                  </button>`).join('')}
-              </div>
-
-              <div class="work-secondary">
-                <div class="work-filters" role="group" aria-label="Filter by status">
-                  <button type="button" class="work-filter-btn l1 ${state.status === 'all' ? 'is-active' : ''}" data-work-status="all">All</button>
-                  <button type="button" class="work-filter-btn l1 ${state.status === 'live' ? 'is-active' : ''}" data-work-status="live">Live</button>
-                  <button type="button" class="work-filter-btn l1 ${state.status === 'concept' ? 'is-active' : ''}" data-work-status="concept">Concept</button>
-                </div>
-
-                <select class="work-select l1" data-work-sort aria-label="Sort projects">
-                  <option value="featured" ${state.sort === 'featured' ? 'selected' : ''}>Featured</option>
-                  <option value="newest" ${state.sort === 'newest' ? 'selected' : ''}>Newest</option>
-                  <option value="az" ${state.sort === 'az' ? 'selected' : ''}>A – Z</option>
-                </select>
-
-                <button type="button" class="btn btn--ghost" data-work-reset data-hover-btn>
-                  <span class="btn_label"><span class="l1" data-hover="text">Reset</span></span>
-                  <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                </button>
-
-                <button type="button" class="btn" data-work-random data-hover-btn>
-                  <span class="btn_label"><span class="l1" data-hover="text">Random pick</span></span>
-                  <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                </button>
-              </div>
-            </div>
+    <div class="page theme_on-light compact-work" data-page="work">
+      <section class="portfolio-shell compact-work_intro" aria-labelledby="work-title">
+        <div>
+          <p class="portfolio-eyebrow">Personal portfolio</p>
+          <h1 id="work-title">Selected work</h1>
+          <p class="portfolio-lead">Websites, shops, portfolios and apps. Most of these examples are independent demos and design studies.</p>
+        </div>
+        <div>${renderAction({ label: 'Start a project', href: routeHref('contact/') })}</div>
+      </section>
+      <section class="portfolio-shell compact-work_results" aria-label="Work examples">
+        <div class="compact-work_controls">
+          <div class="work-filters" role="group" aria-label="Filter by project type">${filters(STATUSES, 'status', state.status)}</div>
+          <div class="work-filters" role="group" aria-label="Filter by category">${filters([['all', 'All categories'], ...CATEGORIES], 'type', state.type)}</div>
+          <div class="compact-work_order">
+            <p data-work-count aria-live="polite" tabindex="-1">${results.summary}</p>
+            <label>Sort <select data-work-sort>${SORTS.map(([id,label]) => `<option value="${id}" ${id === state.sort ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+            <button type="button" data-work-reset>Clear filters</button>
           </div>
         </div>
+        <div class="compact-work_grid" data-work-grid>${renderCards(results.rows)}</div>
+        <nav class="work-pagination" aria-label="Example pages" ${results.pages === 1 ? 'hidden' : ''}>
+          <button type="button" class="editorial-action" data-work-page="-1" ${state.page === 1 ? 'disabled' : ''}>Previous</button>
+          <span data-work-page-count>Page ${state.page} of ${results.pages}</span>
+          <button type="button" class="editorial-action" data-work-page="1" ${state.page === results.pages ? 'disabled' : ''}>Next</button>
+        </nav>
       </section>
-
-      <section class="section work-grid-section theme_on-light" data-bg="light">
-        <div class="container">
-          <div class="grid">
-            <div class="work-grid" data-work-grid>
-              ${renderGridCardsHtml(initialList, unfiltered)}
-            </div>
-          </div>
-        </div>
-      </section>
-
       ${renderFooterHtml()}
-    </div>
-  `;
+    </div>`;
 }
 
-export function mountWorkPage(root, { navigate }) {
-  const reduced = isReducedMotion();
+export function mountWorkPage(root) {
   const state = getInitialFilters();
+  getResults(state);
+  const result = root.querySelector('[data-work-count]');
   const grid = root.querySelector('[data-work-grid]');
-  const countEl = root.querySelector('[data-work-count]');
-  const sortEl = root.querySelector('[data-work-sort]');
+  const pagination = root.querySelector('.work-pagination');
+  const sort = root.querySelector('[data-work-sort]');
+  const events = new AbortController();
+  const { signal } = events;
 
-  const syncUrl = () => {
+  function update({ jump = false } = {}) {
+    const { rows, pages, summary } = getResults(state);
     const sp = new URLSearchParams();
     if (state.type !== 'all') sp.set('type', state.type);
     if (state.status !== 'all') sp.set('status', state.status);
     if (state.sort !== 'featured') sp.set('sort', state.sort);
-    const qs = sp.toString();
-    history.replaceState({}, '', `${routeHref('work/')}${qs ? `?${qs}` : ''}`);
-  };
-
-  const updateControlClasses = () => {
-    root.querySelectorAll('[data-work-type]').forEach((b) => b.classList.toggle('is-active', b.dataset.workType === state.type));
-    root.querySelectorAll('[data-work-status]').forEach((b) => b.classList.toggle('is-active', b.dataset.workStatus === state.status));
-    if (sortEl) sortEl.value = state.sort;
-  };
-
-  const applyFilter = () => {
-    syncUrl();
-    updateControlClasses();
-    const list = filterAndSort(state);
-    const unfiltered = state.type === 'all' && state.status === 'all';
-    const prevCount = Number(countEl?.textContent || list.length) || 0;
-    const targetCount = list.length;
-
-    const swapIn = () => {
-      if (grid) grid.innerHTML = renderGridCardsHtml(list, unfiltered);
-      initAllHovers(grid);
-      if (countEl) {
-        if (reduced) {
-          countEl.textContent = String(targetCount).padStart(2, '0');
-        } else {
-          const obj = { v: prevCount };
-          gsap.to(obj, {
-            v: targetCount,
-            duration: DUR_M,
-            ease: 'Out',
-            onUpdate: () => { countEl.textContent = String(Math.round(obj.v)).padStart(2, '0'); },
-          });
-        }
-      }
-      if (grid) {
-        if (reduced) {
-          gsap.set(grid, { opacity: 1, y: 0 });
-        } else {
-          gsap.fromTo(grid, { opacity: 0, y: '10rem' }, { opacity: 1, y: '0rem', duration: DUR_L, ease: 'Out' });
-        }
-      }
-    };
-
-    if (reduced || !grid) {
-      swapIn();
-    } else {
-      gsap.to(grid, { opacity: 0, duration: DUR_S, ease: 'In', onComplete: swapIn });
+    if (state.page !== 1) sp.set('page', state.page);
+    history.replaceState(history.state, '', routeHref('work/') + (sp.size ? '?' + sp : ''));
+    grid.innerHTML = renderCards(rows);
+    result.textContent = summary;
+    sort.value = state.sort;
+    root.querySelectorAll('[data-work-type], [data-work-status]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.workType === state.type || button.dataset.workStatus === state.status));
+    });
+    pagination.hidden = pages === 1;
+    pagination.querySelector('[data-work-page-count]').textContent = `Page ${state.page} of ${pages}`;
+    pagination.querySelector('[data-work-page="-1"]').disabled = state.page === 1;
+    pagination.querySelector('[data-work-page="1"]').disabled = state.page === pages;
+    if (jump) {
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
-  };
+  }
 
-  root.querySelectorAll('[data-work-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.type = btn.dataset.workType;
-      applyFilter();
-    });
-  });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const { workType, workStatus, workPage } = button.dataset;
+    if (workType || workStatus || button.hasAttribute('data-work-reset')) {
+      if (workType) state.type = workType;
+      else if (workStatus) state.status = workStatus;
+      else Object.assign(state, { type: 'all', status: 'all', sort: 'featured' });
+      state.page = 1;
+      update();
+    } else if (workPage) {
+      state.page += Number(workPage);
+      update({ jump: true });
+    }
+  }, { signal });
+  sort.addEventListener('change', () => {
+    state.sort = sort.value;
+    state.page = 1;
+    update();
+  }, { signal });
 
-  root.querySelectorAll('[data-work-status]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.status = btn.dataset.workStatus;
-      applyFilter();
-    });
-  });
-
-  sortEl?.addEventListener('change', () => {
-    state.sort = sortEl.value;
-    applyFilter();
-  });
-
-  root.querySelector('[data-work-reset]')?.addEventListener('click', () => {
-    state.type = 'all';
-    state.status = 'all';
-    state.sort = 'featured';
-    applyFilter();
-  });
-
-  root.querySelector('[data-work-random]')?.addEventListener('click', () => {
-    const pool = filterAndSort(state);
-    const list = pool.length ? pool : WORK;
-    const pick = list[Math.floor(Math.random() * list.length)];
-    if (pick && navigate) navigate(routeHref(`work/${pick.repo}/`));
-  });
-
-  initScrollElementsReveal(root);
-  initAllHovers(root);
   bindFooter(root);
-  return () => {};
+  return () => events.abort();
 }

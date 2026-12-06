@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * Application Entry: Self-Hosted Fonts, Styles, Lenis, Preloader, HUD, Router
+ * Application Entry: Self-Hosted Fonts, Styles, Navigation, Router
  * --------------------------------------------------------------------------- */
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/great-vibes/400.css';
@@ -13,37 +13,29 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/pages.css';
-import './styles/story.css';
+import './styles/portfolio.css';
 
-import { ScrollTrigger, initLenis } from './motion/core.js';
+import { ScrollTrigger } from './motion/core.js';
 import { initMotionPreferences } from './motion/preferences.js';
-import { mountHudShell, initMobileMenu, initLogoRotation, refreshHudForPage, initThemeChange } from './components/hud.js';
 import { initBookCallModal } from './components/modal.js';
-import { initAllHovers } from './components/hovers.js';
-import { initPetals } from './components/petals.js';
-import { shouldSkipLoader, runPreloader } from './components/loader.js';
-import { createRouter, normalizeRoutePath } from './router.js';
+import { MARK_SVG } from './components/mark.js';
+import { createRouter } from './router.js';
 
 initMotionPreferences();
-initLenis();
-mountHudShell();
-initMobileMenu();
 initBookCallModal();
-initPetals();
+document.querySelector('[data-logo-mark]').innerHTML = MARK_SVG;
 
-const hudEl = document.querySelector('[data-hud]');
-if (hudEl) initAllHovers(hudEl);
-initLogoRotation();
-
-const mainEl = document.getElementById('main');
-const router = createRouter(mainEl);
-const routePath = normalizeRoutePath(location.pathname);
-
-runPreloader({
-  skip: shouldSkipLoader(routePath),
-  onReadyToMountHero: () => { router.mountInitial(); initThemeChange(document); },
-  onRevealRestOfHero: () => {
-    refreshHudForPage(document);
-    ScrollTrigger.refresh();
-  },
+const menu = document.querySelector('[data-portfolio-menu]');
+document.addEventListener('click', event => {
+  if (menu.open && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false;
 });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.open) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
+
+const router = createRouter(document.getElementById('main'));
+router.mountInitial();
+ScrollTrigger.refresh();

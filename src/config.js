@@ -4,6 +4,7 @@
 
 export const SITE = {
   name: 'Jeremy',
+  agency: { name: 'Bridging Beyond', url: 'https://rogue.codes/' },
   // Inbox for "Start a project", "Send this brief" and "Copy the address".
   email: 'cloudlyconfusing@gmail.com',
   // Formspree form URL (https://formspree.io/f/...). Empty or failing: the form opens a pre-filled email.
@@ -48,11 +49,11 @@ export const DEFAULT_CONFIG = {
   photos: ['/images/kiln-1.webp', '/images/kiln-2.webp', '/images/kiln-3.webp', '/images/kiln-4.webp'],
 };
 
-// Real launches, all live on GitHub Pages. `repo` is the Pages path under PAGES_HOST;
+// Portfolio examples. `repo` is the default Pages path under PAGES_HOST;
 // `shot` lives in public/images/work/<shot>.webp (and <shot>-m.webp for the featured phone shots).
 // `featured` builds run in the speed run and on the podium; their `cfg` is the closest pit-stop
 // setup, so visitors can start their own build from that style.
-// `concept: true` marks self-initiated demos (per the repo description).
+// `concept: true` marks self-initiated demos. Published URLs do not establish client status.
 // filter chips in the classification, in display order
 export const CATEGORIES = [
   ['store', 'Stores'],
