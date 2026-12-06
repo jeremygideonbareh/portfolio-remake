@@ -223,7 +223,7 @@ export function renderProjectHtml(slug) {
                     <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
                   </button>
                   <a href="${p.url}" target="_blank" rel="noopener" class="btn" data-hover-btn>
-                    <span class="btn_label"><span class="l1" data-hover="text">${p.concept ? 'Open demo ↗' : 'Visit website ↗'}</span></span>
+                    <span class="btn_label"><span class="l1" data-hover="text">Visit live site ↗</span></span>
                     <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
                   </a>
                 </div>

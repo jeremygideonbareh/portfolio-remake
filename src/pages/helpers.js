@@ -54,7 +54,7 @@ export function catDesc(catId) {
 }
 
 export function statusOf(w) {
-  return w?.concept ? 'Demo' : w?.url === SITE.agency.url ? 'Agency site' : 'Portfolio project';
+  return w?.concept ? 'Concept' : 'Live';
 }
 
 export function countByCategory() {
