@@ -55,6 +55,25 @@ try {
     await ready('#selected');
     const dial = page.locator('.dial');
     await page.waitForSelector('.has-depth .wheel-gl');
+    const stage=page.locator('.spin-stage');
+    if(mobile)await dial.tap();
+    else await dial.click();
+    await stage.waitFor({state:'visible'});
+    const beforeSpin=await page.evaluate(()=>scrollY);
+    await page.mouse.move(width/2,height/2);
+    await page.mouse.wheel(0,200);
+    await page.waitForSelector('.spin-stage .dial[aria-valuenow="3"]');
+    assert.equal(await page.evaluate(()=>scrollY),beforeSpin);
+    await stage.waitFor({state:'hidden'});
+    await page.waitForSelector('.screen[href*="meghalaya-mun"]');
+    await dial.press('Enter');
+    await stage.waitFor({state:'visible'});
+    await page.keyboard.press('ArrowRight');
+    await page.waitForSelector('.spin-stage .dial[aria-valuenow="4"]');
+    await page.keyboard.press('Escape');
+    await stage.waitFor({state:'hidden'});
+    assert.equal(await dial.getAttribute('aria-valuenow'),'3');
+    await dial.press('Home');
     await click('[data-format=phone]');
     await page.waitForFunction(() => {
       const strip=document.querySelector('.strip');

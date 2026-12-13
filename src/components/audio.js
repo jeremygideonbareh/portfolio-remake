@@ -105,6 +105,7 @@ export function bindFeedback(root,on){
     const now=performance.now();
     if(soft && now-last<48)return;
     last=now;
+    if(sound && (!audio || audio.state!=='running'))unlock();
     click(index,soft);
     buzz(soft);
   };

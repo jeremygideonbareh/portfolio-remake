@@ -16,6 +16,7 @@ import './styles/cover.css';
 import './styles/edition.css';
 import './styles/orbit.css';
 import './styles/experience.css';
+import './styles/wheel-stage.css';
 import './styles/earth.css';
 
 import { mountMusic } from './components/audio.js';

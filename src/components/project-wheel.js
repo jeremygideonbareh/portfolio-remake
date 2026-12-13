@@ -104,6 +104,7 @@ export function createWheel(dial, cells, atlas, state) {
   metal(new TorusGeometry(.415,.009,8,100),0xf04b1c,-.044);
 
   let ready=false, visible=false, disposed=false, frame=0, time=0;
+  let rotation=state.rotation, energy=0, phase=0, direction=1;
   const map=new TextureLoader().load(atlas,()=>{
     if(disposed) return;
     ready=true;
@@ -117,7 +118,7 @@ export function createWheel(dial, cells, atlas, state) {
   const pointer=new Vector2(), ray=new Raycaster();
   const tilt=new Vector2();
   const size=new ResizeObserver(()=>{
-    const pixels=Math.ceil(dial.clientWidth*1.28*Math.min(devicePixelRatio,2));
+    const pixels=Math.min(1780,Math.ceil(dial.clientWidth*1.28*Math.min(devicePixelRatio,2)));
     if(pixels>0) renderer.setSize(pixels,pixels,false);
     request();
   });
@@ -134,14 +135,26 @@ export function createWheel(dial, cells, atlas, state) {
     if(!visible || disposed) return;
     const dt=Math.min(.05,(now-time)/1000);
     time=now;
-    const t=state.entry, exiting=state.exit;
+    const raised=state.raised;
+    const t=state.entry+(1-state.entry)*raised, exiting=state.exit*(1-raised);
+    // A passing crest propagates around the individual solids. Flicks drive
+    // the amplitude, which decays after the rotor stops without an idle loop.
+    const change=(state.rotation-rotation)*Math.PI/180;
+    rotation=state.rotation;
+    if(Math.abs(change)>.0001)direction=Math.sign(change);
+    const speed=Math.min(1,Math.abs(change)/Math.max(.001,dt)/3.2);
+    energy=state.motion?Math.min(1,energy*Math.exp(-2.65*dt)+speed*dt*12):0;
+    phase+=direction*dt*(4.5+energy*3.2);
     const k=state.motion?1-Math.exp(-14*dt):1;
     tilt.lerp(state.pointer,k);
     let moving=Math.abs(tilt.x-state.pointer.x)+Math.abs(tilt.y-state.pointer.y)>.001;
     // From an edge-on stack into a readable face, with a brief overshoot.
     const pulse=Math.sin(Math.PI*t);
-    body.scale.setScalar(.53+.47*t+.215*pulse-.16*exiting);
-    body.rotation.set(-1.32+.77*t-.35*exiting+tilt.y*.19,tilt.x*.35+.28*(1-t),0);
+    const liftWave=state.motion?Math.sin(Math.PI*raised):0;
+    const amplitude=energy*(.28+.72*raised)+liftWave*.65;
+    moving ||= energy>.005;
+    body.scale.setScalar(.53+.47*t+.215*pulse-.16*exiting-.045*raised);
+    body.rotation.set(-1.32+.77*t-.35*exiting+tilt.y*.19-.41*raised-.06*liftWave,tilt.x*.35+.28*(1-t)+liftWave*.18,0);
     dial.style.setProperty('--hub-scale',String(Math.min(1,body.scale.x*Math.cos(body.rotation.x)/.88)));
     blades.rotation.z=-state.rotation*Math.PI/180+2.7*(1-t)+.48*exiting;
     for(let i=0;i<count;i++) {
@@ -155,10 +168,12 @@ export function createWheel(dial, cells, atlas, state) {
       const ripple=pulse*(.5+.5*Math.cos(radians*3+t*10));
       // Give raised tiles on the near edge room inside the camera frustum.
       const near=Math.max(0,-Math.cos(radians+blades.rotation.z));
-      const stretch=1+(.21-.14*near)*lift+.10*ripple;
-      pose.rotation.set(-lift*.14,0,radians,'ZXY');
-      pose.scale.set(1+lift*.54,stretch,1);
-      pose.position.set(0,0,(.41-.15*near)*lift+.18*ripple);
+      const arc=radians+blades.rotation.z;
+      const wave=amplitude*(.72*Math.sin(arc*3+phase)+.28*Math.sin(arc*5+phase*1.4));
+      const stretch=1+(.21-.14*near)*lift+.10*ripple+.096*wave;
+      pose.rotation.set(-lift*.14+wave*.09,0,radians,'ZXY');
+      pose.scale.set(1+lift*.54-.07*raised,stretch,1+raised*.68);
+      pose.position.set(0,0,(.41-.15*near)*lift+.18*ripple+.205*wave);
       pose.updateMatrix();
       blades.setMatrixAt(i,pose.matrix);
     }

@@ -120,7 +120,7 @@ export function mountHomePage(root) {
   const screen = $('.screen'), strip = $('.strip'), slider = $('[data-scrub]');
   const play = $('[data-play]'), stills = all('.still');
   const feedback=bindFeedback(root,on);
-  const orbit = mountOrbit(root,select,on);
+  const orbit = mountOrbit(root,select,on,feedback);
   let active = 0, step = 0, running = false, progress = 0, last = 0, raf = 0, length = 0;
   const player=$('.player'), gate=$('.gate');
   let device='desktop', previewDelay;

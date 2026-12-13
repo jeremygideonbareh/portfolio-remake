@@ -1,0 +1,111 @@
+.dial-slot {position:relative;width:100%;aspect-ratio:1}
+.spin-stage {
+  --size:min(65svh,78vw);
+  --card:min(33svh,41vw);
+  --landing:0;
+  position:fixed;
+  inset:0;
+  margin:0;
+  max-width:none;
+  max-height:none;
+  width:100%;
+  height:100dvh;
+  padding:0;
+  overflow:hidden;
+  overscroll-behavior:contain;
+  background:none;
+  color:var(--paper);
+  user-select:none;
+  touch-action:pinch-zoom;
+  -webkit-tap-highlight-color:transparent;
+}
+.spin-stage::backdrop {background:transparent}
+.spin-stage[open] {display:block}
+.spin-shade,.spin-ui {position:absolute;inset:0;opacity:0}
+.spin-shade {
+  background:radial-gradient(ellipse 55% 47% at 50% 52%,#56352de6,#1e1c19f5 60%,#11120ffc);
+  backdrop-filter:blur(14px);
+}
+.spin-shade:before {
+  content:"";position:absolute;left:50%;top:75%;translate:-50% -50%;
+  width:var(--size);height:calc(var(--size)*.23);
+  background:radial-gradient(ellipse,#080706db 5%,transparent 69%);
+}
+.spin-lift {
+  position:absolute;left:50%;top:53.5%;
+  width:var(--size);height:var(--size);
+  margin:calc(var(--size)*-.5) 0 0 calc(var(--size)*-.5);
+  pointer-events:none;perspective:1250px;
+}
+.spin-stage .dial {touch-action:pinch-zoom;pointer-events:auto;cursor:grab}
+.spin-stage .dial:active {cursor:grabbing}
+.spin-stage .dial:focus-visible {outline:none}
+.dial-slot .dial:focus-visible {outline-offset:3px}
+.dial-slot .dial.pointer-return:focus {outline:none}
+.spin-stage .dial .hub {gap:calc(var(--size)*.008)}
+.spin-stage .dial .hub b {font-size:calc(var(--size)*.168)}
+.spin-stage .dial .hub span {font-size:clamp(11px,calc(var(--size)*.027),22px)}
+.spin-stage .dial.has-depth .needle {top:31.5%;height:3.3%}
+.spin-stage .dial:not(.has-depth) .wheel {transform:perspective(1000px) rotateX(48deg)!important;filter:drop-shadow(0 18px 0 #090906)}
+.spin-stage .dial:not(.has-depth) .hub {scale:.72}
+html:not(.reduced) .spin-stage[open] .dial:not(.has-depth) .ray i {
+  animation:blade-wave 1s ease-in-out var(--phase) infinite;
+}
+@keyframes blade-wave {
+  0%,100% {translate:0 7%}
+  50% {translate:0 -14%}
+}
+.spin-brand,.spin-cancel {position:absolute;top:max(24px,4svh,env(safe-area-inset-top));z-index:2}
+.spin-brand {left:var(--gutter);font:400 clamp(24px,2.7vw,60px)/1 var(--poster);text-transform:uppercase;letter-spacing:-.02em}
+.spin-brand em {font:italic 400 1.18em/.85 'Instrument Serif',serif;text-transform:none;letter-spacing:-.05em}
+.spin-cancel {right:var(--gutter);display:flex;align-items:center;gap:9px;min-height:44px;font-size:16px}
+.spin-cancel svg {width:27px;height:27px}
+.spin-cancel:hover {color:#ff7952}
+.spin-photos {
+  position:absolute;top:4.7%;left:50%;width:var(--card);aspect-ratio:1.6;
+  transform:translateX(-50%);perspective:1050px;
+}
+.spin-photos button {
+  position:absolute;inset:0;display:block;overflow:hidden;border:1px solid #fff5;
+  border-radius:4px;background-image:url('/images/edition/atlas.webp');background-size:600% var(--atlas-height);
+  box-shadow:0 15px 44px #0009;transition:filter .25s;
+}
+.spin-photos [data-accept] {z-index:1;transform:rotateX(-5deg)}
+.spin-photos img {width:100%;height:100%;object-fit:cover}
+.spin-photos [hidden] {display:none}
+.spin-photos [data-turn] {filter:brightness(.48);transform:translateX(-74%) scale(.72) rotateY(-38deg)}
+.spin-photos [data-turn="1"] {transform:translateX(74%) scale(.72) rotateY(38deg)}
+.spin-photos [data-turn]:hover {filter:brightness(.9)}
+.spin-info {position:absolute;top:85.5%;left:50%;translate:-50% -50%;display:flex;align-items:center;gap:4vw;width:min(92%,800px);z-index:3}
+.spin-info .round {flex:none}
+.spin-info [data-accept] {display:grid;min-width:0;flex:1;justify-items:center;gap:1.5svh}
+.spin-name {font:500 clamp(22px,min(4.6svh,4vw),66px)/1.05 var(--font-body);letter-spacing:-.048em;text-wrap:balance}
+.spin-action,#spin-guide {font:500 clamp(10px,.88vw,16px)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.spin-action {position:relative;display:flex;gap:6px;align-items:center;color:#ff7952;padding-bottom:7px;border-bottom:1px solid #ff79523d}
+.spin-action:after {content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:currentColor;transform:scaleX(var(--landing));transform-origin:left}
+#spin-guide {position:absolute;left:0;width:100%;text-align:center;bottom:max(4svh,env(safe-area-inset-bottom));color:#d1cbc3}
+.spin-stage .spin-ui {pointer-events:none;z-index:1}
+.spin-ui button {pointer-events:auto}
+.spin-ui button:focus-visible {outline:2px solid #ff7952;outline-offset:4px}
+@media(orientation:portrait){
+  .spin-stage {--size:min(91vw,57svh);--card:min(53vw,28svh)}
+  .spin-photos {top:13%}
+  .spin-brand,.spin-cancel {top:max(2svh,env(safe-area-inset-top));min-height:44px}
+  .spin-brand {display:flex;align-items:center;gap:5px}
+  .spin-cancel {font-size:14px}
+  .spin-name {font-size:clamp(21px,5.8vw,38px)}
+  .spin-info {top:83%;width:90%;gap:3vw}
+  .spin-photos [data-turn] {transform:translateX(-69%) scale(.7) rotateY(-37deg)}
+  .spin-photos [data-turn="1"] {transform:translateX(69%) scale(.7) rotateY(37deg)}
+  #spin-guide {bottom:max(5svh,env(safe-area-inset-bottom))}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .spin-photos {top:4%}
+  .spin-brand,.spin-cancel {top:3%;font-size:17px}
+  .spin-cancel {font-size:13px}
+  .spin-info {top:87%;width:75%}
+  .spin-name {font-size:19px}
+  .spin-action {font-size:9px;padding-bottom:1px}
+  .spin-info [data-accept] {gap:3px}
+  #spin-guide {display:none}
+}
