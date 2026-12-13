@@ -1,4 +1,5 @@
-import {renderHighlights,mountHighlights} from '../components/highlights.js';
+import { renderEarth, mountEarth } from '../components/earth.js';
+import { bindFeedback } from '../components/audio.js';
 import { renderCover, mountCover } from '../components/cover.js';
 import { WORK, CATEGORIES, routeHref, stripUrl } from './helpers.js';
 import { gsap, ScrollTrigger } from '../motion/core.js';
@@ -31,14 +32,20 @@ function showcase() {
   return `<section id="selected" data-bg="dark" class="cinema" aria-label="All projects">
     <div class="show-head">
       <h2 class="display">Work <em>in orbit</em></h2>
-      <a class="text-link work-link" href="${routeHref('work/')}" data-link>Project index (${WORK.length}) ${icon('arrow-right-up')}</a>
+      <div class="work-choices">
+        <a class="text-link highlights-link" href="${routeHref('selected-work/')}" data-link>Selected work ${icon('arrow-right-up')}</a>
+        <a class="text-link work-link" href="${routeHref('work/')}" data-link>Project index (${WORK.length}) ${icon('arrow-right-up')}</a>
+      </div>
     </div>
     <div class="reel" aria-label="Project gallery" role="region">
       ${renderOrbit()}
       <div class="player">
-        <div class="formats" role="group" aria-label="Preview size">
+        <div class="formats" role="group" aria-label="Preview size and wheel feedback">
           <button type="button" data-format="desktop" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</button>
           <button type="button" data-format="phone" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Phone</button>
+          <button type="button" data-clicks aria-label="Wheel sounds" title="Wheel sounds" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="audible" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="silent" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+          <button type="button" data-haptics aria-label="Wheel haptics" title="Wheel haptics" aria-pressed="true" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M5 6q-3 6 0 12M19 6q3 6 0 12M1 8v8m22-8v8"/></svg></button>
+          <label hidden><input type="checkbox" switch data-pulse tabindex="-1"></label>
         </div>
         <div class="gate">
           <a data-link draggable="false" class="screen" href="${filmLink(films[0])}" aria-label="View ${films[0].title}">
@@ -66,7 +73,6 @@ function showcase() {
 export function renderHomeHtml() {
   return `<div class="page edition" data-page="home" style="--atlas-height:${Math.ceil(WORK.length/6)*100}%">
     ${renderCover()}
-    ${renderHighlights()}
     ${showcase()}
     <section class="profile" id="studio" data-bg="light">
       <div class="kicker"><span>${MARK_SVG}</span> About me</div>
@@ -95,6 +101,7 @@ export function renderHomeHtml() {
       <h2 class="display">Before <em>we start</em></h2>
       <div>${answers.map(([q,a])=>`<details name="questions"><summary>${q}${icon('add-circle')}</summary><p>${a}</p></details>`).join('')}</div>
     </section>
+    ${renderEarth()}
     ${renderFooterHtml()}
   </div>`;
 }
@@ -105,13 +112,14 @@ export function mountHomePage(root) {
   const motion = !isReducedMotion();
   const controller = new AbortController();
   const on = (el,name,fn) => el.addEventListener(name,fn,{signal:controller.signal});
-  const disposeHighlights=mountHighlights(root,on);
   const disposeCover = mountCover(root);
   const disposeBuilder = mountBuilderInvitation(root);
+  const disposeEarth=mountEarth(root,on);
   bindFooter(root);
   initAllHovers(root);
   const screen = $('.screen'), strip = $('.strip'), slider = $('[data-scrub]');
   const play = $('[data-play]'), stills = all('.still');
+  const feedback=bindFeedback(root,on);
   const orbit = mountOrbit(root,select,on);
   let active = 0, step = 0, running = false, progress = 0, last = 0, raf = 0, length = 0;
   const player=$('.player'), gate=$('.gate');
@@ -208,12 +216,13 @@ export function mountHomePage(root) {
       .to(frame.children, {yPercent:backwards?101:-101,stagger:{each:.038,from:backwards?'end':'start'},duration:.49,ease:'power3.inOut'})
       .fromTo(stills[to], {scale:1.09}, {scale:1,duration:.79,ease:'power3.out',overwrite:true},0);
   }
-  function select(next,live=false) {
+  function select(next,live=false,quiet=false) {
     stop();
     clearTimeout(previewDelay);
     player.classList.remove('capture-error');
     const previous=active;
     active=gsap.utils.wrap(0,films.length,next);
+    if(!quiet && active!==previous)feedback(active,live);
     orbit.sync(active, live);
     if(device==='phone'){
       if(live) strip.style.opacity=0;
@@ -245,7 +254,7 @@ export function mountHomePage(root) {
     }
   }
   const restored = films.findIndex(w=>w.repo===history.state?.project);
-  if (restored>0) select(restored);
+  if (restored>0) select(restored,false,true);
   try { if(localStorage.getItem('jb-device')==='phone') format('phone'); } catch {}
 
   function swipe(el,cycle) {
@@ -290,6 +299,10 @@ export function mountHomePage(root) {
     function scrub(trigger, end='top 55%') {
       return {trigger,start:'top bottom',end,scrub:true};
     }
+    // Lift each incoming edge from a shallow arch into a straight seam.
+    for(const section of all('.cinema,.profile,.builder-invitation,.questions,.earth')){
+      gsap.fromTo(section,{'--arch':'7svh'},{'--arch':'0svh',ease:'none',scrollTrigger:scrub(section,'top 52%')});
+    }
     gsap.from('.show-head h2',{xPercent:-14,ease:'none',scrollTrigger:scrub('.cinema')});
     gsap.from('.gate',{clipPath:'inset(18% 12% 0% 12%)',ease:'none',scrollTrigger:scrub('.gate','top 66%')});
     gsap.from('.wheel',{rotation:-118,scale:.44,ease:'power2.out',scrollTrigger:scrub('.orbital','center 65%')});
@@ -320,7 +333,7 @@ export function mountHomePage(root) {
     controller.abort();
     ctx.revert();
     disposeBuilder();
-    disposeHighlights();
+    disposeEarth();
     disposeCover();
   };
 }

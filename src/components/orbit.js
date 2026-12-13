@@ -36,7 +36,7 @@ export function renderOrbit() {
         <span>of ${total}</span>
       </div>
     </div>
-    <p id="dial-hint">Drag to spin <span>/</span> Tap to select</p><span class="hover-title" aria-hidden="true"></span>
+    <p id="dial-hint"><b>Drag</b> to spin <span>/</span> Tap to select</p><span class="hover-title" aria-hidden="true"></span>
   </div>`;
 }
 
@@ -116,7 +116,7 @@ export function mountOrbit(root,select,on) {
     const rect=dial.getBoundingClientRect();
     const x=e.clientX-rect.left-rect.width/2, y=e.clientY-rect.top-rect.height/2;
     drag={center:Math.hypot(x,y)<rect.width*.2,id:e.pointerId,x:e.clientX,y:e.clientY,rect,hit:atPointer(e,rect),origin:position,
-      angle:Math.atan2(y,x),moved:false,amount:0,touch:e.pointerType!=='mouse'};
+      angle:Math.atan2(y,x),velocity:0,lastTime:e.timeStamp,moved:false,amount:0,touch:e.pointerType!=='mouse'};
     focusSlice();
     dial.setPointerCapture(e.pointerId);
     dial.classList.add('held');
@@ -130,11 +130,21 @@ export function mountOrbit(root,select,on) {
     }
     if(e.pointerId!==drag.id)return;
     const dx=e.clientX-drag.x;
-    if(!drag.moved && Math.hypot(dx,e.clientY-drag.y)<6)return;
+    if(!drag.moved) {
+      const dy=e.clientY-drag.y;
+      if(drag.touch && Math.abs(dy)>Math.abs(dx))return;
+      if(Math.hypot(dx,dy)<(drag.touch?9:5))return;
+    }
     drag.moved=true;
     const rect=drag.rect;
     // Horizontal drags on a phone leave native vertical scrolling available.
-    if(drag.touch||drag.hit===null) drag.amount=-dx/Math.max(14,rect.width*.046);
+    if(drag.touch||drag.hit===null) {
+      const amount=-dx/Math.max(28,rect.width*.083);
+      const dt=Math.max(8,e.timeStamp-drag.lastTime);
+      drag.velocity=drag.velocity*.32+.68*(amount-drag.amount)/dt;
+      drag.lastTime=e.timeStamp;
+      drag.amount=amount;
+    }
     else {
       const next=Math.atan2(e.clientY-rect.top-rect.height/2,e.clientX-rect.left-rect.width/2);
       const change=next-drag.angle;
@@ -147,12 +157,14 @@ export function mountOrbit(root,select,on) {
   });
   function end(e) {
     if(!drag||drag.id!==e.pointerId)return;
-    const {hit,moved,center}=drag;
+    const {hit,moved,center,touch,velocity,lastTime}=drag;
+    const fling=motion && touch && moved && e.type==='pointerup' && e.timeStamp-lastTime<70
+      ? Math.round(gsap.utils.clamp(-3,3,velocity*56)) : 0;
     dial.classList.remove('held');
     drag=null;
     if(e.type==='pointerup' && !moved && hit!==null) select(hit);
     else if(e.type==='pointerup' && !moved && center) select(current+1);
-    else if(moved) select(current);
+    else if(moved) select(current+fling);
   }
   on(dial,'pointerleave',()=>focusSlice());
   on(dial,'pointerup',end);

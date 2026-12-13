@@ -28,11 +28,20 @@ try {
     await ready('.identity');
     await page.waitForFunction(() => document.querySelector('.subject img')?.naturalWidth > 0);
     assert.equal(await page.locator('.disc').evaluate(el => getComputedStyle(el).animationName), 'sunrise');
+    await click('[data-music]');
+    await page.waitForSelector('[data-music][aria-pressed=true]');
     await click('[data-light]');
     await page.waitForSelector('.ridge.night');
     await click('.discover');
-    await page.waitForURL('**/#highlights');
+    await page.waitForURL('**/#selected');
+    await ready('#selected');
+    assert.equal(await page.locator('.highlights').count(),0);
+    await click('.highlights-link');
+    await page.waitForURL('**/selected-work/');
     await ready('#highlights');
+    assert.equal(await page.locator('[data-music]').getAttribute('aria-pressed'),'true');
+    await click('[data-music]');
+    await page.waitForSelector('[data-music][aria-pressed=false]');
     for(let i=0;i<4;i++){
       await page.locator('.scene-list button').nth(i).click();
       await page.waitForSelector('.exhibit[data-scene="'+i+'"]');
@@ -56,6 +65,8 @@ try {
     await click('[data-format=desktop]');
     await page.waitForSelector('.strip',{state:'hidden'});
     assert.equal(await dial.locator('.ray').count(),WORK.length);
+    await click('[data-clicks]');
+    assert.equal(await page.locator('[data-clicks]').getAttribute('aria-pressed'),'false');
     const destinations = await page.evaluate(() => {
       const dial = document.querySelector('.dial');
       return Array.from(dial.querySelectorAll('.ray'), () => {
@@ -65,6 +76,7 @@ try {
       });
     });
     assert.deepEqual(destinations.sort(), WORK.map(w=>w.repo).sort());
+    await click('[data-clicks]');
     await dial.press('End');
     assert.equal(await dial.getAttribute('aria-valuenow'),String(WORK.length));
     await dial.press('ArrowRight');
@@ -91,6 +103,14 @@ try {
     await page.waitForSelector('#builder-dialog', {state:'hidden'});
     await click('.questions summary');
     await page.waitForSelector('.questions details[open] p');
+    await page.evaluate(()=>document.querySelector('.earth').scrollIntoView());
+    await page.waitForSelector('.earth-stage.ready');
+    await click('[data-fly]');
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.arrival')).opacity==='1');
+    await click('[data-fly]');
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.earth-intro')).opacity)>.96);
+    await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+    await ready('.closing .khasi .near');
     await click('.work-link');
     await ready('[data-work-grid]');
     assert.equal(await page.locator('article.work-card').count(), WORK.length);

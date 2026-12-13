@@ -27,6 +27,7 @@ function emitStaticRoutes() {
         fs.writeFileSync(path.join(targetDir, 'index.html'), html);
       };
 
+      writeRoute('selected-work', 'Selected work · Jeremy Bareh', 'Four interactive project stories from Jeremy Bareh.');
       writeRoute('work', `All Work · ${SITE.name} Bareh`, 'Websites, online stores, portfolios and apps built for small businesses.');
       writeRoute('contact', `Contact · ${SITE.name} Bareh`, 'Start a project or book a call with Jeremy Bareh.');
       for (const w of WORK) {

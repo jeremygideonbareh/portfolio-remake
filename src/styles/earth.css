@@ -1,0 +1,62 @@
+.earth {height:365svh;background:#0c0c0a;color:var(--paper)}
+.earth-stage {position:sticky;top:0;isolation:isolate;overflow:hidden;height:100svh;background:#0c0c0a url('/images/earth/city.webp') center/cover;--intro:1;--arrival:0;--dusk:0}
+.earth-stage canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab;opacity:0;transition:opacity .45s}
+.earth-stage.ready:not(.no-gl) canvas {opacity:1}
+.earth-stage canvas:active {cursor:grabbing}
+.earth-stage.at-city canvas {cursor:auto}
+.earth-stage:after {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0c0c0a44,transparent 24%,transparent 56%,#0c0c0ad4 91%,#0c0c0a),linear-gradient(0deg,rgb(93 35 15 / var(--dusk)),transparent 66%)}
+.earth-stage:not(.ready):before,.earth-stage.no-gl:before {content:"";position:absolute;inset:0;background:#0d0d0c88}
+.earth-stage :is(.earth-intro,.arrival,.coordinates,.earth-credit,[data-fly]) {position:absolute;z-index:2}
+.earth-intro,.arrival,.coordinates {pointer-events:none;user-select:none}
+.earth-intro {top:42%;left:var(--gutter);opacity:var(--intro);transform:translateY(calc((var(--intro) - 1)*33%))}
+.earth-intro h2.display {font-size:min(7.4vw,12svh)}
+.earth-intro p,.arrival p,.coordinates {font:500 clamp(11px,.95vw,18px)/1.3 var(--mono);letter-spacing:.025em;text-transform:uppercase}
+.earth-intro p {margin-top:4svh}
+.arrival {bottom:18%;left:var(--gutter);opacity:var(--arrival);transform:translateY(calc((1 - var(--arrival))*32%))}
+.arrival h2.display {font-size:min(13vw,20svh);margin-bottom:2svh}
+.earth-stage [data-fly] {right:var(--gutter);bottom:10%;padding:10px 18px;min-height:46px;border:1px solid #fff8;border-radius:30px;background:#141411a6;font-size:clamp(14px,1.22vw,22px)}
+.earth-stage [data-fly]:hover {background:var(--accent);border-color:var(--accent)}
+.coordinates {left:var(--gutter);bottom:calc(10% + 15px);color:#ff865f}
+.earth-credit {bottom:2.6%;left:var(--gutter);max-width:88%;font-size:clamp(10px,.78vw,14px);color:#d6d2ca;letter-spacing:0}
+.earth-credit a {text-decoration:underline}
+.earth-stage.no-gl .earth-intro,.earth-stage.no-gl [data-fly] {display:none}
+.earth-stage.no-gl .arrival {opacity:1;transform:none}
+.earth:has(.no-gl),.reduced .earth {height:100svh}
+.closing {min-height:100svh;display:flex;flex-direction:column;isolation:isolate;justify-content:center;background:#0c0c0a}
+.closing h2 {margin-top:auto;margin-bottom:4svh}
+.closing [data-to-top] {margin-top:max(28px,4svh);margin-bottom:3svh}
+.closing .mail-row {margin-bottom:16svh}
+.closing .colophon {margin-top:auto}
+.khasi {position:absolute;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(180deg,#0c0c0a 0%,#161412 30%,#4a2a23 59%,#ca5e40 78%,#11120f 95%)}
+.khasi:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c0c0aa0 0%,#0c0c0a88 37%,transparent 75%),linear-gradient(0deg,#11120f 2%,transparent 23%)}
+.khasi svg {position:absolute;max-width:none;bottom:-1%;left:-2%;width:104%;height:51%}
+.khasi .setting-sun {position:absolute;background:linear-gradient(180deg,#ff7442,#f13115);border-radius:50%;width:min(20vw,34svh);aspect-ratio:1;right:14%;bottom:26%}
+.khasi .middle {height:46%}
+.khasi .near {height:42%}
+@media(orientation:portrait){
+  .earth {height:325svh}
+  .earth-intro {top:auto;bottom:18%}
+  .earth-intro h2.display {font-size:11.5vw}
+  .earth-intro h2 br {display:none}
+  .earth-intro h2 em:before {content:' '}
+  .earth-intro p {margin-top:2svh}
+  .arrival h2.display {font-size:19vw}
+  .coordinates {font-size:10px}
+  .earth-stage [data-fly] {font-size:13px;padding:10px 12px}
+  .closing {min-height:100svh}
+  .closing h2 {margin-top:5svh}
+  .closing .mail-row {margin-bottom:25svh}
+  .khasi .setting-sun {width:41vw;right:9%;bottom:31%}
+  .khasi svg {width:158%;left:-38%}
+  .khasi:after {background:linear-gradient(0deg,#11120f 13%,transparent 34%)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .earth-intro {top:29%}
+ .earth-intro p {font-size:9px}
+ .earth-stage [data-fly] {min-height:38px}
+ .arrival {bottom:26%}
+ .closing h2 {font-size:12vw}
+ .khasi .setting-sun {right:8%}
+ .closing .mail-row {gap:20px}
+ .closing .mail-row button {background:#14141188}
+}

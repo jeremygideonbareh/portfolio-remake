@@ -1,3 +1,4 @@
+.highlights {font-size:clamp(15px,1.2vw,22px);font-weight:500;letter-spacing:-.025em}
 /* Four scroll chapters share one stage. Native scrolling stays in charge. */
 .highlights {height:358svh;background:var(--black)}
 .exhibit {position:sticky;top:0;height:100svh;isolation:isolate;overflow:hidden;--lean-x:0;--lean-y:0;--chapter:0;--tone:#fffaf0;color:var(--tone);touch-action:pan-y pinch-zoom}

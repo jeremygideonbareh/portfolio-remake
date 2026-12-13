@@ -80,14 +80,16 @@ function cakePlayer(canvas){
   }, destroy(){sheets.forEach(img=>img.onload=null)}};
 }
 
-export function mountHighlights(root,on){
+export function mountHighlights(root){
+  const controller=new AbortController();
+  const on=(element,type,listen)=>element.addEventListener(type,listen,{signal:controller.signal});
   const section=root.querySelector('.highlights');
   const stage=section.querySelector('.exhibit');
   const scenes=[...stage.querySelectorAll('.scene')];
   const tabs=[...stage.querySelectorAll('.scene-list button')];
   const cake=cakePlayer(stage.querySelector('canvas'));
   const motion=!isReducedMotion();
-  let active=0, transition, scroll, startX;
+  let active=0, transition, scroll, swipe;
   function show(i){
     if(i===active)return;
     const old=scenes[active], next=scenes[i], direction=i>active?1:-1;
@@ -165,10 +167,17 @@ export function mountHighlights(root,on){
     jump(next);
     tabs[next].focus({preventScroll:true});
   });
-  on(stage,'touchstart',e=>{startX=e.touches[0].clientX});
-  on(stage,'touchend',e=>{
-    const dx=e.changedTouches[0].clientX-startX;
-    if(Math.abs(dx)>65)jump(gsap.utils.wrap(0,scenes.length,active+(dx<0?1:-1)));
+  on(stage,'touchstart',e=>{
+    swipe=e.touches.length===1 ? e.touches[0] : null;
   });
-  return ()=>{transition?.kill();ctx.revert();cake.destroy()};
+  on(stage,'touchcancel',()=>{swipe=null});
+  on(stage,'touchend',e=>{
+    if(!swipe)return;
+    const dx=e.changedTouches[0].clientX-swipe.clientX;
+    const dy=e.changedTouches[0].clientY-swipe.clientY;
+    swipe=null;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4)
+      jump(gsap.utils.wrap(0,scenes.length,active+(dx<0?1:-1)));
+  });
+  return ()=>{controller.abort();transition?.kill();ctx.revert();cake.destroy()};
 }

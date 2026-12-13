@@ -15,7 +15,10 @@ import './styles/pages.css';
 import './styles/cover.css';
 import './styles/edition.css';
 import './styles/orbit.css';
+import './styles/experience.css';
+import './styles/earth.css';
 
+import { mountMusic } from './components/audio.js';
 import { ScrollTrigger, initLenis } from './motion/core.js';
 import { initMotionPreferences } from './motion/preferences.js';
 import { mountHudShell, initMobileMenu, refreshHudForPage, initThemeChange } from './components/hud.js';
@@ -28,6 +31,7 @@ import { createRouter, normalizeRoutePath } from './router.js';
 initMotionPreferences();
 initLenis();
 mountHudShell();
+mountMusic();
 initMobileMenu();
 initBookCallModal();
 

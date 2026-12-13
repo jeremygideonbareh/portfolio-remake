@@ -9,6 +9,7 @@ import { BASE } from './pages/helpers.js';
 import { renderHomeHtml, mountHomePage } from './pages/home.js';
 import { renderWorkHtml, mountWorkPage } from './pages/work.js';
 import { renderProjectHtml, mountProjectPage } from './pages/project.js';
+import { renderHighlights, mountHighlights } from './components/highlights.js';
 import { renderContactHtml, mountContactPage } from './pages/contact.js';
 import { refreshHudForPage } from './components/hud.js';
 
@@ -23,6 +24,7 @@ export function normalizeRoutePath(pathname = location.pathname) {
 
 function matchRoute(rel) {
   if (!rel) return { name: 'home', params: {} };
+  if (rel === 'selected-work') return { name: 'highlights' };
   if (rel === 'work') return { name: 'work', params: {} };
   if (rel.startsWith('work/')) return { name: 'project', params: { slug: rel.slice(5).replace(/\/+$/, '') } };
   if (rel === 'contact') return { name: 'contact', params: {} };
@@ -41,7 +43,11 @@ export function createRouter(mainEl) {
     ScrollTrigger.getAll().forEach((st) => st.kill());
 
     const { name, params } = matchRoute(rel);
-    if (name === 'work') {
+    if (name === 'highlights') {
+      mainEl.innerHTML = renderHighlights();
+      unmountCurrent = mountHighlights(mainEl);
+      document.title = 'Selected work · Jeremy Bareh';
+    } else if (name === 'work') {
       mainEl.innerHTML = renderWorkHtml();
       unmountCurrent = mountWorkPage(mainEl, { navigate });
       document.title = 'All work · Jeremy Bareh';
@@ -61,7 +67,7 @@ export function createRouter(mainEl) {
     }
 
     if (hash) {
-      const anchor = hash.startsWith('#cfg=') ? '#build-yours' : hash;
+      const anchor = hash==='#highlights' ? '#selected' : hash.startsWith('#cfg=') ? '#build-yours' : hash;
       const target = /^#[a-z][a-z0-9_-]*$/i.test(anchor) && mainEl.querySelector(anchor);
       if (target) {
         const jump = () => { if (target.isConnected) goToSection(target); };
@@ -93,8 +99,9 @@ export function createRouter(mainEl) {
     try {
       await gsap.fromTo(panel,{y:0,yPercent:100,autoAlpha:1},{yPercent:0,duration:.28,ease:'power3.inOut'});
       swap();
+      gsap.fromTo(panel.querySelector('.stamp-orbit'),{rotation:-204,scale:.64},{rotation:0,scale:1,duration:.38,ease:'power3.out'});
       gsap.fromTo(panel.querySelector('.edition-stamp'), {scale:.65, y:18}, {scale:1, y:0, duration:.29, ease:'power3.out'});
-      await gsap.to(panel,{yPercent:-100,duration:.34,ease:'power3.inOut'});
+      await gsap.to(panel,{yPercent:-100,delay:.13,duration:.34,ease:'power3.inOut'});
     } finally {
       gsap.set(panel,{autoAlpha:0});
       transitioning = false;
