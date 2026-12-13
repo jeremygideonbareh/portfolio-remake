@@ -52,8 +52,8 @@ html:not(.reduced) .spin-stage[open] .dial:not(.has-depth) .ray i {
   animation:blade-wave 1s ease-in-out var(--phase) infinite;
 }
 @keyframes blade-wave {
-  0%,100% {translate:0 7%}
-  50% {translate:0 -14%}
+  0%,100% {translate:0 2.8%}
+  50% {translate:0 -5.6%}
 }
 .spin-brand,.spin-cancel {position:absolute;top:max(24px,4svh,env(safe-area-inset-top));z-index:2}
 .spin-brand {left:var(--gutter);font:400 clamp(24px,2.7vw,60px)/1 var(--poster);text-transform:uppercase;letter-spacing:-.02em}

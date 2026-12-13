@@ -151,7 +151,7 @@ export function createWheel(dial, cells, atlas, state) {
     // From an edge-on stack into a readable face, with a brief overshoot.
     const pulse=Math.sin(Math.PI*t);
     const liftWave=state.motion?Math.sin(Math.PI*raised):0;
-    const amplitude=energy*(.28+.72*raised)+liftWave*.65;
+    const amplitude=(energy*(.28+.72*raised)+liftWave*.65)*.4;
     moving ||= energy>.005;
     body.scale.setScalar(.53+.47*t+.215*pulse-.16*exiting-.045*raised);
     body.rotation.set(-1.32+.77*t-.35*exiting+tilt.y*.19-.41*raised-.06*liftWave,tilt.x*.35+.28*(1-t)+liftWave*.18,0);
