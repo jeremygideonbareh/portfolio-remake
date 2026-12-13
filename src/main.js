@@ -2,24 +2,26 @@
  * Application Entry: Self-Hosted Fonts, Styles, Lenis, Preloader, HUD, Router
  * --------------------------------------------------------------------------- */
 import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/anton/latin-400.css';
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/jetbrains-mono';
 
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/pages.css';
-import './styles/story.css';
+
 import './styles/cover.css';
-import './styles/studio.css';
+import './styles/edition.css';
+import './styles/orbit.css';
 
 import { ScrollTrigger, initLenis } from './motion/core.js';
 import { initMotionPreferences } from './motion/preferences.js';
-import { mountHudShell, initMobileMenu, initLogoRotation, refreshHudForPage, initThemeChange } from './components/hud.js';
+import { mountHudShell, initMobileMenu, refreshHudForPage, initThemeChange } from './components/hud.js';
 import { initBookCallModal } from './components/modal.js';
 import { initAllHovers } from './components/hovers.js';
-import { initPetals } from './components/petals.js';
+
 import { shouldSkipLoader, runPreloader } from './components/loader.js';
 import { createRouter, normalizeRoutePath } from './router.js';
 
@@ -28,11 +30,9 @@ initLenis();
 mountHudShell();
 initMobileMenu();
 initBookCallModal();
-initPetals();
 
 const hudEl = document.querySelector('[data-hud]');
 if (hudEl) initAllHovers(hudEl);
-initLogoRotation();
 
 const mainEl = document.getElementById('main');
 const router = createRouter(mainEl);

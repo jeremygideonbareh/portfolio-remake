@@ -52,9 +52,9 @@ export function initLenis() {
   if (isReducedMotion()) return null;
   lenis = new Lenis({
     wrapper: window,
-    duration: 1.2,
+    duration: .76,
     smoothWheel: true,
-    touchMultiplier: 2,
+    touchMultiplier: 1,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     infinite: false,
   });

@@ -1,0 +1,108 @@
+.sun-shift {height:100%;width:100%}
+/* Each blade is one project, sampling one cell of the full archive atlas. */
+.ray {position:absolute;top:0;left:46.4%;width:7.2%;height:28%;transform-origin:50% 178.5714%;transform:rotate(var(--deg));pointer-events:none}
+.ray i {display:block;position:absolute;inset:0;clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);overflow:hidden;transform-origin:50% 100%;transition:scale .4s cubic-bezier(.22,.88,.3,1)}
+.ray i:before,.screen {background-image:url('/images/edition/atlas.webp');background-size:600% var(--atlas-height)}
+.ray i:before {content:"";position:absolute;width:622.2%;height:100%;top:0;left:-261.1%;background-position:var(--tx) var(--ty)}
+.dial,.wheel,.rotor,.sun-rays {aspect-ratio:1;width:100%;position:relative}
+.disc {isolation:isolate}
+.disc:after {position:absolute;inset:0;pointer-events:none}
+.sun-rays {position:absolute;inset:-5%;width:110%;mix-blend-mode:multiply}
+.sun-rays .ray i {background:var(--accent)}
+.sun-rays .ray i:before {opacity:.32;filter:grayscale(1)}
+.sun-rays .ray:nth-child(3n) i {scale:1 1.08}
+.sun-rays .ray:nth-child(5n) i {scale:.86 .88}
+.sun-rays .ray:nth-child(7n) i {scale:.82 1.15}
+.night .sun-rays .ray i {background:var(--paper)}
+.night .sun-rays {mix-blend-mode:normal}
+.sun-rays .ray i {mask-image:linear-gradient(black 12%,transparent 70%)}
+html:not(.reduced) .ridge:not(.past) .sun-rays {animation:orbit 75s linear infinite}
+@keyframes orbit {to{rotate:360deg}}
+.orbital {width:94%;margin-inline:auto;align-self:center;position:relative}
+.dial {border-radius:50%;isolation:isolate;user-select:none;touch-action:pan-y pinch-zoom;cursor:grab;outline-offset:14px}
+.dial.held {cursor:grabbing}
+.dial .ray i {background:#403a33}
+.dial .ray i:before {transition:opacity .32s;opacity:.88}
+.dial .ray.over i:before,.dial .ray.current i:before {opacity:1}
+.dial .ray.over i {scale:1 1.11}
+.dial .ray.current i {scale:1 1.125}
+.dial .ray.current i:after {content:"";position:absolute;inset:0 0 auto;height:6%;background:var(--accent)}
+.dial .ray.over i:after {content:"";position:absolute;inset:0;border-top:4px solid var(--paper)}
+.hub {position:absolute;inset:30%;color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.72vw;border-radius:50%;border:1px solid #ffffff40;pointer-events:none}
+.hub b {font:400 7.25vw/1.05 var(--poster);letter-spacing:-.04em;color:#ff572d}
+.hub span,#dial-hint {font:500 clamp(10px,.87vw,17px)/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.needle {position:absolute;top:22%;left:49.05%;height:5.2%;width:1.9%;background:var(--accent);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#dial-hint {margin-top:2vw;text-align:center;color:#e8e5df}
+#dial-hint span {margin-inline:8px;color:#ff6742}
+.film-caption {gap:12px}
+.film-caption [data-count] {flex:none}
+.film-caption p {line-height:1.2}
+@media(min-width:992px) {
+  .cinema {padding-bottom:6.5vw}
+  .cinema .display {font-size:6.9vw}
+}
+@media(max-width:991px) and (min-aspect-ratio:1/1) {
+  .cinema .reel {display:grid;gap:5%;grid-template-columns:39% 56%}
+  .show-head .display {font-size:8vw}
+  .transport {gap:8px}
+  .film-caption [data-count] {font-size:11px}
+}
+@media(max-width:991px) and (max-aspect-ratio:1/1) {
+ .orbital {width:min(76vw,36svh);min-width:205px}
+ .hub {gap:6px;inset:29.5%}
+ .hub b {font-size:min(14.5vw,6.8svh)}
+ .hub span {font-size:10px}
+ #dial-hint {font-size:10px;margin-top:16px}
+ .cinema {padding-block:80px 50px}
+ .show-head {display:flex;gap:8px;padding-bottom:42px;align-items:center}
+ .show-head .display {font-size:10.2vw}
+ .show-head a {margin:0;font-size:clamp(12px,3.2vw,18px);gap:2px;letter-spacing:-.045em;padding-block:10px}
+ .show-head a svg {width:1.1em}
+ .film-caption [data-count] {font-size:11px}
+ .film-title {font-size:clamp(19px,5.65vw,40px)}
+}
+@media(max-width:650px) {
+ .disc-track {width:min(78vw,50svh);top:43%}
+ .sun-rays {inset:-6%;width:112%}
+ .ridge-foot> * {gap:6px}
+}
+@media(max-width:370px) {
+ .ridge-foot {font-size:12px}
+ .ridge-foot .round {width:40px}
+}
+
+@media (min-aspect-ratio:1101/1000) {
+  .disc-track {left:70.7%;width:min(36vw,60svh);top:17%}
+}
+@media(max-width:991px) and (max-aspect-ratio:1/1) {
+ .cinema {padding-top:80px}
+ .show-head {padding-bottom:clamp(24px,4svh,36px)}
+ .orbital {width:min(76vw,33svh)}
+ .reel {gap:clamp(15px,2.2svh,24px)}
+ .film-caption {margin-top:14px}
+ .film-caption p {margin-top:6px}
+ .transport {padding-block:9px}
+}
+@media(max-width:991px) and (max-height:750px) and (orientation:portrait) {
+ .cinema {padding-top:76px}
+ .show-head {padding-bottom:22px}
+ .orbital {width:min(65vw,29svh);min-width:174px}
+ .transport {padding-block:5px}
+ .film-caption {margin-top:11px}
+ #dial-hint {margin-top:12px}
+ .hub {gap:3px}
+ .hub span {font-size:9px}
+}
+@media(max-width:991px) and (max-height:540px) and (orientation:landscape) {
+ .cinema {padding-block:58px 24px}
+ .show-head {padding-bottom:18px}
+ .show-head .display {font-size:10.5svh}
+ .cinema .reel {grid-template-columns:44% 49%;gap:7%}
+ .orbital {width:min(62svh,30vw)}
+ .screen {aspect-ratio:2}
+ .transport {padding-block:4px}
+ .film-caption {margin-top:10px}
+ .film-title {font-size:20px}
+ .film-caption p {font-size:13px}
+ .hub b {font-size:11svh}
+}

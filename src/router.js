@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
  * History router and page transitions
- * Cover the swap with an animated blue title sheet.
+ * Cover the swap with a short title wipe.
  * popstate (Back button): immediate swap with zero fade delay.
  * --------------------------------------------------------------------------- */
 import { gsap, ScrollTrigger, getLenis, animateVisibleElements, scrollToTop } from './motion/core.js';
@@ -63,7 +63,12 @@ export function createRouter(mainEl) {
     if (hash) {
       const anchor = hash.startsWith('#cfg=') ? '#build-yours' : hash;
       const target = /^#[a-z][a-z0-9_-]*$/i.test(anchor) && mainEl.querySelector(anchor);
-      if (target) requestAnimationFrame(()=>goToSection(target));
+      if (target) {
+        const jump = () => { if (target.isConnected) goToSection(target); };
+        if (isInitial && document.body.classList.contains('is-loading')) {
+          document.addEventListener('cover-ready',jump,{once:true});
+        } else requestAnimationFrame(jump);
+      }
     } else if (!isInitial) scrollToTop();
 
     if (!isInitial) {
@@ -74,7 +79,10 @@ export function createRouter(mainEl) {
 
   function goToSection(target) {
     const lenis = getLenis();
-    if (lenis) lenis.scrollTo(target, {immediate:true, force:true, offset:target.id==='build-yours' ? -Math.min(160,innerHeight*.16) : 0});
+    if (lenis) {
+      lenis.resize();
+      lenis.scrollTo(target, { immediate:true, force:true });
+    }
     else target.scrollIntoView({behavior:'instant'});
     target.tabIndex = -1;
     target.focus({preventScroll:true});
@@ -83,9 +91,10 @@ export function createRouter(mainEl) {
     transitioning = true;
     const panel = document.querySelector('.page-wipe');
     try {
-      await gsap.fromTo(panel,{y:0,yPercent:100,autoAlpha:1},{yPercent:0,duration:.36,ease:'power3.inOut'});
+      await gsap.fromTo(panel,{y:0,yPercent:100,autoAlpha:1},{yPercent:0,duration:.28,ease:'power3.inOut'});
       swap();
-      await gsap.to(panel,{yPercent:-100,duration:.45,ease:'power3.inOut'});
+      gsap.fromTo(panel.querySelector('.edition-stamp'), {scale:.65, y:18}, {scale:1, y:0, duration:.29, ease:'power3.out'});
+      await gsap.to(panel,{yPercent:-100,duration:.34,ease:'power3.inOut'});
     } finally {
       gsap.set(panel,{autoAlpha:0});
       transitioning = false;

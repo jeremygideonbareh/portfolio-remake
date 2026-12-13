@@ -3,36 +3,15 @@
  * --------------------------------------------------------------------------- */
 import {
   CATEGORIES, WORK,
-  assetUrl, routeHref, shotUrl, catLabel, statusOf, countByCategory,
+  routeHref, shotUrl, catLabel, statusOf, countByCategory,
 } from './helpers.js';
 import {
-  gsap, DUR_S, DUR_M, DUR_L,
+  gsap, ScrollTrigger,
   initScrollElementsReveal,
 } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 import { initAllHovers } from '../components/hovers.js';
 import { renderFooterHtml, bindFooter } from '../components/footer.js';
-
-const BENEFIT_CARDS = [
-  {
-    img: assetUrl('images/novark-day.webp'),
-    eyebrow: '01 · Clarity',
-    title: 'Built around one goal',
-    body: 'Every project begins with who it is for and the single action customers need to take.',
-  },
-  {
-    img: assetUrl('images/novark-night.webp'),
-    eyebrow: '02 · Craft',
-    title: 'Designed & coded together',
-    body: 'Real type, responsive motion and clean checkout — without handoff gaps.',
-  },
-  {
-    img: assetUrl('images/scenes/khasi-hills.webp'),
-    eyebrow: '03 · Mobile',
-    title: 'Tested on real phones',
-    body: 'Fast loading and comfortable tap targets on the screen sizes your customers actually use.',
-  },
-];
 
 function getInitialFilters() {
   const sp = new URLSearchParams(location.search);
@@ -41,14 +20,20 @@ function getInitialFilters() {
   const rawStatus = sp.get('status') || 'all';
   const rawSort = sp.get('sort') || 'featured';
   return {
+    search: sp.get('q') || '',
+    list: sp.get('view') === 'list',
     type: validCats.has(rawType) ? rawType : 'all',
     status: rawStatus === 'live' || rawStatus === 'concept' ? rawStatus : 'all',
     sort: ['featured', 'newest', 'az'].includes(rawSort) ? rawSort : 'featured',
   };
 }
 
-function filterAndSort({ type, status, sort }) {
+function filterAndSort({ type, status, sort, search }) {
+  const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const terms = fold(search).trim().split(/\s+/);
   let list = WORK.filter((w) => {
+    const haystack = fold([w.title,w.line,w.kind,w.summary,catLabel(w.cat)].join(' '));
+    if (!terms.every(term => haystack.includes(term))) return false;
     if (type !== 'all' && w.cat !== type) return false;
     if (status === 'live' && w.concept) return false;
     if (status === 'concept' && !w.concept) return false;
@@ -64,7 +49,7 @@ function filterAndSort({ type, status, sort }) {
   return list;
 }
 
-function renderGridCardsHtml(list, isUnfiltered) {
+function renderGridCardsHtml(list) {
   if (!list.length) {
     return `
       <div class="work-card" style="grid-column:1/-1;text-align:center;padding:var(--u-64);">
@@ -73,28 +58,15 @@ function renderGridCardsHtml(list, isUnfiltered) {
       </div>`;
   }
   const out = [];
-  let benefitIdx = 0;
-  list.forEach((p, idx) => {
-    if (isUnfiltered && idx > 0 && idx % 6 === 0 && benefitIdx < BENEFIT_CARDS.length) {
-      const b = BENEFIT_CARDS[benefitIdx++];
-      out.push(`
-        <aside class="work-card work-card--benefit">
-          <img src="${b.img}" alt="${b.title}" class="img-cover" style="position:absolute;inset:0;" loading="lazy" />
-          <div class="work-card_benefit-body">
-            <span class="l2">${b.eyebrow}</span>
-            <h2 class="h5" style="color:var(--c-bg);margin:var(--u-8) 0;">${b.title}</h2>
-            <p class="p2" style="color:var(--bg-60);">${b.body}</p>
-          </div>
-        </aside>`);
-    }
+  list.forEach(p => {
     const st = statusOf(p);
     out.push(`
       <article class="work-card">
-        <a href="${routeHref(`work/${p.repo}/`)}" data-link style="display:flex;flex-direction:column;gap:var(--u-16);height:100%;">
+        <a href="${routeHref(`work/${p.repo}/`)}" data-link class="archive-link">
           <div class="work-card_media">
             <img src="${shotUrl(p)}" alt="${p.title} preview" loading="lazy" />
           </div>
-          <div style="display:flex;flex-direction:column;gap:var(--u-8);flex:1;">
+          <div class="archive-caption">
             <div class="work-card_meta">
               <span class="l2 text-muted">${catLabel(p.cat)}</span>
               <span class="l2">${st} · ${p.year}</span>
@@ -112,7 +84,6 @@ export function renderWorkHtml() {
   const counts = countByCategory();
   const state = getInitialFilters();
   const initialList = filterAndSort(state);
-  const unfiltered = state.type === 'all' && state.status === 'all';
 
   return `
     <div class="page theme_on-light" data-page="work">
@@ -121,20 +92,24 @@ export function renderWorkHtml() {
           <div class="grid">
             <div class="work-hero_top">
               <div>
-                <p class="l1 text-muted" data-scroll-reveal="p">Selected launches &amp; concepts</p>
+                <p class="l1 text-muted" data-scroll-reveal="p">Launches &amp; concepts</p>
                 <div class="u-16"></div>
-                <h1 class="h1" data-scroll-reveal="h">All work</h1>
+                <h1 class="h1" data-scroll-reveal="h">Project index</h1>
               </div>
               <div class="work-count_wrap">
                 <span class="l2 text-muted">Showing</span>
                 <span class="h2" data-work-count>${String(initialList.length).padStart(2, '0')}</span>
-                <button type="button" class="btn" data-modal-cta-btn="book-a-call" data-hover-btn style="margin-top:var(--u-8);">
-                  <span class="btn_label"><span class="l1" data-hover="text">Book a call</span></span>
-                  <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-                </button>
+
               </div>
             </div>
 
+            <div class="archive-tools">
+              <input type="search" data-search aria-label="Search projects" placeholder="Search the index" autocomplete="off" maxlength="96">
+              <div role="group" aria-label="Display">
+                <button type="button" data-layout="grid">Grid</button>
+                <button type="button" data-layout="list">List</button>
+              </div>
+            </div>
             <div class="work-controls">
               <select class="work-select l1 work-category" data-category aria-label="Filter by category">
                 <option value="all">All categories (${WORK.length})</option>
@@ -182,7 +157,7 @@ export function renderWorkHtml() {
         <div class="container">
           <div class="grid">
             <div class="work-grid" data-work-grid>
-              ${renderGridCardsHtml(initialList, unfiltered)}
+              ${renderGridCardsHtml(initialList)}
             </div>
           </div>
         </div>
@@ -200,7 +175,20 @@ export function mountWorkPage(root, { navigate }) {
   const countEl = root.querySelector('[data-work-count]');
   const sortEl = root.querySelector('[data-work-sort]');
 
+  const search = root.querySelector('[data-search]');
+  const layouts = root.querySelectorAll('[data-layout]');
   const category = root.querySelector('[data-category]');
+  search.value = state.search;
+  search.addEventListener('input', () => {
+    state.search = search.value;
+    applyFilter();
+  });
+  layouts.forEach(button => button.addEventListener('click', () => {
+    state.list = button.dataset.layout === 'list';
+    syncUrl();
+    updateControlClasses();
+    revealCards();
+  }));
   category.addEventListener('change', () => {
     state.type = category.value;
     applyFilter();
@@ -211,6 +199,8 @@ export function mountWorkPage(root, { navigate }) {
     if (state.type !== 'all') sp.set('type', state.type);
     if (state.status !== 'all') sp.set('status', state.status);
     if (state.sort !== 'featured') sp.set('sort', state.sort);
+    if (state.search) sp.set('q',state.search);
+    if (state.list) sp.set('view','list');
     const qs = sp.toString();
     history.replaceState({}, '', `${routeHref('work/')}${qs ? `?${qs}` : ''}`);
   };
@@ -224,47 +214,31 @@ export function mountWorkPage(root, { navigate }) {
     root.querySelectorAll('[data-work-status]').forEach((b) => setActive(b, b.dataset.workStatus === state.status));
     if (sortEl) sortEl.value = state.sort;
     category.value = state.type;
+    grid.classList.toggle('as-list',state.list);
+    layouts.forEach(b => setActive(b, (b.dataset.layout==='list')===state.list));
   };
 
-  const applyFilter = () => {
+  let counterTween;
+  function revealCards() {
+    if (!reduced) {
+      const leading = [...grid.children].slice(0,8);
+      gsap.fromTo(leading,{y:24,opacity:.4},{y:0,opacity:1,stagger:.032,duration:.42,ease:'power3.out',overwrite:true,clearProps:'opacity,transform'});
+    }
+    ScrollTrigger.refresh();
+  }
+  function applyFilter() {
     syncUrl();
     updateControlClasses();
     const list = filterAndSort(state);
-    const unfiltered = state.type === 'all' && state.status === 'all';
-    const prevCount = Number(countEl?.textContent || list.length) || 0;
-    const targetCount = list.length;
-
-    const swapIn = () => {
-      if (grid) grid.innerHTML = renderGridCardsHtml(list, unfiltered);
-      initAllHovers(grid);
-      if (countEl) {
-        if (reduced) {
-          countEl.textContent = String(targetCount).padStart(2, '0');
-        } else {
-          const obj = { v: prevCount };
-          gsap.to(obj, {
-            v: targetCount,
-            duration: DUR_M,
-            ease: 'Out',
-            onUpdate: () => { countEl.textContent = String(Math.round(obj.v)).padStart(2, '0'); },
-          });
-        }
-      }
-      if (grid) {
-        if (reduced) {
-          gsap.set(grid, { opacity: 1, y: 0 });
-        } else {
-          gsap.fromTo(grid, { opacity: 0, y: '10rem' }, { opacity: 1, y: '0rem', duration: DUR_L, ease: 'Out' });
-        }
-      }
-    };
-
-    if (reduced || !grid) {
-      swapIn();
-    } else {
-      gsap.to(grid, { opacity: 0, duration: DUR_S, ease: 'In', onComplete: swapIn });
-    }
-  };
+    counterTween?.kill();
+    const count = { v:Number(countEl.textContent) };
+    counterTween = gsap.to(count,{
+      v:list.length, duration:reduced?0:.42, ease:'power2.out',
+      onUpdate:()=>{countEl.textContent=String(Math.round(count.v)).padStart(2,'0')},
+    });
+    grid.innerHTML = renderGridCardsHtml(list);
+    revealCards();
+  }
 
   root.querySelectorAll('[data-work-type]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -289,6 +263,7 @@ export function mountWorkPage(root, { navigate }) {
     state.type = 'all';
     state.status = 'all';
     state.sort = 'featured';
+    state.search = search.value = '';
     applyFilter();
   });
 
@@ -303,5 +278,5 @@ export function mountWorkPage(root, { navigate }) {
   initScrollElementsReveal(root);
   initAllHovers(root);
   bindFooter(root);
-  return () => {};
+  return () => {counterTween?.kill()};
 }

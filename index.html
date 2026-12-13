@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jeremy Bareh · Creative developer and founder of Novark</title>
   <meta name="description" content="I'm Jeremy Bareh, creative developer and founder of Novark in Shillong, India. Explore my websites, online stores and apps or build a project brief." />
-  <meta name="theme-color" content="#d6e7f9" />
+  <meta name="theme-color" content="#f1eee8" />
   <link rel="preload" as="image" href="%BASE_URL%images/jeremy-bareh.webp" />
+  <link rel="preload" as="image" href="%BASE_URL%images/edition/hills.webp" />
   <meta property="og:title" content="Jeremy Bareh · Creative developer and founder of Novark" />
   <meta property="og:description" content="Explore websites, stores and apps by Jeremy Bareh in Shillong, India." />
   <meta property="og:image" content="https://jeremybareh.me/images/share.jpg" />
@@ -25,38 +26,17 @@
 <body class="body is-loading">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- The title sheet opens into the portrait. -->
-  <div class="preloader" data-preloader aria-hidden="true">
-    <div class="preloader_screen"><div class="preloader_bg_a"></div></div>
-    <div class="intro-track"><i></i></div>
-    <div class="preloader_ctn">
-      <div class="preloader_top">
-        <div class="preloader_mark"></div>
-        <div class="preloader_captions">
-          <span class="l1">Shillong</span>
-          <span class="l1">India</span>
-        </div>
-      </div>
-      <div class="preloader_center">
-        <div class="preloader_title_wrap" data-glide-source>
-          <span class="wordmark_name preloader_name">Jeremy Bareh</span>
-          <span class="wordmark_sub preloader_script">Founder of Novark</span>
-        </div>
-      </div>
-      <div class="preloader_bottom">
-        <span class="preloader_pct">0</span>
-        <button type="button" class="l1 preloader_skip" data-preloader-skip>Skip intro</button>
-      </div>
-    </div>
+  <div class="preloader" data-preloader>
+    <div class="edition-stamp" aria-hidden="true"><b>J</b><b>B</b><i></i></div>
+    <button type="button">Skip intro</button>
   </div>
 
   <!-- Persistent Fixed HUD -->
   <header class="site-hud" data-hud>
     <a class="header-logo" href="./" data-link data-theme aria-label="Jeremy Bareh, back to top">
-      <span class="logo_symbol header" data-logo-mark></span><span class="jb" aria-hidden="true">JB<span>.</span></span>
-      <span class="header-logo_bg" data-logo-ring aria-hidden="true"></span>
+      <span class="sun-mark" data-logo-mark></span><span class="jb">JB</span>
     </a>
-
+    <div class="local-time">Shillong, India <time></time></div>
     <nav class="header-nav" aria-label="Primary" data-theme>
       <div class="header-nav_list f-desk" data-hover-group>
         <a class="nav-item" href="./work/" data-link data-hover-nav-item data-hover-item>
@@ -65,7 +45,7 @@
             <span class="nav-item_label_text is-2 l1" data-hover="text" aria-hidden="true">Work</span>
           </span>
         </a>
-        <a class="nav-item studio-link" href="./#studio" data-link data-hover-item>Studio</a>
+        <a class="nav-item studio-link" href="./#studio" data-link data-hover-item>About</a>
         <a class="nav-item" href="./#build-yours" data-link data-hover-nav-item data-hover-item>
           <span class="nav-item_label">
             <span class="nav-item_label_text l1" data-hover="text">Build yours</span>
@@ -83,7 +63,7 @@
         </button>
         <button type="button" class="btn btn--hud" data-modal-cta-btn="book-a-call" data-hover-btn data-hover-item>
           <span class="btn_label">
-            <span class="l1" data-hover="text">Book a call</span>
+            <span class="l1" data-hover="text">Let’s talk ↗</span>
           </span>
           <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
         </button>
@@ -91,7 +71,7 @@
 
       <div class="f-mob" style="gap:var(--u-8);align-items:center;">
         <button type="button" class="btn-menu l1" data-modal-cta-btn="book-a-call">
-          <span>Book call</span>
+          <span>Let’s talk ↗</span>
         </button>
         <button type="button" class="btn-menu" data-modal-menu-btn="mob" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
           <span class="btn-menu_label is-active l1">Menu</span>
@@ -131,7 +111,7 @@
       <div class="modal_menu_links">
         <a class="modal_menu_link h2" href="./" data-link data-modal-close="mob" data-part="h">Home</a>
         <a class="modal_menu_link h2" href="./work/" data-link data-modal-close="mob" data-part="h">All work</a>
-        <a class="modal_menu_link h2" href="./#studio" data-link data-modal-close="mob" data-part="h">Studio</a>
+        <a class="modal_menu_link h2" href="./#studio" data-link data-modal-close="mob" data-part="h">About</a>
         <a class="modal_menu_link h2" href="./#build-yours" data-link data-modal-close="mob" data-part="h">Build yours</a>
         <a class="modal_menu_link h2" href="./contact/" data-link data-modal-close="mob" data-part="h">Contact</a>
       </div>
@@ -163,16 +143,7 @@
     </div>
   </div>
 
-  <!-- Mobile Pin Tip Sheet -->
-  <div class="modal modal--tip theme_on-light" data-modal-tip="pin" role="dialog" aria-modal="true" aria-label="Featured project" hidden>
-    <div class="modal_over" data-modal-over data-modal-close="pin"></div>
-    <div class="modal_tip_c" data-modal-container>
-      <button type="button" class="modal_tip_close l1" data-modal-close="pin">Close</button>
-      <div class="modal_tip_body" data-modal-tip-body></div>
-    </div>
-  </div>
-
-  <div class="page-wipe" aria-hidden="true"><span>JB.</span></div>
+  <div class="page-wipe" aria-hidden="true"><span class="edition-stamp"><b>J</b><b>B</b><i></i></span></div>
   <!-- Dynamic Page Mount (Transition Wrapper) -->
   <div id="app" data-transition-root>
     <main id="main" tabindex="-1"><noscript><style>.site-hud,.preloader{display:none!important}body.is-loading{overflow:auto}</style><article style="padding:8vw;font:20px/1.5 system-ui"><img src="%BASE_URL%images/jeremy-bareh.webp" width="300" alt="Jeremy Bareh"><h1>Jeremy Bareh</h1><p>Creative developer and founder of <a href="https://jeremygideonbareh.github.io/novark-site/">Novark</a> in Shillong, India.</p><a href="https://github.com/jeremygideonbareh">View projects</a> · <a href="mailto:cloudlyconfusing@gmail.com">Email Jeremy</a></article></noscript></main>

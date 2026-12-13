@@ -32,7 +32,9 @@ export function routeHref(rel) {
   return clean ? `${BASE}${clean}` : BASE;
 }
 
+const alternateViews = new Set(['the-ark-music-shillong','ri-and-last','robert-junior-patisserie']);
 export function shotUrl(w, suffix = '') {
+  if (!suffix && alternateViews.has(w.shot)) return assetUrl('images/edition/'+w.shot+'.webp');
   return `${BASE}images/work/${w.shot}${suffix}.webp`;
 }
 

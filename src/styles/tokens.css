@@ -4,11 +4,11 @@
  * --------------------------------------------------------------------------- */
 :root {
   /* Core Palette (single place to edit) */
-  --c-bg: #f6f7f9;
-  --c-ink: #11151b;
-  --c-sky: #bcd5f4;
-  --c-navy: #11151b;
-  --c-blush: #a8ccff;
+  --c-bg: #f4f1ea;
+  --c-ink: #141411;
+  --c-sky: #e8e3d9;
+  --c-navy: #141411;
+  --c-blush: #ff502d;
   --c-white: #FFFFFF;
 
   /* Status accents */

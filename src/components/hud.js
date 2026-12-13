@@ -1,21 +1,24 @@
-/* Persistent HUD: Rotating Circular Mark, Scrollbar 00-100, Dynamic Theme, Mobile Menu */
+/* Persistent HUD: Scrollbar 00-100, Dynamic Theme, Mobile Menu */
 import {
   gsap, ScrollTrigger, BREAKPOINT, DUR_M, DUR_L,
   getLenis, lockScroll, unlockScroll,
   animateTextA, animateTextH, animateTextP, animateCtn,
 } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
-import { MARK_SVG, RING_SVG } from './mark.js';
+import { MARK_SVG } from './mark.js';
 import { routeHref } from '../pages/helpers.js';
 
-let logoTickerFn = null;
+
 let menuInitialized = false;
 
 export function mountHudShell() {
   const markEl = document.querySelector('[data-logo-mark]');
-  const ringEl = document.querySelector('[data-logo-ring]');
   if (markEl) markEl.innerHTML = MARK_SVG;
-  if (ringEl) ringEl.innerHTML = RING_SVG;
+  const clock = document.querySelector('.local-time time');
+  const time = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
+  const tick = () => { clock.textContent = time.format(new Date()) + ' IST'; };
+  tick();
+  setInterval(tick, 15000);
 
   document.querySelectorAll('.site-hud a[data-link], #mobile-menu a[data-link]').forEach((a) => {
     const raw = a.getAttribute('href') || '';
@@ -23,44 +26,6 @@ export function mountHudShell() {
       a.setAttribute('href', routeHref(raw));
     }
   });
-}
-
-export function initLogoRotation() {
-  const ring = document.querySelector('.header-logo_bg');
-  if (!ring || isReducedMotion()) return;
-  if (logoTickerFn) gsap.ticker.remove(logoTickerFn);
-
-  const state = { speed: 30 };
-  let dir = 1;
-  let rot = 0;
-  let settleTimer = null;
-  let userScrolled = false;
-
-  const markScroll = () => { userScrolled = true; };
-  window.addEventListener('wheel', markScroll, { once: true, passive: true });
-  window.addEventListener('touchmove', markScroll, { once: true, passive: true });
-
-  logoTickerFn = (_, dt) => {
-    const clamped = Math.min(dt, 100);
-    rot += state.speed * (clamped / 1000);
-    gsap.set(ring, { rotation: rot, transformOrigin: 'center center' });
-  };
-  gsap.ticker.add(logoTickerFn);
-
-  const lenis = getLenis();
-  if (lenis && !ring.dataset.lenisBound) {
-    ring.dataset.lenisBound = '1';
-    lenis.on('scroll', ({ velocity }) => {
-      if (!userScrolled) return;
-      if (velocity !== 0) dir = velocity > 0 ? 1 : -1;
-      const target = dir * (30 + 10 * Math.abs(velocity));
-      gsap.to(state, { speed: target, duration: 0.3, ease: 'Out', overwrite: true });
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        gsap.to(state, { speed: 30 * dir, duration: DUR_L, ease: 'Out' });
-      }, 100);
-    });
-  }
 }
 
 export function initScrollBar() {
@@ -267,8 +232,7 @@ function initHudHide() {
   let last = window.scrollY;
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
-    const end = y + window.innerHeight > root.scrollHeight - 80;
-    if (window.innerWidth >= BREAKPOINT || y < window.innerHeight * 0.5 || end) { root.classList.remove('hud-away'); last = y; return; }
+    if (window.innerWidth >= BREAKPOINT || y < window.innerHeight * 0.5) { root.classList.remove('hud-away'); last = y; return; }
     if (Math.abs(y - last) < 10) return; // ignore tiny wobbles
     root.classList.toggle('hud-away', y > last);
     last = y;
@@ -280,5 +244,5 @@ export function refreshHudForPage(root = document) {
   document.documentElement.classList.remove('hud-away');
   initThemeChange(root);
   initScrollBar();
-  initLogoRotation();
+
 }

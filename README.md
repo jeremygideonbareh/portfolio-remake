@@ -2,13 +2,16 @@
 
 Personal portfolio at [jeremybareh.me](https://jeremybareh.me/). GitHub Pages deploys the production build through the main branch workflow.
 
-The portrait opens into Novark's interactive day and night studio. The project deck, category filters, project demos, field book and brief builder share the content in `src/config.js`. Motion runs automatically. Visitors can switch it off in the footer or mobile menu, and their choice persists across visits.
+The homepage uses a portrait supplied by Jeremy, a monochrome Shillong-inspired landscape generated for this site, and a rotating dial for every project in the archive. Drag, tap or use the arrow keys to choose a project. In the player, use Play or drag the timeline for a captured tour. Search or switch between grid and list views on the Work page. The first four dial covers were captured from the published Glorianatasha, Meghalaya MUN, Mynséra and Ssajin Studio sites. The archive also uses fresh interior captures of The ARK Music, Ri & Last and Robert Junior. Project previews use the portfolio's site captures. The landscape is editorial artwork. It does not depict a client project.
+
+The type is self-hosted via Fontsource. [Solar icons by 480 Design](https://icon-sets.iconify.design/solar/) are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). GSAP and ScrollTrigger choreograph the portrait, gallery and process. Lenis smooths mouse wheels, touch scroll stays native, and the homepage has no pinned chapters. Use the navigation or footer to turn motion off. Project data and contact settings live in `src/config.js`.
 
 ## Local Development & Build
 
 ```bash
 npm install
 npm run dev       # local dev server (Vite)
+node tools/atlas.mjs # rebuild the dial after changing the project images or order
 npm run build     # production build -> dist/ (root base)
 npm run preview   # preview built dist/ on http://localhost:4173/
 node tools/smoke.mjs  # run in a second terminal with Playwright Chromium installed

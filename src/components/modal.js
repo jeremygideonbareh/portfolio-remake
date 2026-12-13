@@ -2,7 +2,6 @@
 import { gsap, DUR_M, DUR_L, lockScroll, unlockScroll } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 import { SITE } from '../config.js';
-import { routeHref } from '../pages/helpers.js';
 import { initAllHovers } from './hovers.js';
 
 export function renderContactFormHtml({ idPrefix = 'call', heading = 'Book a call', compact = false } = {}) {
@@ -249,52 +248,4 @@ export function initBookCallModal() {
 
 export function getBookCallModal() {
   return modalApi;
-}
-
-let tipInitialized = false;
-export function openMobilePinTip({ repo, title, line, shot }) {
-  const modal = document.querySelector('[data-modal-tip="pin"]');
-  const body = modal?.querySelector('[data-modal-tip-body]');
-  const container = modal?.querySelector('[data-modal-container]');
-  const over = modal?.querySelector('[data-modal-over]');
-  if (!modal || !body) return;
-
-  body.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:var(--u-16);">
-      <img src="${shot}" alt="${title}" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
-      <h3 class="h5">${title}</h3>
-      <p class="p1 text-muted">${line}</p>
-      <a href="${routeHref(`work/${repo}/`)}" data-link data-modal-close="pin" class="btn" data-hover-btn>
-        <span class="btn_label"><span class="l1" data-hover="text">Inspect project</span></span>
-        <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
-      </a>
-    </div>
-  `;
-  initAllHovers(body);
-
-  modal.opener = document.activeElement;
-  const closeTip = () => {
-    modal.opener?.focus?.({preventScroll:true});
-    modal.hidden = true;
-    gsap.set([modal, over], { display: 'none' });
-    unlockScroll();
-  };
-
-  if (!tipInitialized) {
-    tipInitialized = true;
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('[data-modal-close="pin"]') && !modal.hidden) closeTip();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.hidden) closeTip();
-    });
-  }
-
-  modal.hidden = false;
-  gsap.set([modal, over], { display: 'block', opacity: 1 });
-  if (container && !isReducedMotion()) {
-    gsap.fromTo(container, { yPercent: 100 }, { yPercent: 0, duration: DUR_M, ease: 'Out', overwrite: true });
-  }
-  lockScroll();
-  modal.querySelector('button')?.focus({preventScroll:true});
 }

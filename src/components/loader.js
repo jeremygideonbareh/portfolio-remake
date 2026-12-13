@@ -1,68 +1,38 @@
-import { gsap, lockScroll, unlockScroll, scrollToTop } from '../motion/core.js';
+import { gsap, scrollToTop } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
-import { MARK_SVG } from './mark.js';
 
-export function shouldSkipLoader() {
-  return isReducedMotion() || Boolean(location.hash);
-}
+export const shouldSkipLoader = () => isReducedMotion();
 
-// A blue title sheet opens out from the center. The type lands behind
-// the portrait, using its measured position rather than a viewport guess.
-export function runPreloader({onReadyToMountHero, onRevealRestOfHero, skip}) {
+export function runPreloader({ onReadyToMountHero, onRevealRestOfHero, skip }) {
   const el = document.querySelector('[data-preloader]');
-  if (!el || skip) {
+  if (!location.hash) scrollToTop();
+  if (skip) document.body.classList.remove('is-loading');
+  onReadyToMountHero();
+  let complete = false;
+  let sequence;
+  let revealed = false;
+  function reveal() {
+    if (!revealed) document.dispatchEvent(new Event("cover-ready"));
+    revealed = true;
+  }
+  const finish = () => {
+    if (complete) return;
+    complete = true;
+    sequence?.kill();
+    clearTimeout(safety);
     el?.remove();
     document.body.classList.remove('is-loading');
-    onReadyToMountHero();
-    onRevealRestOfHero(true);
-    return;
-  }
-  let repeat = false;
-  try {
-    repeat = sessionStorage.hasVisited === 'true';
-    sessionStorage.hasVisited = 'true';
-  } catch {}
-  el.querySelector('.preloader_mark').innerHTML = MARK_SVG;
-  lockScroll();
-  onReadyToMountHero();
-  scrollToTop();
-  const target = document.querySelector('[data-glide-target]');
-  const name = el.querySelector('.preloader_name');
-  const percent = el.querySelector('.preloader_pct');
-  const track = el.querySelector('.intro-track i');
-  const screen = el.querySelector('.preloader_screen');
-  const meter = {value:0};
-  let done = false;
-  const tl = gsap.timeline({paused:true});
-  const finish = () => {
-    if (done) return;
-    done = true;
-    tl.kill();
-    clearTimeout(timeout);
-    el.remove();
-    if (target) target.style.removeProperty('opacity');
-    document.body.classList.remove('is-loading');
-    unlockScroll();
-    document.dispatchEvent(new Event('cover-ready'));
-    onRevealRestOfHero(false);
+    reveal();
+    onRevealRestOfHero(skip);
   };
-  const timeout = setTimeout(finish, 3000);
-  el.querySelector('[data-preloader-skip]').addEventListener('click',finish,{once:true});
-  if (target) target.style.opacity = 0;
-  const duration = repeat || !target ? .3 : .8;
-  tl.to(meter,{value:100,duration,ease:'power2.inOut',onUpdate:()=>{
-    percent.textContent = String(Math.round(meter.value)).padStart(2,'0');
-    track.style.transform = 'scaleX('+meter.value/100+')';
-  }})
-  .to('.preloader_top,.preloader_bottom,.preloader_script,.intro-track',{opacity:0,duration:.16},'>-.12')
-  .to(screen,{clipPath:'inset(0 0 100% 0)',duration:.65,ease:'power3.inOut'},'<')
-  .to(name,target ? {
-    x:()=>target.getBoundingClientRect().left+target.offsetWidth/2-name.getBoundingClientRect().left-name.offsetWidth/2,
-    y:()=>target.getBoundingClientRect().top+target.offsetHeight/2-name.getBoundingClientRect().top-name.offsetHeight/2,
-    scale:()=>parseFloat(getComputedStyle(target.querySelector('h1')).fontSize)/parseFloat(getComputedStyle(name).fontSize),
-    color:'#101112',duration:.67,ease:'power3.inOut'
-  } : {opacity:0,duration:.26},'<')
-  .call(finish);
-  // Start on a fresh animation frame after the initial layout and trigger measurements.
-  requestAnimationFrame(() => { if (!done) tl.play(0); });
+  const safety = setTimeout(finish,2200);
+  if (skip || !el) return finish();
+  el.querySelector('button').addEventListener('click',finish);
+  sequence = gsap.timeline({paused:true,onComplete:finish})
+    .from('[data-preloader] .edition-stamp i',{scale:.55, duration:.36, ease:'back.out(1.8)'})
+    .from('[data-preloader] .edition-stamp b',{yPercent:60, stagger:.06, duration:.32, ease:'power3.out'},.04)
+    .to('[data-preloader] .edition-stamp',{y:-10,scale:.88,duration:.27},.44)
+    .call(reveal,[],.51)
+    .to(el,{clipPath:'inset(0 0 100% 0)',duration:.42,ease:'power3.inOut'},.42);
+  requestAnimationFrame(()=>{if(!complete)sequence.play()});
 }

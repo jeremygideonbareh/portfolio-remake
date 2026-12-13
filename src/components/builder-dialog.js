@@ -8,12 +8,12 @@ import { getBookCallModal } from './modal.js';
 
 export function renderBuilderInvitation() {
   return `
-    <section id="build-yours" class="builder-invitation theme_on-dark" aria-labelledby="builder-invite-title">
+    <section id="build-yours" class="builder-invitation theme_on-dark" data-bg="dark" aria-labelledby="builder-invite-title">
       <div class="builder-invitation_copy">
-        <h3 class="h3" id="builder-invite-title">Start with your idea.</h3>
+        <h3 class="h3" id="builder-invite-title">Make a draft.</h3>
         <p class="p1">Try your own content, colours and photos in a live website preview.</p>
         <p class="p2" data-builder-shared hidden>This link contains a shared draft.</p>
-        ${renderAction({ label: 'Design your website', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}
+        ${renderAction({ label: 'Open the builder', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}
       </div>
       <div class="builder-invitation_details">
         <div class="builder-invitation_mark" aria-hidden="true">${MARK_SVG}</div>
@@ -44,7 +44,7 @@ export function mountBuilderInvitation(root) {
   const body = dialog.querySelector('[data-builder-mount]');
   const back = dialog.querySelector('[data-close-builder]');
   const events = new AbortController();
-  const motionOff = () => isReducedMotion() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionOff = () => isReducedMotion();
   let controller;
   let animation;
   let closing = false;
