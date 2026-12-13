@@ -1,3 +1,4 @@
+import {renderHighlights,mountHighlights} from '../components/highlights.js';
 import { renderCover, mountCover } from '../components/cover.js';
 import { WORK, CATEGORIES, routeHref, stripUrl } from './helpers.js';
 import { gsap, ScrollTrigger } from '../motion/core.js';
@@ -35,6 +36,10 @@ function showcase() {
     <div class="reel" aria-label="Project gallery" role="region">
       ${renderOrbit()}
       <div class="player">
+        <div class="formats" role="group" aria-label="Preview size">
+          <button type="button" data-format="desktop" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</button>
+          <button type="button" data-format="phone" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Phone</button>
+        </div>
         <div class="gate">
           <a data-link draggable="false" class="screen" href="${filmLink(films[0])}" aria-label="View ${films[0].title}">
             ${films.map((w,i)=>`<img class="still" loading="lazy" draggable="false" alt="" ${i?'hidden':'src="'+coverUrl(w)+'"'}>`).join('')}
@@ -61,6 +66,7 @@ function showcase() {
 export function renderHomeHtml() {
   return `<div class="page edition" data-page="home" style="--atlas-height:${Math.ceil(WORK.length/6)*100}%">
     ${renderCover()}
+    ${renderHighlights()}
     ${showcase()}
     <section class="profile" id="studio" data-bg="light">
       <div class="kicker"><span>${MARK_SVG}</span> About me</div>
@@ -99,6 +105,7 @@ export function mountHomePage(root) {
   const motion = !isReducedMotion();
   const controller = new AbortController();
   const on = (el,name,fn) => el.addEventListener(name,fn,{signal:controller.signal});
+  const disposeHighlights=mountHighlights(root,on);
   const disposeCover = mountCover(root);
   const disposeBuilder = mountBuilderInvitation(root);
   bindFooter(root);
@@ -107,6 +114,8 @@ export function mountHomePage(root) {
   const play = $('[data-play]'), stills = all('.still');
   const orbit = mountOrbit(root,select,on);
   let active = 0, step = 0, running = false, progress = 0, last = 0, raf = 0, length = 0;
+  const player=$('.player'), gate=$('.gate');
+  let device='desktop', previewDelay;
   const measure = () => {
     if (strip.complete && strip.naturalWidth) strip.style.opacity=1;
     length = Math.max(0, strip.offsetHeight-screen.clientHeight);
@@ -114,13 +123,13 @@ export function mountHomePage(root) {
   };
   function seek(value) {
     progress = Math.min(1,Math.max(value,0));
-    if (progress > 0 && strip.hidden) {
+    strip.hidden = !progress && device==='desktop';
+    if(!strip.hidden && strip.style.opacity==='0' && strip.complete && strip.naturalWidth) measure();
+    if(!strip.hidden && strip.getAttribute('src')!==stripUrl(films[active],device)){
       strip.style.opacity=0;
-      strip.hidden = false;
-      strip.src = stripUrl(films[active]);
+      strip.src=stripUrl(films[active],device);
       measure();
     }
-    strip.hidden = !progress;
     strip.style.transform = 'translateY('+(-progress*length)+'px)';
     slider.value = Math.round(progress*1000);
     slider.style.setProperty('--played',progress*100+'%');
@@ -148,7 +157,29 @@ export function mountHomePage(root) {
     raf = requestAnimationFrame(advance);
   });
   on(strip,'load',measure);
-  on(strip,'error',()=>{stop();seek(0)});
+  on(strip,'error',()=>{
+    stop();
+    strip.hidden=true;
+    player.classList.add('capture-error');
+  });
+  function format(next) {
+    clearTimeout(previewDelay);
+    shutters?.kill();
+    screen.querySelector('.shutters')?.remove();
+    device=next;
+    player.classList.remove('capture-error');
+    player.classList.toggle('is-phone',device==='phone');
+    for(const btn of all('[data-format]')) btn.setAttribute('aria-pressed',String(btn.dataset.format===device));
+    gate.style.setProperty('--poster-image','url("'+coverUrl(films[active])+'")');
+    seek(progress);
+    measure();
+    if(motion) gsap.fromTo(screen,{scale:.92,rotationY:12},{scale:1,rotationY:0,duration:.52,ease:'power3.out',overwrite:true});
+    ScrollTrigger.refresh();
+  }
+  for(const button of all('[data-format]')) on(button,'click',()=>{
+    format(button.dataset.format);
+    try { localStorage.setItem('jb-device',device); } catch {}
+  });
   on(window,'resize',measure);
   on(slider,'input',()=>{stop();seek(Number(slider.value)/1000)});
   on(document,'visibilitychange',()=>{if(document.hidden)stop()});
@@ -179,11 +210,20 @@ export function mountHomePage(root) {
   }
   function select(next,live=false) {
     stop();
-    seek(0);
+    clearTimeout(previewDelay);
+    player.classList.remove('capture-error');
     const previous=active;
     active=gsap.utils.wrap(0,films.length,next);
     orbit.sync(active, live);
-    if(!live) transitionFrame(previous,active,next<previous);
+    if(device==='phone'){
+      if(live) strip.style.opacity=0;
+      if(live) previewDelay=setTimeout(()=>seek(0),100);
+      else {
+        gate.style.setProperty('--poster-image','url("'+coverUrl(films[active])+'")');
+        seek(0);
+      }
+    } else seek(0);
+    if(!live && device==='desktop') transitionFrame(previous,active,next<previous);
     else {shutters?.kill();screen.querySelector('.shutters')?.remove()}
     const film=films[active];
     stills.forEach((img,i)=>{img.hidden=i!==active});
@@ -206,6 +246,7 @@ export function mountHomePage(root) {
   }
   const restored = films.findIndex(w=>w.repo===history.state?.project);
   if (restored>0) select(restored);
+  try { if(localStorage.getItem('jb-device')==='phone') format('phone'); } catch {}
 
   function swipe(el,cycle) {
     let start, changed=false;
@@ -263,7 +304,7 @@ export function mountHomePage(root) {
     gsap.from('.closing h2',{yPercent:32,scale:.88,ease:'none',scrollTrigger:scrub('.closing','bottom bottom')});
     const x=gsap.quickTo('.view','x',{duration:.35}), y=gsap.quickTo('.view','y',{duration:.35});
     on(screen,'pointermove',e=>{
-      if(e.pointerType!=='mouse')return;
+      if(e.pointerType!=='mouse'||device==='phone')return;
       const rect=screen.getBoundingClientRect();
       x(e.clientX-rect.right+48);y(e.clientY-rect.bottom+48);
     });
@@ -272,11 +313,14 @@ export function mountHomePage(root) {
   return () => {
     stop();
     shutters?.kill();
+    clearTimeout(previewDelay);
+    gsap.killTweensOf(screen);
     orbit.destroy();
     viewport.disconnect();
     controller.abort();
     ctx.revert();
     disposeBuilder();
+    disposeHighlights();
     disposeCover();
   };
 }

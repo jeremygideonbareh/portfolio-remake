@@ -31,9 +31,30 @@ try {
     await click('[data-light]');
     await page.waitForSelector('.ridge.night');
     await click('.discover');
+    await page.waitForURL('**/#highlights');
+    await ready('#highlights');
+    for(let i=0;i<4;i++){
+      await page.locator('.scene-list button').nth(i).click();
+      await page.waitForSelector('.exhibit[data-scene="'+i+'"]');
+      const art = page.locator('.scene-'+i+' .scene-art');
+      await art.click();
+      assert.equal(await art.getAttribute('aria-pressed'),'true');
+      await art.click();
+    }
+    await click('.exhibit-bar a');
     await page.waitForURL('**/#selected');
     await ready('#selected');
     const dial = page.locator('.dial');
+    await page.waitForSelector('.has-depth .wheel-gl');
+    await click('[data-format=phone]');
+    await page.waitForFunction(() => {
+      const strip=document.querySelector('.strip');
+      return strip.complete && strip.naturalWidth && strip.src.endsWith('pariat-decors-m.webp');
+    });
+    const phone=await page.locator('.screen').evaluate(el=>({width:el.offsetWidth,height:el.offsetHeight}));
+    assert.ok(Math.abs(phone.width/phone.height-390/844)<.01);
+    await click('[data-format=desktop]');
+    await page.waitForSelector('.strip',{state:'hidden'});
     assert.equal(await dial.locator('.ray').count(),WORK.length);
     const destinations = await page.evaluate(() => {
       const dial = document.querySelector('.dial');
@@ -49,12 +70,19 @@ try {
     await dial.press('ArrowRight');
     assert.equal(await dial.getAttribute('aria-valuenow'),'1');
     await click('[data-next]');
+    await page.waitForSelector('.screen[href*="gntportraits"]');
+    await click('[data-next]');
     await page.waitForSelector('.screen[href*="meghalaya-mun"]');
     await click('[data-play]');
     await page.waitForFunction(() => document.querySelector('.strip').naturalWidth > 0 && Number(document.querySelector('[data-scrub]').value) > 5);
     await click('[data-play]');
     await page.locator('[data-scrub]').press('End');
     assert.equal(await page.locator('[data-scrub]').inputValue(), '1000');
+    await click('[data-format=phone]');
+    await page.waitForFunction(() => document.querySelector('.strip').src.endsWith('meghalaya-mun-m.webp'));
+    assert.equal(await page.locator('[data-scrub]').inputValue(), '1000');
+    await click('[data-format=desktop]');
+    await page.waitForFunction(() => document.querySelector('.strip').src.endsWith('meghalaya-mun-d.webp'));
     await click('[data-forward]');
     assert.equal(await page.locator('.leaf h3').innerText().then(t=>t.toLowerCase()), 'brief');
     await click('[data-open-builder]');

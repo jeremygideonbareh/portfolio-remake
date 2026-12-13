@@ -65,7 +65,7 @@ All fonts are self-hosted via Fontsource packages (zero runtime Google Fonts req
 
 - **Editorial Architectural Photography & Screen Composites (`public/images/scenes/`)**: Sunlit architectural studio veranda scenes overlooking the Khasi Hills (`hero-day`, `hero-night`, `hero-day-m`, `hero-night-m`), golden-hour cherry-blossom courtyard (`quote-bg`), walnut wireframe desk (`process-studio`), aerial Khasi Hills (`khasi-hills`), twilight Shillong veranda (`closing-studio`), 6 category showcase compositions (`cat-*`), Make Yours studio displays (`arch-showcase-1`, `arch-showcase-2`), and Craftsmanship laptop/phone studio shots (`craft-laptop`, `craft-phone`, `craft-full`, `craft-full-m`) with real client website captures composited onto the displays.
 - **Cherry Blossom (Sakura) Botanical Decor (`public/media/blossom-1..3.webp`)**: Transparent photographic Himalayan cherry blossom branch overlays matching ERA's 7 `.flower` corner placements across Sections `#6`, `#9`, `#11`, and `#12` with gentle CSS breeze sway (paused automatically under reduced motion).
-- **41 Client Desktop Strips (`tools/shoot-strips.mjs`)**: Automated Playwright captures (`public/images/work/strips/<shot>-d.webp`) across all 41 live and concept projects listed in `src/config.js`.
+- **Project Desktop Strips (`tools/shoot-strips.mjs`)**: Automated Playwright captures (`public/images/work/strips/<shot>-d.webp`) across all live and concept projects listed in `src/config.js`.
 
 ---
 

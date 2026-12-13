@@ -1,13 +1,14 @@
-import { gsap } from '../motion/core.js';
+import { gsap, ScrollTrigger } from '../motion/core.js';
 import { WORK, assetUrl, shotUrl } from '../pages/helpers.js';
 import { isReducedMotion } from '../motion/preferences.js';
 
 // The same images form the sun on the cover and the archive's rotating index.
-// The atlas is ordered by WORK. The wheel starts with four original captures.
+// The atlas is ordered by WORK. The wheel leads with Pariat and four original captures.
 const first = ['gntportraits','meghalaya-mun','dream-craft','ssajin-studio'];
 export const films = [
+  WORK.find(w=>w.shot==='pariat-decors'),
   ...first.map(id=>WORK.find(w=>w.shot===id)),
-  ...WORK.filter(w=>!first.includes(w.shot))
+  ...WORK.filter(w=>w.shot!=='pariat-decors' && !first.includes(w.shot))
 ];
 export const coverUrl = w => first.includes(w.shot) ? assetUrl('images/edition/'+w.shot+'.webp') : shotUrl(w);
 const total=films.length;
@@ -20,7 +21,7 @@ export function rays() {
     const idx=WORK.indexOf(w);
     const x=idx%6*20;
     const y=Math.floor(idx/6)*100/(rows-1);
-    return `<span class="ray" data-film="${i}" style="--deg:${angle*i}deg;--tx:${x}%;--ty:${y}%"><i></i></span>`;
+    return `<span class="ray" data-film="${i}" style="--deg:${angle*i}deg;--blade:${Math.tan(Math.PI/total)*94}%;--tx:${x}%;--ty:${y}%"><i></i></span>`;
   }).join('');
 }
 
@@ -35,7 +36,7 @@ export function renderOrbit() {
         <span>of ${total}</span>
       </div>
     </div>
-    <p id="dial-hint">Drag to spin <span>/</span> Tap to select</p>
+    <p id="dial-hint">Drag to spin <span>/</span> Tap to select</p><span class="hover-title" aria-hidden="true"></span>
   </div>`;
 }
 
@@ -46,12 +47,46 @@ export function mountOrbit(root,select,on) {
   const pieces=[...rotor.children];
   const motion=!isReducedMotion();
   let current=0, position=0, drag, hover;
+  const label=root.querySelector('.hover-title');
+  const state={current:0, over:-1, rotation:0, pointer:{x:0,y:0}, entry:1, exit:0, motion};
+  let wheel, destroyed=false;
+  const refresh=()=>{
+    state.rotation=Number(gsap.getProperty(rotor,'rotation'));
+    wheel?.request();
+  };
+  const triggers=motion ? [
+    ScrollTrigger.create({trigger:dial,start:'top bottom',end:()=>innerWidth>innerHeight?'center 71%':'center 62%',onUpdate:self=>{state.entry=self.progress;refresh()}}),
+    ScrollTrigger.create({trigger:dial,start:'center 24%',end:'bottom top',onUpdate:self=>{state.exit=self.progress;refresh()}})
+  ] : [];
+  const nearby=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting || destroyed)return;
+    nearby.disconnect();
+    import('./project-wheel.js').then(({createWheel})=>{
+      if(destroyed)return;
+      wheel=createWheel(dial,films.map(w=>WORK.indexOf(w)),assetUrl('images/edition/atlas.webp'),state);
+      refresh();
+    }).catch(()=>{/* The HTML dial remains interactive if WebGL cannot start. */});
+  },{rootMargin:'850px'});
+  nearby.observe(dial);
+  function focusSlice(i=-1,x=0,y=0) {
+    const ray=pieces[i];
+    if(ray!==hover){
+      hover?.classList.remove('over');
+      hover=ray;
+      hover?.classList.add('over');
+      state.over=ray?i:-1;
+      label.textContent=ray?films[i].title:'';
+    }
+    if(motion) state.pointer={x,y};
+    wheel?.request();
+  }
   pieces[0].classList.add('current');
-  const rotateTo=gsap.quickTo(rotor,'rotation',{duration:.65,ease:'power3.out'});
+  const rotateTo=gsap.quickTo(rotor,'rotation',{duration:.65,ease:'power3.out',onUpdate:refresh});
   const rotate=(n,instant=false)=>{
     if(!motion||instant) {
       rotateTo.tween.pause();
       gsap.set(rotor,{rotation:-angle*n});
+      refresh();
     } else rotateTo(-angle*n, Number(gsap.getProperty(rotor,'rotation')));
   };
   function sync(index,live=false) {
@@ -59,7 +94,8 @@ export function mountOrbit(root,select,on) {
     position+=delta;
     pieces[current].classList.remove('current');
     pieces[index].classList.add('current');
-    current=index;
+    current=state.current=index;
+    if(!live)focusSlice();
     dial.setAttribute('aria-valuenow',index+1);
     dial.setAttribute('aria-valuetext',films[index].title);
     hub.textContent=String(index+1).padStart(2,'0');
@@ -70,6 +106,8 @@ export function mountOrbit(root,select,on) {
   }
   function atPointer(e,rect) {
     const x=e.clientX-rect.x-rect.width/2, y=e.clientY-rect.y-rect.height/2;
+    const hit=wheel?.hit(e);
+    if(hit!=null)return hit;
     if(Math.hypot(x,y)<rect.width*.225 || Math.hypot(x,y)>rect.width*.52)return null;
     return wrap(Math.round((Math.atan2(x,-y)*180/Math.PI-Number(gsap.getProperty(rotor,'rotation')))/angle));
   }
@@ -79,18 +117,15 @@ export function mountOrbit(root,select,on) {
     const x=e.clientX-rect.left-rect.width/2, y=e.clientY-rect.top-rect.height/2;
     drag={center:Math.hypot(x,y)<rect.width*.2,id:e.pointerId,x:e.clientX,y:e.clientY,rect,hit:atPointer(e,rect),origin:position,
       angle:Math.atan2(y,x),moved:false,amount:0,touch:e.pointerType!=='mouse'};
+    focusSlice();
     dial.setPointerCapture(e.pointerId);
     dial.classList.add('held');
   });
   on(dial,'pointermove',e=>{
     if(!drag) {
       if(e.pointerType!=='mouse')return;
-      const ray=pieces[atPointer(e,dial.getBoundingClientRect())];
-      if(ray!==hover) {
-        hover?.classList.remove('over');
-        hover=ray;
-        hover?.classList.add('over');
-      }
+      const rect=dial.getBoundingClientRect();
+      focusSlice(atPointer(e,rect)??-1,2*(e.clientX-rect.left)/rect.width-1,2*(e.clientY-rect.top)/rect.height-1);
       return;
     }
     if(e.pointerId!==drag.id)return;
@@ -119,7 +154,7 @@ export function mountOrbit(root,select,on) {
     else if(e.type==='pointerup' && !moved && center) select(current+1);
     else if(moved) select(current);
   }
-  on(dial,'pointerleave',()=>{hover?.classList.remove('over');hover=null});
+  on(dial,'pointerleave',()=>focusSlice());
   on(dial,'pointerup',end);
   on(dial,'pointercancel',end);
   on(dial,'lostpointercapture',end);
@@ -129,5 +164,12 @@ export function mountOrbit(root,select,on) {
     e.preventDefault();
     select(current+keys[e.key]);
   });
-  return {sync, destroy:()=>{rotateTo.tween.kill();gsap.killTweensOf([rotor,hub]);}};
+  return {sync, destroy:()=>{
+    destroyed=true;
+    nearby.disconnect();
+    triggers.forEach(t=>t.kill());
+    wheel?.dispose();
+    rotateTo.tween.kill();
+    gsap.killTweensOf([rotor,hub]);
+  }};
 }

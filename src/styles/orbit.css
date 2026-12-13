@@ -1,6 +1,6 @@
 .sun-shift {height:100%;width:100%}
 /* Each blade is one project, sampling one cell of the full archive atlas. */
-.ray {position:absolute;top:0;left:46.4%;width:7.2%;height:28%;transform-origin:50% 178.5714%;transform:rotate(var(--deg));pointer-events:none}
+.ray {position:absolute;top:0;left:calc(50% - var(--blade)/2);width:var(--blade);height:28%;transform-origin:50% 178.5714%;transform:rotate(var(--deg));pointer-events:none}
 .ray i {display:block;position:absolute;inset:0;clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);overflow:hidden;transform-origin:50% 100%;transition:scale .4s cubic-bezier(.22,.88,.3,1)}
 .ray i:before,.screen {background-image:url('/images/edition/atlas.webp');background-size:600% var(--atlas-height)}
 .ray i:before {content:"";position:absolute;width:622.2%;height:100%;top:0;left:-261.1%;background-position:var(--tx) var(--ty)}
@@ -105,4 +105,42 @@ html:not(.reduced) .ridge:not(.past) .sun-rays {animation:orbit 75s linear infin
  .film-title {font-size:20px}
  .film-caption p {font-size:13px}
  .hub b {font-size:11svh}
+}
+
+/* The DOM fan doubles as the interactive fallback when WebGL is unavailable. */
+.wheel-gl {position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none}
+.has-depth .wheel {visibility:hidden}
+.has-depth .hub {scale:var(--hub-scale,1);border:none;gap:.35vw;inset:33%}
+.has-depth .hub b {font-size:6.5vw}
+.has-depth .needle {top:26%;height:4%}
+.hover-title {position:absolute;inset:auto 0 0;color:#ff6742;text-align:center;font:500 clamp(11px,.94vw,17px)/1 var(--mono);text-transform:uppercase}
+.orbital:has(.hover-title:not(:empty)) #dial-hint {visibility:hidden}
+.formats {display:flex;gap:22px;margin-bottom:8px}
+.formats button {display:flex;align-items:center;gap:7px;min-height:42px;color:#bab8af;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.025em}
+.formats svg {width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none}
+.formats button[aria-pressed=true],.formats button:hover {color:var(--paper)}
+.formats button[aria-pressed=true] svg {color:#ff6742}
+.gate {perspective:1000px;position:relative;isolation:isolate;overflow:hidden}
+.gate .screen {aspect-ratio:16/9}
+.is-phone .gate {display:grid;place-items:center;height:clamp(380px,34vw,70svh);padding:12px}
+.is-phone .gate:before {content:"";position:absolute;inset:-15%;background:linear-gradient(#15141080,#151410b0),var(--poster-image) center/cover;filter:blur(24px);z-index:-1}
+.is-phone .screen {height:100%;aspect-ratio:390/844;max-width:100%;box-shadow:0 0 0 5px #100f0e,0 0 0 6px #aaa79c,0 16px 44px #0008;border-radius:clamp(13px,1.3vw,26px);background:#262620}
+.is-phone .screen .still {filter:blur(12px);opacity:.55}
+.is-phone .view {width:34px;height:34px;right:8px;bottom:8px;transform:none!important}
+.is-phone .strip {max-height:none;height:auto}
+.is-phone.capture-error .screen .still {filter:none;opacity:1;object-fit:contain}
+@media(max-width:991px) and (orientation:portrait) {
+  .has-depth .hub b {font-size:min(12vw,5.3svh)}
+  .has-depth .hub {gap:3px}
+  .has-depth .hub span {font-size:clamp(8px,1.15svh,11px)}
+  .formats {margin:-6px 0 2px;justify-content:center}
+  .formats button {font-size:11px}
+  .is-phone .gate {height:min(116vw,55svh)}
+}
+@media(max-width:991px) and (orientation:landscape) {
+  .formats {margin:0}
+  .formats button {min-height:34px;font-size:10px}
+  .has-depth .hub b {font-size:9svh}
+  .has-depth .hub span {font-size:8px}
+  .is-phone .gate {height:65svh}
 }

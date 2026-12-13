@@ -18,7 +18,7 @@ export function renderCover() {
     </div>
     <div class="subject"><div><img src="${assetUrl('images/jeremy-bareh.webp')}" fetchpriority="high" draggable="false" alt="Jeremy Bareh"></div></div>
     <div class="ridge-foot">
-      <a class="discover" href="${routeHref('#selected')}" data-link><span class="round">${icon('arrow-down')}</span> Explore the work</a>
+      <a class="discover" href="${routeHref('#highlights')}" data-link><span class="round">${icon('arrow-down')}</span> Explore the work</a>
       <button type="button" data-light aria-pressed="false" aria-label="Night mode"><span data-light-name>Night mode</span><span class="round">${icon('moon')}</span></button>
     </div>
   </section>`;
