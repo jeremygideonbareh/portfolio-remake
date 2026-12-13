@@ -285,8 +285,8 @@ export function createVinylCrate(container, editions, atlasUrl, atlasRows, { mot
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 0.1, 20);
-  camera.position.set(0.42, 1.84, 3.42);
-  camera.lookAt(0, 0.24, -0.02);
+  camera.position.set(0.18, 1.48, 3.74);
+  camera.lookAt(0, 0.22, 0);
 
   // Warm upper-left softbox + rear rim light for tactile wood & vinyl sheen.
   const key = new DirectionalLight(0xfff3de, 2.75);
@@ -313,7 +313,7 @@ export function createVinylCrate(container, editions, atlasUrl, atlasRows, { mot
   const crateGroup = new Group();
   root.add(crateGroup);
 
-  const W = 1.24, D = 1.06, H = 0.58, T = 0.046;
+  const W = 1.22, D = 1.42, H = 0.56, T = 0.046;
   const part = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
     const m = new Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -327,33 +327,38 @@ export function createVinylCrate(container, editions, atlasUrl, atlasRows, { mot
   part(new BoxGeometry(W - T * 2.1, 0.014, D - T * 2.1), feltMat, 0, -H / 2 + T + 0.007, 0);
 
   // Back wall
-  part(new BoxGeometry(W, H, T), woodMat, 0, 0, -D / 2 + T / 2);
-  part(new BoxGeometry(W + 0.006, 0.014, T + 0.006), trimMat, 0, H / 2, -D / 2 + T / 2);
+  part(new BoxGeometry(W, H * 0.92, T), woodMat, 0, -H * 0.04, -D / 2 + T / 2);
+  part(new BoxGeometry(W + 0.006, 0.014, T + 0.006), trimMat, 0, H * 0.42, -D / 2 + T / 2);
 
   // Low front wooden rail exposing the front sleeve's artwork + brass-inlaid badge
-  const frontH = H * 0.47;
+  const frontH = H * 0.5;
   part(new BoxGeometry(W, frontH, T), frontMat, 0, -H / 2 + frontH / 2, D / 2 - T / 2);
   part(new BoxGeometry(W + 0.006, 0.015, T + 0.008), trimMat, 0, -H / 2 + frontH, D / 2 - T / 2);
 
-  // Left & Right side walls (two joined timber planks with tiny warm reveal gap for handcrafted feel)
+  // Left & Right side walls: lower walnut viewing rails with recessed slat gap so all 7 sleeves show clearly from the 3/4 sideways angle
+  const sideRailH = H * 0.62;
   for (const side of [-1, 1]) {
     const sx = side * (W / 2 - T / 2);
-    part(new BoxGeometry(T, H * 0.48, D), woodMat, sx, -H / 2 + H * 0.24, 0);
-    part(new BoxGeometry(T, H * 0.46, D), woodMat, sx, H * 0.25, 0);
-    // Warm top bevel rail on side wall
-    part(new BoxGeometry(T + 0.008, 0.016, D + 0.006), trimMat, sx, H / 2, 0);
+    // Lower full-length walnut plank
+    part(new BoxGeometry(T, sideRailH * 0.52, D), woodMat, sx, -H / 2 + sideRailH * 0.26, 0);
+    // Upper rail plank with fine reveal gap
+    part(new BoxGeometry(T, sideRailH * 0.42, D), woodMat, sx, -H / 2 + sideRailH * 0.77, 0);
+    // Warm top bevel trim along side rail
+    part(new BoxGeometry(T + 0.008, 0.015, D + 0.006), trimMat, sx, -H / 2 + sideRailH, 0);
+    // Taller rear corner posts framing the back wall
+    part(new BoxGeometry(T, H * 0.92, 0.12), woodMat, sx, -H * 0.04, -D / 2 + 0.06);
     // Brass corner joinery pins (front + back)
     const pinGeo = new CylinderGeometry(0.012, 0.012, T + 0.012, 16);
     part(pinGeo, brassMat, sx, -H / 2 + 0.09, D / 2 - 0.07, 0, 0, Math.PI / 2);
     part(pinGeo, brassMat, sx, -H / 2 + 0.09, -D / 2 + 0.07, 0, 0, Math.PI / 2);
-    part(pinGeo, brassMat, sx, H / 2 - 0.09, -D / 2 + 0.07, 0, 0, Math.PI / 2);
+    part(pinGeo, brassMat, sx, H * 0.32, -D / 2 + 0.07, 0, 0, Math.PI / 2);
     // Signature vermilion corner dowel on front-upper edge
     part(new CylinderGeometry(0.014, 0.014, T + 0.016, 16), dowelMat, sx, -H / 2 + frontH - 0.06, D / 2 - 0.07, 0, 0, Math.PI / 2);
   }
 
   // --- 7 Stepped Vinyl Sleeves + Grooved Vinyl Discs ---
   const count = editions.length;
-  const sleeveGeo = new BoxGeometry(1.04, 1.04, 0.022);
+  const sleeveGeo = new BoxGeometry(1.04, 1.04, 0.024);
   const discGeo = new PlaneGeometry(0.98, 0.98);
   const pickGeo = new PlaneGeometry(1.08, 1.08);
   const pickMat = new MeshBasicMaterial({ visible: false });
@@ -364,15 +369,15 @@ export function createVinylCrate(container, editions, atlasUrl, atlasRows, { mot
   const vinylMats = [];
   const edgeMat = new MeshStandardMaterial({ color: '#1b1916', roughness: 0.72 });
 
-  const zFront = D * 0.34;
-  const zBack = -D * 0.36;
+  const zFront = D * 0.40;
+  const zBack = -D * 0.40;
 
   for (let i = 0; i < count; i++) {
     const ed = editions[i];
     const frac = i / Math.max(1, count - 1);
     const baseZ = zFront + (zBack - zFront) * frac;
-    // Step clearly upward toward the back so all 7 sleeve headers & peeking vinyl rims are easy to read and hover
-    const baseY = 0.20 + frac * 0.22;
+    // Gentle step upward toward the back so all 7 horizontal slots fan cleanly in 3/4 sideways view
+    const baseY = 0.21 + frac * 0.11;
 
     const tex = makeSleeveTexture(ed, null, atlasRows);
     sleeveTextures.push(tex);
@@ -508,11 +513,11 @@ export function createVinylCrate(container, editions, atlasUrl, atlasRows, { mot
     pointer.lerp(targetPointer, kSlow);
     let moving = Math.abs(pointer.x - targetPointer.x) + Math.abs(pointer.y - targetPointer.y) > 0.001;
 
-    // Crate scroll-arrival + subtle pointer follow (±3 deg)
+    // Crate scroll-arrival + 3/4 sideways horizontal digging angle (~49 deg) with subtle pointer follow
     const eEase = 1 - Math.pow(1 - entry, 3);
-    root.position.y = -0.14 - (1 - eEase) * 0.24;
-    root.rotation.y = -0.24 + pointer.x * 0.08 + (1 - eEase) * 0.18;
-    root.rotation.x = 0.04 + pointer.y * 0.05 + (1 - eEase) * 0.24;
+    root.position.y = -0.12 - (1 - eEase) * 0.22;
+    root.rotation.y = -0.84 + pointer.x * 0.09 + (1 - eEase) * 0.18;
+    root.rotation.x = 0.02 + pointer.y * 0.05 + (1 - eEase) * 0.22;
 
     const focusIdx = hoveredIndex >= 0 ? hoveredIndex : activeIndex;
 
@@ -524,10 +529,10 @@ export function createVinylCrate(container, editions, atlasUrl, atlasRows, { mot
         const isFocus = i === focusIdx;
         const isHover = i === hoveredIndex;
 
-        // Hovered/focused sleeve rises 28% and tilts 9 deg toward camera; neighbors part cleanly
-        const liftY = isHover ? 0.30 : isFocus ? 0.17 : 0;
-        const spreadZ = absDist === 1 ? Math.sign(dist) * -0.055 : absDist === 2 ? Math.sign(dist) * -0.022 : 0;
-        const tiltX = isHover ? 0.16 : isFocus ? 0.09 : absDist === 1 ? -Math.sign(dist) * 0.095 : absDist === 2 ? -Math.sign(dist) * 0.038 : -0.04;
+        // Hovered/focused sleeve rises boldly above its neighbors while adjacent sleeves part along the crate
+        const liftY = isHover ? 0.34 : isFocus ? 0.20 : 0;
+        const spreadZ = absDist === 1 ? Math.sign(dist) * -0.08 : absDist === 2 ? Math.sign(dist) * -0.032 : 0;
+        const tiltX = isHover ? 0.14 : isFocus ? 0.07 : absDist === 1 ? -Math.sign(dist) * 0.11 : absDist === 2 ? -Math.sign(dist) * 0.045 : -0.04;
         const targetDiscY = isHover ? 0.21 : isFocus ? 0.145 : 0.095;
         const targetDiscRot = isHover ? -0.24 : isFocus ? -0.08 : 0;
 
