@@ -54,10 +54,11 @@ try {
     await page.waitForURL('**/#selected');
     await ready('#selected');
     const dial = page.locator('.dial');
-    await page.waitForSelector('.has-depth .wheel-gl');
+    await page.waitForSelector('.crate-stage.has-crate-gl');
+    await page.waitForSelector('.has-depth .wheel-gl', { state: 'attached' });
     const stage=page.locator('.spin-stage');
-    if(mobile)await dial.tap();
-    else await dial.click();
+    // Pull record 00 (All 59) out of the wooden crate into the fullscreen 3D vinyl wheel
+    await click('[data-pull-record]');
     await stage.waitFor({state:'visible'});
     const beforeSpin=await page.evaluate(()=>scrollY);
     await page.mouse.move(width/2,height/2);
@@ -65,8 +66,21 @@ try {
     await page.waitForSelector('.spin-stage .dial[aria-valuenow="3"]');
     assert.equal(await page.evaluate(()=>scrollY),beforeSpin);
     await stage.waitFor({state:'hidden'});
+    await page.waitForSelector('.orbital[data-mode="docked"]');
     await page.waitForSelector('.screen[href*="meghalaya-mun"]');
-    await dial.press('Enter');
+    // Test returning to crate and pulling a category EP (06 Apps & games)
+    await click('[data-return-crate]');
+    await page.waitForSelector('.orbital[data-mode="crate"]');
+    await page.locator('[data-dot-index="6"]').click();
+    await click('[data-pull-record]');
+    await stage.waitFor({state:'visible'});
+    assert.equal(await dial.getAttribute('aria-valuemax'), String(WORK.filter(w=>w.cat==='app').length));
+    await click('[data-back-crate]');
+    await stage.waitFor({state:'hidden'});
+    await page.waitForSelector('.orbital[data-mode="crate"]');
+    // Pull 00 All 59 back out and land on track 3 to verify docked wheel & archive checks
+    await page.locator('[data-dot-index="0"]').click();
+    await click('[data-pull-record]');
     await stage.waitFor({state:'visible'});
     await page.keyboard.press('ArrowRight');
     await page.waitForSelector('.spin-stage .dial[aria-valuenow="4"]');

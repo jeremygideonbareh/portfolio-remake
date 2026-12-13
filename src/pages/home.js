@@ -120,10 +120,23 @@ export function mountHomePage(root) {
   const screen = $('.screen'), strip = $('.strip'), slider = $('[data-scrub]');
   const play = $('[data-play]'), stills = all('.still');
   const feedback=bindFeedback(root,on);
-  const orbit = mountOrbit(root,select,on,feedback);
-  let active = 0, step = 0, running = false, progress = 0, last = 0, raf = 0, length = 0;
+  let activeList = films;
+  let active = 0, displayedMaster = 0, step = 0, running = false, progress = 0, last = 0, raf = 0, length = 0;
   const player=$('.player'), gate=$('.gate');
   let device='desktop', previewDelay;
+  const currentFilm = () => activeList[active] || films[0];
+  const orbit = mountOrbit(root,select,on,feedback,{
+    onEditionChange(nextList){
+      activeList = nextList;
+      active = 0;
+    },
+    previewLead(film){
+      if(!film) return;
+      const masterIdx = films.indexOf(film);
+      if(masterIdx < 0 || masterIdx === displayedMaster) return;
+      showFilm(film, masterIdx, false, masterIdx < displayedMaster);
+    }
+  });
   const measure = () => {
     if (strip.complete && strip.naturalWidth) strip.style.opacity=1;
     length = Math.max(0, strip.offsetHeight-screen.clientHeight);
@@ -132,10 +145,11 @@ export function mountHomePage(root) {
   function seek(value) {
     progress = Math.min(1,Math.max(value,0));
     strip.hidden = !progress && device==='desktop';
+    const film = currentFilm();
     if(!strip.hidden && strip.style.opacity==='0' && strip.complete && strip.naturalWidth) measure();
-    if(!strip.hidden && strip.getAttribute('src')!==stripUrl(films[active],device)){
+    if(!strip.hidden && strip.getAttribute('src')!==stripUrl(film,device)){
       strip.style.opacity=0;
-      strip.src=stripUrl(films[active],device);
+      strip.src=stripUrl(film,device);
       measure();
     }
     strip.style.transform = 'translateY('+(-progress*length)+'px)';
@@ -178,7 +192,7 @@ export function mountHomePage(root) {
     player.classList.remove('capture-error');
     player.classList.toggle('is-phone',device==='phone');
     for(const btn of all('[data-format]')) btn.setAttribute('aria-pressed',String(btn.dataset.format===device));
-    gate.style.setProperty('--poster-image','url("'+coverUrl(films[active])+'")');
+    gate.style.setProperty('--poster-image','url("'+coverUrl(currentFilm())+'")');
     seek(progress);
     measure();
     if(motion) gsap.fromTo(screen,{scale:.92,rotationY:12},{scale:1,rotationY:0,duration:.52,ease:'power3.out',overwrite:true});
@@ -216,30 +230,27 @@ export function mountHomePage(root) {
       .to(frame.children, {yPercent:backwards?101:-101,stagger:{each:.038,from:backwards?'end':'start'},duration:.49,ease:'power3.inOut'})
       .fromTo(stills[to], {scale:1.09}, {scale:1,duration:.79,ease:'power3.out',overwrite:true},0);
   }
-  function select(next,live=false,quiet=false) {
+  function showFilm(film, masterIdx, live=false, backwards=false) {
     stop();
     clearTimeout(previewDelay);
     player.classList.remove('capture-error');
-    const previous=active;
-    active=gsap.utils.wrap(0,films.length,next);
-    if(!quiet && active!==previous)feedback(active,live);
-    orbit.sync(active, live);
+    const prevMaster = displayedMaster;
+    displayedMaster = masterIdx;
     if(device==='phone'){
       if(live) strip.style.opacity=0;
       if(live) previewDelay=setTimeout(()=>seek(0),100);
       else {
-        gate.style.setProperty('--poster-image','url("'+coverUrl(films[active])+'")');
+        gate.style.setProperty('--poster-image','url("'+coverUrl(film)+'")');
         seek(0);
       }
     } else seek(0);
-    if(!live && device==='desktop') transitionFrame(previous,active,next<previous);
+    if(!live && device==='desktop') transitionFrame(prevMaster,masterIdx,backwards);
     else {shutters?.kill();screen.querySelector('.shutters')?.remove()}
-    const film=films[active];
-    stills.forEach((img,i)=>{img.hidden=i!==active});
+    stills.forEach((img,i)=>{img.hidden=i!==masterIdx});
     const idx=WORK.indexOf(film);
     screen.style.backgroundPosition=(idx%6*20)+'% '+(Math.floor(idx/6)*100/(Math.ceil(WORK.length/6)-1))+'%';
-    if(!live && !stills[active].hasAttribute('src')) stills[active].src=coverUrl(film);
-    stills[active].hidden=!stills[active].hasAttribute('src');
+    if(!live && !stills[masterIdx].hasAttribute('src')) stills[masterIdx].src=coverUrl(film);
+    stills[masterIdx].hidden=!stills[masterIdx].hasAttribute('src');
     const title=$('.film-title');
     title.innerHTML=film.title+icon('arrow-right-up');
     title.href=screen.href=filmLink(film);
@@ -252,6 +263,15 @@ export function mountHomePage(root) {
     if(motion&&!live) {
       gsap.fromTo('.film-caption > div',{y:10,opacity:0},{y:0,opacity:1,duration:.42,overwrite:true});
     }
+  }
+  function select(next,live=false,quiet=false) {
+    const previous=active;
+    active=gsap.utils.wrap(0,activeList.length,next);
+    if(!quiet && active!==previous)feedback(active,live);
+    orbit.sync(active, live);
+    const film=currentFilm();
+    const masterIdx=films.indexOf(film);
+    showFilm(film, masterIdx>=0?masterIdx:0, live, next<previous);
   }
   const restored = films.findIndex(w=>w.repo===history.state?.project);
   if (restored>0) select(restored,false,true);

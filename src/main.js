@@ -17,6 +17,7 @@ import './styles/edition.css';
 import './styles/orbit.css';
 import './styles/experience.css';
 import './styles/wheel-stage.css';
+import './styles/vinyl-crate.css';
 import './styles/earth.css';
 import './styles/mini-figma.css';
 import './styles/mini-figma-board.css';

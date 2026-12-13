@@ -6,6 +6,7 @@ export function renderWheelStage(){
   return `<dialog class="spin-stage" data-lenis-prevent aria-label="Browse projects">
     <div class="spin-shade"></div>
     <div class="spin-ui">
+      <button class="crate-return" type="button" data-back-crate aria-label="Return record to crate">← Records</button>
       <span class="spin-brand">Work <em>in orbit</em></span>
       <button class="spin-cancel" type="button" aria-label="Cancel and return to previous project">Cancel ${icon('close-circle')}</button>
       <div class="spin-photos">
@@ -27,9 +28,8 @@ export function renderWheelStage(){
   </dialog>`;
 }
 
-// Lift the original dial into the browser's top layer. A square slot keeps
-// the document and ScrollTrigger geometry stationary during the flight.
-export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,select,feedback,refresh,hit}){
+// Lift the active vinyl disc into the browser's top layer. Supports dynamic category editions.
+export function mountWheelStage({root,dial,getFilms,coverUrl,state,on,read,move,select,feedback,refresh,hit,kickWave,onReturnCrate,onLanded}){
   const modal=root.querySelector('.spin-stage');
   const lift=modal.querySelector('.spin-lift');
   const shade=modal.querySelector('.spin-shade');
@@ -40,23 +40,26 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
   const slot=dial.parentElement;
   const player=root.querySelector('.player');
   const motion=state.motion;
-  const wrap=gsap.utils.wrap(0,films.length);
   const cursor={value:0};
   let startIndex, target, drag, landing, travel, previewTimer, returning=false, displayed=-1;
   let settleTimer, snapTimer, pointerReturn=false;
 
+  const wrap = (v) => gsap.utils.wrap(0, getFilms().length, v);
+
   function preview(index){
-    if(displayed===index)return;
-    displayed=index;
-    const project=films[index];
+    const films=getFilms();
+    const safe=wrap(index);
+    if(displayed===safe)return;
+    displayed=safe;
+    const project=films[safe];
+    if(!project)return;
     title.textContent=project.title;
     Array.from(photos.children).forEach((button,i)=>{
-      const film=films[wrap(index+i-1)];
+      const film=films[wrap(safe+i-1)];
       const n=WORK.indexOf(film);
       button.style.backgroundPosition=(n%6*20)+'% '+(Math.floor(n/6)*100/(Math.ceil(WORK.length/6)-1))+'%';
       button.setAttribute('aria-label',(i===1?'Show ':'Browse to ')+film.title);
     });
-    // The atlas stays visible while spinning. Only fetch a full cover on pause.
     clearTimeout(previewTimer);
     still.hidden=true;
     previewTimer=setTimeout(()=>{
@@ -66,7 +69,8 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     if(motion)gsap.fromTo(title,{opacity:.65,y:4},{opacity:1,y:0,duration:.2,overwrite:true});
   }
   on(still,'load',()=>{
-    if(displayed>=0 && still.getAttribute('src')===coverUrl(films[displayed]))still.hidden=false;
+    const films=getFilms();
+    if(displayed>=0 && films[displayed] && still.getAttribute('src')===coverUrl(films[displayed]))still.hidden=false;
   });
   function clearLanding(){
     clearTimeout(settleTimer);
@@ -86,7 +90,6 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
   }
   function settle(delay=1200){
     clearLanding();
-    // Preserve sub-notch scroll deltas through a trackpad gesture.
     if(!Number.isInteger(target))snapTimer=setTimeout(()=>steer(Math.round(target),.21),120);
     if(motion)landing=gsap.to(modal,{'--landing':1,duration:delay/1000,ease:'none'});
     settleTimer=setTimeout(()=>finish(false),delay);
@@ -102,35 +105,49 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     const from=slot.getBoundingClientRect();
     const to=modal.getBoundingClientRect();
     const x=to.left+to.width/2, y=to.top+to.height*.535;
-    return {x:from.left+from.width/2-x,y:from.top+from.height/2-y,scale:from.width/lift.offsetWidth};
+    return {x:from.left+from.width/2-x,y:from.top+from.height/2-y,scale:from.width/Math.max(1,lift.offsetWidth)};
   }
-  function flight(up,complete){
+  function flight(up,complete,{fromCrate=false}={}){
     travel?.kill();
     const home=offset();
     if(!motion){
       state.raised=up?1:0;
+      state.reveal=1;
       gsap.set(lift,up?{x:0,y:0,scale:1}:home);
       gsap.set([shade,ui],{opacity:up?1:0});
       refresh();
       complete?.();
       return;
     }
-    const duration=up ? .62 : .47;
-    if(up)gsap.set(lift,home);
+    const duration=up ? (fromCrate ? .58 : .62) : .47;
+    if(up){
+      if(fromCrate){
+        // Disc emerges slightly elevated above the crate, matching the pulled vinyl trajectory
+        gsap.set(lift,{x:home.x+24,y:home.y-74,scale:home.scale*.92});
+        state.reveal=0;
+      } else {
+        gsap.set(lift,home);
+        state.reveal=1;
+      }
+    }
     travel=gsap.timeline({onComplete:complete})
-      .to(lift,{...(up?{x:0,y:0,scale:1}:home),duration,ease:up?'back.out(1.16)':'power3.inOut'},0)
+      .to(lift,{...(up?{x:0,y:0,scale:1}:home),duration,ease:up?'back.out(1.14)':'power3.inOut'},0)
       .to(state,{raised:up?1:0,duration,onUpdate:refresh,ease:'power2.inOut'},0)
       .to(shade,{opacity:up?1:0,duration:duration*.76},up?0:duration*.24)
       .to(ui,{opacity:up?1:0,y:up?0:12,duration:duration*.5},up?duration*.42:0);
+    if(up && fromCrate){
+      travel.to(state,{reveal:1,duration:.42,ease:'power2.out',onUpdate:refresh},.18)
+        .call(()=>kickWave?.(.85),null,.36);
+    }
   }
-  function open(hit,byPointer=false){
+  function open(hit,byPointer=false,{fromCrate=false}={}){
     if(modal.open)return;
     pointerReturn=byPointer;
     startIndex=read().index;
     returning=false;
     displayed=-1;
     if(hit!=null && hit!==startIndex)select(hit);
-    else feedback(startIndex,false);
+    else if(!fromCrate) feedback(startIndex,false);
     target=cursor.value=read().position;
     preview(read().index);
     lockScroll();
@@ -139,7 +156,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     gsap.set([shade,ui],{opacity:0});
     modal.showModal();
     dial.focus({preventScroll:true});
-    flight(true);
+    flight(true,undefined,{fromCrate});
   }
   function release(){
     clearLanding();
@@ -152,6 +169,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     modal.close();
     unlockScroll();
     state.raised=0;
+    state.reveal=1;
     returning=false;
     refresh();
   }
@@ -168,7 +186,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     }
     if(motion)gsap.fromTo(player.querySelector('.gate'),{scale:.97},{scale:1,duration:.45,ease:'power3.out',overwrite:'auto'});
   }
-  function finish(cancel){
+  function finish(cancel, backToCrate=false){
     if(returning || !modal.open)return;
     returning=true;
     clearLanding();
@@ -176,9 +194,17 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     gsap.killTweensOf(cursor);
     const index=cancel?startIndex:wrap(Math.round(target));
     select(index,false,true);
-    if(!cancel)feedback(index,false);
+    if(!cancel && !backToCrate)feedback(index,false);
+    if(backToCrate && motion){
+      gsap.to(state,{reveal:0,duration:.24,ease:'power2.in',onUpdate:refresh});
+    }
     flight(false,()=>{
       release();
+      if(backToCrate){
+        onReturnCrate?.();
+        return;
+      }
+      onLanded?.();
       dial.classList.toggle('pointer-return',pointerReturn);
       dial.focus({preventScroll:true});
       if(!cancel)reveal();
@@ -188,6 +214,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
   on(dial,'keydown',()=>dial.classList.remove('pointer-return'));
   on(modal,'cancel',e=>{e.preventDefault();finish(true)});
   on(modal.querySelector('.spin-cancel'),'click',()=>finish(true));
+  on(modal.querySelector('[data-back-crate]'),'click',()=>finish(false,true));
   for(const el of modal.querySelectorAll('[data-turn]'))on(el,'click',()=>step(Number(el.dataset.turn)));
   for(const el of modal.querySelectorAll('[data-accept]'))on(el,'click',()=>finish(false));
   on(modal,'keydown',e=>{
@@ -197,6 +224,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
       if(e.target===dial){e.preventDefault();finish(false)}
       return;
     }
+    const films=getFilms();
     const i=wrap(Math.round(target));
     const keys={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,PageUp:-5,PageDown:5,Home:-i,End:films.length-1-i};
     if(!Object.hasOwn(keys,e.key))return;
@@ -218,7 +246,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     clearLanding();
     pointerReturn=true;
     const button=e.target.closest('button');
-    if(button?.matches('.spin-cancel'))return;
+    if(button?.matches('.spin-cancel,[data-back-crate]'))return;
     gsap.killTweensOf(cursor);
     target=cursor.value;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:target,last:e.timeStamp,velocity:0,axis:null,button,inside:dial.contains(e.target),slice:dial.contains(e.target)?hit(e):null};
@@ -244,6 +272,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
     if(!axis){
       if(button)return;
       if(e.type==='pointerup' && inside){
+        const films=getFilms();
         const delta=slice==null?0:gsap.utils.wrap(-films.length/2,films.length/2,slice-wrap(Math.round(target)));
         if(delta)step(delta);
         else finish(false);
@@ -260,6 +289,7 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
   on(modal,'lostpointercapture',e=>{if(e.target===modal)end(e)});
   return {
     open,
+    closeToCrate:()=>finish(false,true),
     get active(){return modal.open},
     destroy(){travel?.kill();release()}
   };

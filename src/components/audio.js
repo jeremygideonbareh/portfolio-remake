@@ -41,8 +41,10 @@ export function mountMusic(){
 }
 
 let audio;
+let noiseBuf;
 let sound=enabled('clicks'), haptic=enabled('haptics');
 let last=-Infinity;
+let lastFlip=-Infinity;
 let globalBuzz=null;
 export function triggerHaptic(soft=true){globalBuzz?.(soft)}
 function unlock(){
@@ -51,6 +53,60 @@ function unlock(){
     audio??=new AudioContext();
     if(audio.state!=='running')audio.resume().catch(()=>{});
   } catch { /* The dial is usable without Web Audio. */ }
+}
+function getNoise(){
+  if(noiseBuf || !audio)return noiseBuf;
+  const len=Math.floor(audio.sampleRate*.22);
+  noiseBuf=audio.createBuffer(1,len,audio.sampleRate);
+  const data=noiseBuf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=Math.random()*2-1;
+  return noiseBuf;
+}
+// Short dry cardboard/paper sleeve rustle + wooden crate thump for digging & extracting records.
+export function playSleeveSound(kind='flip'){
+  const nowMs=performance.now();
+  if(kind==='flip' && nowMs-lastFlip<55)return;
+  lastFlip=nowMs;
+  globalBuzz?.(kind==='flip');
+  if(!sound)return;
+  if(!audio || audio.state!=='running')unlock();
+  if(!audio)return;
+  try {
+    const now=audio.currentTime;
+    const buf=getNoise();
+    if(buf){
+      const src=audio.createBufferSource();
+      src.buffer=buf;
+      const filter=audio.createBiquadFilter();
+      filter.type='bandpass';
+      const gain=audio.createGain();
+      const dur=kind==='flip'?.065:kind==='pull'?.19:.16;
+      const f0=kind==='flip'?1350:kind==='pull'?920:1480;
+      const f1=kind==='flip'?900:kind==='pull'?2150:760;
+      const peak=kind==='flip'?.045:.068;
+      filter.frequency.setValueAtTime(f0,now);
+      filter.frequency.exponentialRampToValueAtTime(f1,now+dur);
+      filter.Q.value=kind==='flip'?1.8:1.25;
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(peak,now+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+dur);
+      src.connect(filter).connect(gain).connect(audio.destination);
+      src.start(now);
+      src.stop(now+dur+.01);
+    }
+    // Subtle warm woody tap / sleeve click.
+    const osc=audio.createOscillator(), env=audio.createGain();
+    const baseHz=kind==='flip'?260:kind==='pull'?340:210;
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(baseHz,now);
+    osc.frequency.exponentialRampToValueAtTime(baseHz*.52,now+.042);
+    env.gain.setValueAtTime(.0001,now);
+    env.gain.exponentialRampToValueAtTime(kind==='flip'?.028:.048,now+.004);
+    env.gain.exponentialRampToValueAtTime(.0001,now+.045);
+    osc.connect(env).connect(audio.destination);
+    osc.start(now);
+    osc.stop(now+.05);
+  } catch { /* Non-fatal audio synthesis error */ }
 }
 function click(index,soft){
   if(!audio || !sound)return;
