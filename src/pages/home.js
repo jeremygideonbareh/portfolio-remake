@@ -45,7 +45,7 @@ function showcase() {
           <button type="button" data-format="phone" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Phone</button>
           <button type="button" data-clicks aria-label="Wheel sounds" title="Wheel sounds" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="audible" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="silent" d="m16 9 6 6m-6 0 6-6"/></svg></button>
           <button type="button" data-haptics aria-label="Wheel haptics" title="Wheel haptics" aria-pressed="true" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M5 6q-3 6 0 12M19 6q3 6 0 12M1 8v8m22-8v8"/></svg></button>
-          <label hidden><input type="checkbox" switch data-pulse tabindex="-1"></label>
+          <label class="haptic-trap" for="jb-haptic-pulse" aria-hidden="true"><input id="jb-haptic-pulse" type="checkbox" switch data-pulse tabindex="-1"></label>
         </div>
         <div class="gate">
           <a data-link draggable="false" class="screen" href="${filmLink(films[0])}" aria-label="View ${films[0].title}">

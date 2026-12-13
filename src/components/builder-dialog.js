@@ -10,27 +10,23 @@ export function renderBuilderInvitation() {
   return `
     <section id="build-yours" class="builder-invitation theme_on-dark" data-bg="dark" aria-labelledby="builder-invite-title">
       <div class="builder-invitation_copy">
-        <h3 class="h3" id="builder-invite-title">Make a draft.</h3>
-        <p class="p1">Try your own content, colours and photos in a live website preview.</p>
+        <h3 class="h3" id="builder-invite-title">Build a site with me.</h3>
+        <p class="p1">Drag sections, drop floating elements, resize with snap guides and export your live website draft — desktop or phone.</p>
         <p class="p2" data-builder-shared hidden>This link contains a shared draft.</p>
-        ${renderAction({ label: 'Open the builder', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}
+        ${renderAction({ label: 'Open Mini Figma', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}
       </div>
       <div class="builder-invitation_details">
         <div class="builder-invitation_mark" aria-hidden="true">${MARK_SVG}</div>
         <ul>
-          <li>Four starter templates</li>
-          <li>Desktop and phone previews</li>
-          <li>Shareable draft and HTML export</li>
+          <li>Drag-and-drop sections &amp; floating stickers</li>
+          <li>Resize handles, smart snap guides &amp; undo</li>
+          <li>Phone-first dock, share link &amp; HTML export</li>
         </ul>
       </div>
     </section>
-    <dialog id="builder-dialog" class="builder-dialog" aria-labelledby="builder-dialog-title">
+    <dialog id="builder-dialog" class="builder-dialog" aria-label="Mini Figma website builder">
       <div class="builder-dialog_scrim" data-builder-scrim aria-hidden="true"></div>
       <div class="builder-dialog_panel" data-builder-panel-shell>
-        <header class="builder-dialog_bar">
-          <h2 class="l1" id="builder-dialog-title">Website builder</h2>
-          <button class="builder-dialog_close" type="button" data-close-builder autofocus>Back to site <span aria-hidden="true">×</span></button>
-        </header>
         <div class="builder-dialog_body" data-builder-mount data-lenis-prevent></div>
       </div>
     </dialog>`;
@@ -42,7 +38,6 @@ export function mountBuilderInvitation(root) {
   const panel = dialog.querySelector('[data-builder-panel-shell]');
   const scrim = dialog.querySelector('[data-builder-scrim]');
   const body = dialog.querySelector('[data-builder-mount]');
-  const back = dialog.querySelector('[data-close-builder]');
   const events = new AbortController();
   const motionOff = () => isReducedMotion();
   let controller;
@@ -91,7 +86,7 @@ export function mountBuilderInvitation(root) {
         },
       });
     }
-    back.focus({ preventScroll: true });
+    dialog.querySelector('[data-close-builder]')?.focus({ preventScroll: true });
     animation?.kill();
     if (motionOff()) {
       gsap.set([panel, scrim], { clearProps: 'opacity,transform' });
@@ -104,7 +99,9 @@ export function mountBuilderInvitation(root) {
 
   const { signal } = events;
   launch.addEventListener('click', open, { signal });
-  back.addEventListener('click', () => close(), { signal });
+  dialog.addEventListener('click', (event) => {
+    if (event.target.closest('[data-close-builder]')) close();
+  }, { signal });
   scrim.addEventListener('click', () => close(), { signal });
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();

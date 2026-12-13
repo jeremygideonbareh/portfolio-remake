@@ -43,6 +43,8 @@ export function mountMusic(){
 let audio;
 let sound=enabled('clicks'), haptic=enabled('haptics');
 let last=-Infinity;
+let globalBuzz=null;
+export function triggerHaptic(soft=true){globalBuzz?.(soft)}
 function unlock(){
   if(!sound)return;
   try {
@@ -67,16 +69,29 @@ function click(index,soft){
   }
 }
 export function bindFeedback(root,on){
-  // Where the Vibration API is absent, a native switch can provide a system tap.
+  // iOS 17.4+ Safari plays a Taptic Engine pulse when clicking a rendered <label>
+  // tied to an <input type="checkbox" switch> (display:none suppresses haptics).
   const native=root.querySelector('[data-pulse]');
-  const supported=typeof navigator.vibrate==='function' || 'switch' in native;
+  const label=native?.closest('label');
+  const isIPhone=/iPhone|iPod/i.test(navigator.userAgent);
+  const canVibrate=typeof navigator.vibrate==='function';
+  const canSwitch=Boolean(native && label && ('switch' in native || isIPhone));
+  const supported=canVibrate || canSwitch;
+  if(label) on(label,'click',e=>e.stopPropagation());
   const buzz=soft=>{
     if(!haptic||!supported || document.hidden)return;
     try {
-      if(navigator.vibrate)navigator.vibrate(soft?7:13);
-      else native.parentElement.click();
+      if(canVibrate) navigator.vibrate(soft?7:13);
+      else if(canSwitch) {
+        // Keep the switch inside the active top-layer <dialog> so it is never inert on iOS Safari.
+        const openDialogs=document.querySelectorAll('dialog[open]');
+        const host=openDialogs[openDialogs.length-1] || document.body;
+        if(label.parentElement!==host) host.append(label);
+        label.click();
+      }
     } catch { /* OS preference or browser restriction */ }
   };
+  globalBuzz=buzz;
   const clicks=root.querySelector('[data-clicks]');
   const vibration=root.querySelector('[data-haptics]');
   vibration.hidden=!supported;

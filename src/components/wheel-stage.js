@@ -93,7 +93,9 @@ export function mountWheelStage({root,dial,films,coverUrl,state,on,read,move,sel
   }
   function step(amount){
     if(returning)return;
-    steer(Math.round(target)+amount,.28);
+    const next=Math.round(target)+amount;
+    feedback(wrap(next),false);
+    steer(next,.28);
     settle();
   }
   function offset(){

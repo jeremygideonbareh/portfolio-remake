@@ -120,6 +120,7 @@ html:not(.reduced) .ridge:not(.past) .sun-rays {animation:orbit 75s linear infin
 .formats svg {width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none}
 .formats button[aria-pressed=true],.formats button:hover {color:var(--paper)}
 .formats button[aria-pressed=true] svg {color:#ff6742}
+.haptic-trap {position:fixed;top:0;left:0;width:1px;height:1px;margin:0;padding:0;opacity:.001;pointer-events:none;overflow:hidden;z-index:-1}
 .gate {perspective:1000px;position:relative;isolation:isolate;overflow:hidden}
 .gate .screen {aspect-ratio:16/9}
 .is-phone .gate {display:grid;place-items:center;height:clamp(380px,34vw,70svh);padding:12px}
