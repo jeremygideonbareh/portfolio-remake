@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * Contact Page (/contact/) — Formspree Enquiry Form + Direct Email
+ * Contact Page (/contact/) — Resend Enquiry Form + Direct Email
  * --------------------------------------------------------------------------- */
 import { SITE } from './helpers.js';
 import { initScrollElementsReveal } from '../motion/core.js';

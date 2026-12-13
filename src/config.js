@@ -6,8 +6,8 @@ export const SITE = {
   name: 'Jeremy',
   // Inbox for "Start a project", "Send this brief" and "Copy the address".
   email: 'cloudlyconfusing@gmail.com',
-  // Formspree form URL (https://formspree.io/f/...). Empty or failing: the form opens a pre-filled email.
-  formEndpoint: 'https://formspree.io/f/xljbnojw',
+  // Resend serverless endpoint (Vercel). Empty or failing: the form opens a pre-filled email.
+  formEndpoint: 'https://portfolio-remake-umber.vercel.app/api/book-call',
   // TODO(owner): your profiles, e.g. [['Instagram', 'https://instagram.com/you'], ['LinkedIn', 'https://linkedin.com/in/you']]
   socials: [],
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,

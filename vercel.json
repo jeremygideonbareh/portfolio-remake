@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/book-call.js": {
+      "maxDuration": 10
+    }
+  }
+}
