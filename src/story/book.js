@@ -10,7 +10,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { N, clamp01, dirOf, floorApex, focusAngle, focusOf, normalOf, pageAngles, roomOpenness, smooth } from './fold.js';
 import ROOMS from './rooms.json';
 
-const INK = 0x26304b;
+const INK = 0x172e72;
 const PAGE_GAP = 0.014;
 const RAD = Math.PI / 180;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -20,7 +20,7 @@ const vertexShader = /* glsl */ `
   void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const fragmentShader = /* glsl */ `
   uniform sampler2D uTex, uPhoto;
-  uniform float uReveal, uInkAmt, uSeed, uBlankBack, uFlat, uOpacity, uPhotoAmt, uPure;
+  uniform float uCover, uReveal, uInkAmt, uSeed, uBlankBack, uFlat, uOpacity, uPhotoAmt, uPure;
   uniform vec3 uInk, uPaper, uLight;
   varying vec2 vUv; varying vec3 vN;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -31,6 +31,11 @@ const fragmentShader = /* glsl */ `
     if (t.a < 0.25) discard;
     float ink = clamp((t.a - 0.502) * 2.0, 0.0, 1.0);
     vec3 wash = t.rgb;
+    // Map the interior paper illustrations to cobalt ink on cool paper.
+    if (uCover < 0.5) {
+      float value = dot(wash, vec3(.2126,.7152,.0722));
+      wash = mix(vec3(.015,.16,.82),vec3(.96,.985,1.),smoothstep(.25,1.,value));
+    }
     if (!gl_FrontFacing && uBlankBack > 0.5) { ink = 0.0; wash = vec3(1.0); }
     float grain = noise(vUv * 420.0 + uSeed) * 0.6 + noise(vUv * 90.0 - uSeed) * 0.4;
     vec3 col = mix(uPaper * (0.968 + 0.04 * grain), vec3(1.0), uPure);
@@ -139,7 +144,7 @@ export async function createBook({ canvas, base, photo, scale = 1, onUpdate }) {
     const [left, right, floor, ...pops] = await Promise.all([load(`${r.name}-left`), load(`${r.name}-right`), load(`${r.name}-floor`), ...r.popups.map((_, j) => load(`${r.name}-pop${j}`))]);
     return { left, right, floor, pops };
   };
-  const [front, back, photoTex, first] = await Promise.all([load('cover'), load('back'), loadTexture(photo, aniso, scale), loadRoom(ROOMS[0])]);
+  const [front, back, photoTex, first] = await Promise.all([load('field-cover'), load('field-cover'), loadTexture(photo, aniso, scale), loadRoom(ROOMS[0])]);
   const rooms = ROOMS.map((r, i) => (i ? { left: blankPage, right: blankPage, floor: blankPage, pops: r.popups.map(() => blankPop) } : first));
 
   const scene = new Scene();
@@ -150,7 +155,7 @@ export async function createBook({ canvas, base, photo, scale = 1, onUpdate }) {
     vertexShader, fragmentShader, side: o.side ?? FrontSide, transparent: !!o.transparent,
     polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     uniforms: {
-      uTex: { value: tex }, uPhoto: { value: photoTex }, uPhotoAmt: { value: 0 }, uPure: { value: 0 }, uReveal: { value: 0 }, uInkAmt: { value: 1 }, uSeed: { value: o.seed ?? 1 },
+      uCover: {value: tex === front || tex === back ? 1 : 0}, uTex: { value: tex }, uPhoto: { value: photoTex }, uPhotoAmt: { value: 0 }, uPure: { value: 0 }, uReveal: { value: 0 }, uInkAmt: { value: 1 }, uSeed: { value: o.seed ?? 1 },
       uBlankBack: { value: o.blankBack ? 1 : 0 }, uOpacity: { value: 1 }, uFlat: { value: o.flat ?? 0 }, uInk: { value: inkCol }, uPaper: { value: paper }, uLight: { value: light },
     },
   });

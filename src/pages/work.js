@@ -15,19 +15,19 @@ import { renderFooterHtml, bindFooter } from '../components/footer.js';
 
 const BENEFIT_CARDS = [
   {
-    img: assetUrl('images/scenes/arch-showcase-1.webp'),
+    img: assetUrl('images/novark-day.webp'),
     eyebrow: '01 · Clarity',
     title: 'Built around one goal',
     body: 'Every project begins with who it is for and the single action customers need to take.',
   },
   {
-    img: assetUrl('images/scenes/process-studio.webp'),
+    img: assetUrl('images/novark-night.webp'),
     eyebrow: '02 · Craft',
     title: 'Designed & coded together',
     body: 'Real type, responsive motion and clean checkout — without handoff gaps.',
   },
   {
-    img: assetUrl('images/scenes/craft-full.webp'),
+    img: assetUrl('images/scenes/khasi-hills.webp'),
     eyebrow: '03 · Mobile',
     title: 'Tested on real phones',
     body: 'Fast loading and comfortable tap targets on the screen sizes your customers actually use.',
@@ -136,6 +136,10 @@ export function renderWorkHtml() {
             </div>
 
             <div class="work-controls">
+              <select class="work-select l1 work-category" data-category aria-label="Filter by category">
+                <option value="all">All categories (${WORK.length})</option>
+                ${CATEGORIES.map(([id,label]) => `<option value="${id}" ${state.type===id ? "selected" : ""}>${label} (${counts[id] || 0})</option>`).join("")}
+              </select>
               <div class="work-filters" role="group" aria-label="Filter by category">
                 <button type="button" class="work-filter-btn l1 ${state.type === 'all' ? 'is-active' : ''}" data-work-type="all">
                   All (${WORK.length})
@@ -196,6 +200,12 @@ export function mountWorkPage(root, { navigate }) {
   const countEl = root.querySelector('[data-work-count]');
   const sortEl = root.querySelector('[data-work-sort]');
 
+  const category = root.querySelector('[data-category]');
+  category.addEventListener('change', () => {
+    state.type = category.value;
+    applyFilter();
+  });
+
   const syncUrl = () => {
     const sp = new URLSearchParams();
     if (state.type !== 'all') sp.set('type', state.type);
@@ -205,10 +215,15 @@ export function mountWorkPage(root, { navigate }) {
     history.replaceState({}, '', `${routeHref('work/')}${qs ? `?${qs}` : ''}`);
   };
 
+  const setActive = (button, active) => {
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  };
   const updateControlClasses = () => {
-    root.querySelectorAll('[data-work-type]').forEach((b) => b.classList.toggle('is-active', b.dataset.workType === state.type));
-    root.querySelectorAll('[data-work-status]').forEach((b) => b.classList.toggle('is-active', b.dataset.workStatus === state.status));
+    root.querySelectorAll('[data-work-type]').forEach((b) => setActive(b, b.dataset.workType === state.type));
+    root.querySelectorAll('[data-work-status]').forEach((b) => setActive(b, b.dataset.workStatus === state.status));
     if (sortEl) sortEl.value = state.sort;
+    category.value = state.type;
   };
 
   const applyFilter = () => {
@@ -284,6 +299,7 @@ export function mountWorkPage(root, { navigate }) {
     if (pick && navigate) navigate(routeHref(`work/${pick.repo}/`));
   });
 
+  updateControlClasses();
   initScrollElementsReveal(root);
   initAllHovers(root);
   bindFooter(root);

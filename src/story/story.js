@@ -43,14 +43,14 @@ export function renderStoryHtml() {
             <div class="loc-clouds" data-story-clouds aria-hidden="true">${cloud(1, 'is-1')}${cloud(2, 'is-2')}${cloud(3, 'is-3')}</div>
             <div class="loc-w_caption" data-story-caption><p class="c1" data-assert="c1">Shillong, Meghalaya, India</p></div>
           </div>
-          <img class="story_wait" data-story-wait src="${assetUrl('images/scenes/process-studio.webp')}" alt="" loading="lazy" />
+          <img class="story_wait" data-story-wait src="${assetUrl('images/story/field-notes.webp')}" alt="" loading="lazy" />
           <canvas class="story_canvas" data-story-canvas aria-hidden="true"></canvas>
           <div class="story_grab" data-story-grab aria-hidden="true"></div>
           <div class="story_ui" data-story-ui>
             <div class="story_texts">
               <div class="story_text is-intro" data-story-text="-1">
-                <span class="l1 text-muted">How we work</span>
-                <h2 class="h3" id="story-title">Five steps to your site</h2>
+                <span class="l1 text-muted">Novark · Process</span>
+                <h2 class="h3" id="story-title">From brief to launch</h2>
               </div>
               ${STAGES.map(([t, p], i) => `
               <article class="story_text" data-story-text="${i}">
@@ -88,7 +88,7 @@ export function mountStory(root, frame) {
   const hills = q('[data-story-hills]'), media = q('[data-story-media]'), painted = q('[data-story-painted]'), clouds = q('[data-story-clouds]'), caption = q('[data-story-caption]');
   const texts = [...sec.querySelectorAll('[data-story-text]')], steps = [...sec.querySelectorAll('[data-story-go]')];
   const wait = q('[data-story-wait]');
-  const photo = assetUrl('images/scenes/process-studio.webp');
+  const photo = assetUrl('images/story/field-notes.webp');
 
   let book = null, dead = false, loading = false;
   let W = 1, H = 1, safe = 1, box = { w: 1, h: 1 }, room = null, flatView = null, cover = null;

@@ -24,7 +24,7 @@ export const DELAY_REVEAL = 0.3;
 const onPhone = () => window.innerWidth < BREAKPOINT;
 const revealDelay = (d) => d ?? (onPhone() ? 0 : DELAY_REVEAL);
 const revealDur = () => (onPhone() ? 0.85 : DUR_L);
-const letterStep = (step, count) => (onPhone() ? Math.min(step * 0.6, 0.5 / Math.max(1, count)) : step);
+const letterStep = (step, count) => (onPhone() ? Math.min(step * 0.6, 0.5 / Math.max(1, count)) : Math.min(step, .72 / Math.max(1, count)));
 
 CustomEase.create('InOut', '0.75,0,0.25,1');
 CustomEase.create('Out', '0.25,1,0.5,1');
@@ -322,9 +322,9 @@ export function initScrollElementsReveal(root = document) {
       ScrollTrigger.create({
         trigger: trig,
         containerAnimation: horHost?._horizontalTween,
-        start: onPhone() ? 'clamp(top 97%)' : horHost ? 'left bottom' : isFirstHor ? 'top 96%' : 'top 88%',
-        once: true,
+        start: onPhone() ? 'top 97%' : horHost ? 'left bottom' : isFirstHor ? 'top 96%' : 'top 88%',
         onEnter: () => fn(items, 'reveal', isFirstHor ? 0.05 : undefined),
+        onLeaveBack: () => fn(items, 'initial'),
       });
     });
   }

@@ -228,9 +228,11 @@ export function initMobileMenu() {
     });
     labels.forEach((l) => l.classList.toggle('is-active'));
     const done = () => {
+      if (isOpen) return;
       modal.hidden = true;
+      if (modal.contains(document.activeElement)) btn.focus({preventScroll:true});
       gsap.set([modal, over], { display: 'none' });
-      unlockScroll();
+      if (document.querySelector('[data-modal-cta]')?.hidden) unlockScroll();
     };
     if (isReducedMotion()) return done();
     gsap.to(container, { opacity: 0, duration: DUR_M, ease: 'In', onComplete: done, overwrite: true });

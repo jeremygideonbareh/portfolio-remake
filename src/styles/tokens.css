@@ -4,11 +4,11 @@
  * --------------------------------------------------------------------------- */
 :root {
   /* Core Palette (single place to edit) */
-  --c-bg: #F3F3EC;
-  --c-ink: #17233B;
-  --c-sky: #B5CEDB;
-  --c-navy: #141D2A;
-  --c-blush: #F8BBCB;
+  --c-bg: #f6f7f9;
+  --c-ink: #11151b;
+  --c-sky: #bcd5f4;
+  --c-navy: #11151b;
+  --c-blush: #a8ccff;
   --c-white: #FFFFFF;
 
   /* Status accents */
@@ -109,8 +109,8 @@
 
   /* Fonts (self-hosted open-license matches) */
   --font-display: "Instrument Serif", Georgia, serif;
-  --font-accent: "Great Vibes", Georgia, serif;
-  --font-name: "Cormorant", Georgia, serif;
+  --font-accent: var(--font-body);
+  --font-name: var(--font-body);
   --font-body: "Archivo Variable", system-ui, -apple-system, sans-serif;
 
   /* Type Scale (desktop >= 992px) */

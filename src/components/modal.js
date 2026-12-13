@@ -176,6 +176,7 @@ export function initBookCallModal() {
   const container = modal.querySelector('[data-modal-container]');
   const over = modal.querySelector('[data-modal-over]');
   const closes = modal.querySelectorAll('[data-modal-close="book-a-call"]');
+  container.setAttribute('data-lenis-prevent','');
   let isOpen = false;
   let lastOpener = null;
 
@@ -230,6 +231,11 @@ export function initBookCallModal() {
   closes.forEach((c) => c.addEventListener('click', close));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && isOpen) close();
+    if (e.key === 'Tab' && isOpen) {
+      const items = [...modal.querySelectorAll('button,input,select,textarea,a[href]')].filter(n=>n.tabIndex>=0 && !n.disabled && n.getClientRects().length);
+      if (e.shiftKey && document.activeElement===items[0]) { e.preventDefault(); items.at(-1).focus(); }
+      else if (!e.shiftKey && document.activeElement===items.at(-1)) { e.preventDefault(); items[0].focus(); }
+    }
   });
 
   modalApi = {
@@ -266,7 +272,9 @@ export function openMobilePinTip({ repo, title, line, shot }) {
   `;
   initAllHovers(body);
 
+  modal.opener = document.activeElement;
   const closeTip = () => {
+    modal.opener?.focus?.({preventScroll:true});
     modal.hidden = true;
     gsap.set([modal, over], { display: 'none' });
     unlockScroll();
@@ -288,4 +296,5 @@ export function openMobilePinTip({ repo, title, line, shot }) {
     gsap.fromTo(container, { yPercent: 100 }, { yPercent: 0, duration: DUR_M, ease: 'Out', overwrite: true });
   }
   lockScroll();
+  modal.querySelector('button')?.focus({preventScroll:true});
 }

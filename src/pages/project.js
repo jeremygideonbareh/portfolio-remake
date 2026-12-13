@@ -36,12 +36,12 @@ function createPlayer(viewport, img, reduced, onStateChange) {
     st.max = Math.max(0, img.offsetHeight - viewport.clientHeight);
     setY(st.y);
   };
-  const play = () => {
+  const play = (explicit = false) => {
     st.auto?.kill();
     st.auto = null;
     st.playing = false;
     onStateChange?.(false);
-    if (reduced || st.max < 8) return;
+    if ((reduced && !explicit) || st.max < 8) return;
     st.playing = true;
     onStateChange?.(true);
     const dur = Math.max(6, st.max / 150);
@@ -64,6 +64,7 @@ function createPlayer(viewport, img, reduced, onStateChange) {
   };
 
   const onWheel = (e) => {
+    if ((st.y <= 0 && e.deltaY < 0) || (st.y >= st.max - 1 && e.deltaY > 0)) return;
     e.preventDefault();
     e.stopPropagation();
     pause(true);
@@ -98,7 +99,7 @@ function createPlayer(viewport, img, reduced, onStateChange) {
     pause(true);
     gsap.to(st, {
       y: clamp(st.y + step),
-      duration: 0.45,
+      duration: reduced ? 0 : 0.45,
       ease: 'power3.out',
       onUpdate: () => gsap.set(img, { y: -st.y }),
     });
@@ -129,14 +130,15 @@ function createPlayer(viewport, img, reduced, onStateChange) {
     },
     togglePlay() {
       if (st.playing) pause(false);
-      else play();
+      else play(true);
     },
     toTop() {
       pause(false);
-      gsap.to(st, { y: 0, duration: 0.6, ease: 'power3.out', onUpdate: () => gsap.set(img, { y: -st.y }) });
+      gsap.to(st, { y: 0, duration: reduced ? 0 : 0.6, ease: 'power3.out', onUpdate: () => gsap.set(img, { y: -st.y }) });
     },
     measure,
     destroy() {
+      ++st.token;
       st.auto?.kill();
       clearTimeout(st.idle);
       viewport.removeEventListener('wheel', onWheel);
@@ -223,7 +225,7 @@ export function renderProjectHtml(slug) {
                     <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
                   </button>
                   <a href="${p.url}" target="_blank" rel="noopener" class="btn" data-hover-btn>
-                    <span class="btn_label"><span class="l1" data-hover="text">Visit live site ↗</span></span>
+                    <span class="btn_label"><span class="l1" data-hover="text">${p.concept ? "Open concept" : "Visit live site"} ↗</span></span>
                     <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
                   </a>
                 </div>

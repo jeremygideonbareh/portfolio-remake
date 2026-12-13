@@ -35,6 +35,8 @@ export function renderFooterHtml() {
             <div class="footer-s_bottom">
               <p class="p2 text-muted">&copy; ${year} Jeremy Bareh · Shillong, Meghalaya, India</p>
               <nav class="footer-s_links" aria-label="Footer">
+                <a class="l1" href="https://www.linkedin.com/in/jeremygideonbareh/" target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a class="l1" href="https://github.com/jeremygideonbareh" target="_blank" rel="noopener">GitHub ↗</a>
                 <a class="l1" href="${routeHref('')}" data-link>Home</a>
                 <a class="l1" href="${routeHref('work/')}" data-link>All work</a>
                 <a class="l1" href="${routeHref('#build-yours')}" data-link>Build yours</a>

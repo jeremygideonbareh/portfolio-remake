@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Jeremy Bareh · Websites, online stores &amp; apps</title>
-  <meta name="description" content="I design and build websites, online stores, portfolios and apps for small businesses. See real launches, compare them on desktop and phone, and send a brief." />
-  <meta name="theme-color" content="#141D2A" />
-  <link rel="preload" as="image" media="(max-width: 991px)" href="%BASE_URL%images/scenes/hero-day-m.webp" />
-  <link rel="preload" as="image" media="(min-width: 992px)" href="%BASE_URL%images/scenes/hero-day.webp" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/cormorant/files/cormorant-latin-500-normal.woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/cormorant/files/cormorant-latin-500-italic.woff2" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%23141D2A'/%3E%3Cpath d='M12 28V16a8 8 0 0 1 16 0v12' fill='none' stroke='%23F3F3EC' stroke-width='2'/%3E%3Ccircle cx='20' cy='16' r='2.5' fill='%23F8BBCB'/%3E%3C/svg%3E" />
+  <title>Jeremy Bareh · Creative developer and founder of Novark</title>
+  <meta name="description" content="I'm Jeremy Bareh, creative developer and founder of Novark in Shillong, India. Explore my websites, online stores and apps or build a project brief." />
+  <meta name="theme-color" content="#d6e7f9" />
+  <link rel="preload" as="image" href="%BASE_URL%images/jeremy-bareh.webp" />
+  <meta property="og:title" content="Jeremy Bareh · Creative developer and founder of Novark" />
+  <meta property="og:description" content="Explore websites, stores and apps by Jeremy Bareh in Shillong, India." />
+  <meta property="og:image" content="https://jeremybareh.me/images/share.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="%BASE_URL%jb.svg" type="image/svg+xml" />
   <script>
     (function () {
       var d = document.documentElement;
@@ -26,25 +25,22 @@
 <body class="body is-loading">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Preloader: an arch window draws itself as the page loads, then opens onto the hero -->
+  <!-- The title sheet opens into the portrait. -->
   <div class="preloader" data-preloader aria-hidden="true">
     <div class="preloader_screen"><div class="preloader_bg_a"></div></div>
-    <svg class="preloader_arch" fill="none" aria-hidden="true">
-      <path data-arch-line pathLength="1" /><path data-arch-line pathLength="1" />
-      <path class="is-inner" data-arch-line pathLength="1" /><path class="is-inner" data-arch-line pathLength="1" />
-    </svg>
+    <div class="intro-track"><i></i></div>
     <div class="preloader_ctn">
       <div class="preloader_top">
         <div class="preloader_mark"></div>
         <div class="preloader_captions">
-          <span class="l1">Design</span>
-          <span class="l1">Build</span>
+          <span class="l1">Shillong</span>
+          <span class="l1">India</span>
         </div>
       </div>
       <div class="preloader_center">
         <div class="preloader_title_wrap" data-glide-source>
           <span class="wordmark_name preloader_name">Jeremy Bareh</span>
-          <span class="wordmark_sub preloader_script">websites</span>
+          <span class="wordmark_sub preloader_script">Founder of Novark</span>
         </div>
       </div>
       <div class="preloader_bottom">
@@ -57,7 +53,7 @@
   <!-- Persistent Fixed HUD -->
   <header class="site-hud" data-hud>
     <a class="header-logo" href="./" data-link data-theme aria-label="Jeremy Bareh, back to top">
-      <span class="logo_symbol header" data-logo-mark></span>
+      <span class="logo_symbol header" data-logo-mark></span><span class="jb" aria-hidden="true">JB<span>.</span></span>
       <span class="header-logo_bg" data-logo-ring aria-hidden="true"></span>
     </a>
 
@@ -69,6 +65,7 @@
             <span class="nav-item_label_text is-2 l1" data-hover="text" aria-hidden="true">Work</span>
           </span>
         </a>
+        <a class="nav-item studio-link" href="./#studio" data-link data-hover-item>Studio</a>
         <a class="nav-item" href="./#build-yours" data-link data-hover-nav-item data-hover-item>
           <span class="nav-item_label">
             <span class="nav-item_label_text l1" data-hover="text">Build yours</span>
@@ -81,6 +78,9 @@
             <span class="nav-item_label_text is-2 l1" data-hover="text" aria-hidden="true">Contact</span>
           </span>
         </a>
+        <button class="nav-item l1 nav-motion" type="button" data-motion-toggle aria-pressed="true">
+          Motion <span data-motion-state>On</span>
+        </button>
         <button type="button" class="btn btn--hud" data-modal-cta-btn="book-a-call" data-hover-btn data-hover-item>
           <span class="btn_label">
             <span class="l1" data-hover="text">Book a call</span>
@@ -131,6 +131,7 @@
       <div class="modal_menu_links">
         <a class="modal_menu_link h2" href="./" data-link data-modal-close="mob" data-part="h">Home</a>
         <a class="modal_menu_link h2" href="./work/" data-link data-modal-close="mob" data-part="h">All work</a>
+        <a class="modal_menu_link h2" href="./#studio" data-link data-modal-close="mob" data-part="h">Studio</a>
         <a class="modal_menu_link h2" href="./#build-yours" data-link data-modal-close="mob" data-part="h">Build yours</a>
         <a class="modal_menu_link h2" href="./contact/" data-link data-modal-close="mob" data-part="h">Contact</a>
       </div>
@@ -171,9 +172,10 @@
     </div>
   </div>
 
+  <div class="page-wipe" aria-hidden="true"><span>JB.</span></div>
   <!-- Dynamic Page Mount (Transition Wrapper) -->
   <div id="app" data-transition-root>
-    <main id="main" tabindex="-1"></main>
+    <main id="main" tabindex="-1"><noscript><style>.site-hud,.preloader{display:none!important}body.is-loading{overflow:auto}</style><article style="padding:8vw;font:20px/1.5 system-ui"><img src="%BASE_URL%images/jeremy-bareh.webp" width="300" alt="Jeremy Bareh"><h1>Jeremy Bareh</h1><p>Creative developer and founder of <a href="https://jeremygideonbareh.github.io/novark-site/">Novark</a> in Shillong, India.</p><a href="https://github.com/jeremygideonbareh">View projects</a> · <a href="mailto:cloudlyconfusing@gmail.com">Email Jeremy</a></article></noscript></main>
   </div>
 
   <script type="module" src="/src/main.js"></script>

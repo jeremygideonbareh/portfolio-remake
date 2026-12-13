@@ -1,8 +1,8 @@
-# Jeremy Bareh — Portfolio Remake
+# Jeremy Bareh · Founder of Novark
 
-Rebuilt portfolio for **Jeremy Bareh** (`jeremybareh.me`, Shillong, Meghalaya, India), structured around a 90% layout, typography, palette, spacing, and motion architecture match to `era-residence.com` and 10% custom identity, copy, 41 real client/concept projects, interactive brief configurator, editorial studio photography, and Himalayan cherry blossom branch accents.
+Personal portfolio at [jeremybareh.me](https://jeremybareh.me/). GitHub Pages deploys the production build through the main branch workflow.
 
----
+The portrait opens into Novark's interactive day and night studio. The project deck, category filters, project demos, field book and brief builder share the content in `src/config.js`. Motion runs automatically. Visitors can switch it off in the footer or mobile menu, and their choice persists across visits.
 
 ## Local Development & Build
 
@@ -11,6 +11,7 @@ npm install
 npm run dev       # local dev server (Vite)
 npm run build     # production build -> dist/ (root base)
 npm run preview   # preview built dist/ on http://localhost:4173/
+node tools/smoke.mjs  # run in a second terminal with Playwright Chromium installed
 ```
 
 For subpath deployments (e.g. GitHub Pages project preview):
@@ -22,6 +23,9 @@ VITE_BASE=/portfolio-remake/ npm run build
 Multi-page static HTML entry points are emitted at `dist/index.html`, `dist/work/index.html`, `dist/contact/index.html`, `dist/404.html`, and one static directory route per project slug under `dist/work/<slug>/index.html`.
 
 ---
+
+<details>
+<summary>Archived design notes and measurements for the previous site</summary>
 
 ## Brand & Content Substitutions
 
@@ -144,3 +148,5 @@ All automated checks below were executed against the production build (`npm run 
   - On throttled `4× CPU + Slow 4G`, waiting through the full first-visit curtain delays initial hero paint (`9372ms` LCP), whereas direct sub-routes measure `900ms` LCP.
   - `accordion-open` visually settles height `~895ms` into the `1200ms` eased tween (`diffMs: 305` when sampled via height threshold).
   - Transparent fixed top-left mark & top-right nav can overlap scrolling content near the top of short mobile viewports, and palette swatch dots without a border ring can blend into matching dark/light chip backgrounds.
+
+</details>

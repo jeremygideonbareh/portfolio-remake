@@ -1,5 +1,6 @@
+import { renderCover, mountCover } from '../components/cover.js';
 /* ---------------------------------------------------------------------------
- * Home Page (15 ERA-matched sections, 10% Jeremy Bareh brand & projects)
+ * Founder portfolio and studio tour
  * --------------------------------------------------------------------------- */
 import { CATEGORIES, WORK, catLabel, countByCategory, shotUrl, routeHref, assetUrl } from './helpers.js';
 import {
@@ -19,7 +20,6 @@ import {
   fitAllText,
 } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
-import { showcaseFrame } from '../motion/showcase-frame.js';
 import { MARK_SVG } from '../components/mark.js';
 import { renderAction } from '../components/action.js';
 import { renderFooterHtml, bindFooter } from '../components/footer.js';
@@ -30,17 +30,13 @@ import { getPetals } from '../components/petals.js';
 import { mountStory, renderStoryHtml } from '../story/story.js';
 
 const PORTRAIT_STUDIO = `(max-width: ${BREAKPOINT - 1}px) and (orientation: portrait)`;
-const HERO_PINS = [
-  { project: 'the-ark-music-shillong', leftPct: 29.58, topPct: 63.3, leftMob: 23.03, topMob: 70.91, role: 'Music Academy' },
-  { project: 'ri-and-last', leftPct: 50.94, topPct: 66.3, leftMob: 51.24, topMob: 74.03, role: 'Artisan Store' },
-  { project: 'robert-junior-patisserie', leftPct: 67.36, topPct: 63.1, leftMob: 72.94, topMob: 70.47, role: 'Bakery & Cafe' },
-];
+const HERO_PINS = ['the-ark-music-shillong', 'ri-and-last', 'robert-junior-patisserie'];
 
 const REASONS = [
   {
     num: '01 / 03',
-    title: 'One person',
-    body: "I design and build sites on my own, mostly for small businesses, studios and founders. You deal with me from the first call to launch day, so nothing gets lost between a designer and a developer.",
+    title: 'Direct contact',
+    body: "I lead design and development at Novark. From our first call to launch day, you can take your questions straight to the person building your site.",
   },
   {
     num: '02 / 03',
@@ -65,7 +61,7 @@ function buildWhatIBuildSlides() {
     {
       num: '01 / 04',
       title: 'Websites',
-      count: `${byCat.brand.length} shipped`,
+      count: `${byCat.brand.length} projects`,
       example: byCat.brand[0],
       filterHref: routeHref('work/?type=brand'),
       body: 'Business sites and landing pages built around one clear idea, written and structured so visitors know what to do next.',
@@ -73,7 +69,7 @@ function buildWhatIBuildSlides() {
     {
       num: '02 / 04',
       title: 'Online stores',
-      count: `${byCat.store.length} shipped`,
+      count: `${byCat.store.length} projects`,
       example: byCat.store[0],
       filterHref: routeHref('work/?type=store'),
       body: 'Shopify and custom stores with product storytelling and a checkout that stays out of the way.',
@@ -81,7 +77,7 @@ function buildWhatIBuildSlides() {
     {
       num: '03 / 04',
       title: 'Portfolios',
-      count: `${byCat.portfolio.length} shipped`,
+      count: `${byCat.portfolio.length} projects`,
       example: byCat.portfolio[0],
       filterHref: routeHref('work/?type=portfolio'),
       body: 'Image-first sites for photographers, designers and studios with editable CMS galleries and calm pacing.',
@@ -89,7 +85,7 @@ function buildWhatIBuildSlides() {
     {
       num: '04 / 04',
       title: 'Apps',
-      count: `${byCat.app.length} shipped`,
+      count: `${byCat.app.length} projects`,
       example: byCat.app[0],
       filterHref: routeHref('work/?type=app'),
       body: 'Web and mobile tools built from the first sketch through dashboards, workflows and live release.',
@@ -98,12 +94,12 @@ function buildWhatIBuildSlides() {
 }
 
 const CAT_SCENE_IMG = {
-  store: { src: assetUrl('images/scenes/cat-store.webp'), cta: (n) => `See all ${n} stores` },
-  food: { src: assetUrl('images/scenes/cat-food.webp'), cta: (n) => `See all ${n} food & bakeries` },
-  brand: { src: assetUrl('images/scenes/cat-brand.webp'), cta: (n) => `See all ${n} brands` },
-  learn: { src: assetUrl('images/scenes/cat-learn.webp'), cta: (n) => `See all ${n} schools & events` },
-  portfolio: { src: assetUrl('images/scenes/cat-portfolio.webp'), cta: (n) => `See all ${n} portfolios` },
-  app: { src: assetUrl('images/scenes/cat-app.webp'), cta: (n) => `See all ${n} apps & games` },
+  store: { src: assetUrl('images/work/ri-and-last.webp'), cta: (n) => `See all ${n} stores` },
+  food: { src: assetUrl('images/work/crumbs-bakery.webp'), cta: (n) => `See all ${n} food & bakeries` },
+  brand: { src: assetUrl('images/work/avana-homes.webp'), cta: (n) => `See all ${n} brands` },
+  learn: { src: assetUrl('images/work/the-ark-music-shillong.webp'), cta: (n) => `See all ${n} schools & events` },
+  portfolio: { src: assetUrl('images/work/ssajin-studio.webp'), cta: (n) => `See all ${n} portfolios` },
+  app: { src: assetUrl('images/work/aliquot-lab-manager.webp'), cta: (n) => `See all ${n} apps & games` },
 };
 
 const CAT_DESCS = {
@@ -138,14 +134,15 @@ export function renderHomeHtml() {
   const counts = countByCategory();
   const buildSlides = buildWhatIBuildSlides();
 
-  const pinsHtml = HERO_PINS.map((pin) => {
-    const p = WORK.find((w) => w.repo === pin.project) || WORK[0];
+  const pinsHtml = HERO_PINS.map((repo) => {
+    const p = WORK.find((w) => w.repo === repo) || WORK[0];
     return `
       <a href="${routeHref(`work/${p.repo}/`)}" data-link class="hero-pin"
-         style="--pin-l:${pin.leftPct}%;--pin-t:${pin.topPct}%;--pin-l-m:${pin.leftMob}%;--pin-t-m:${pin.topMob}%;"
          data-pin-repo="${p.repo}" data-pin-title="${p.title}" data-pin-line="${p.line}"
          data-pin-shot="${shotUrl(p)}"
          aria-label="Inspect ${p.title} (${p.kind})">
+        <img src="${shotUrl(p)}" alt="" loading="lazy">
+        <span class="pin-caption">${p.title} · ${p.concept?'Concept':'Live'} <b>↗</b></span>
         <span class="hero-pin_pulse" aria-hidden="true"></span>
         <span class="hero-pin_dot" aria-hidden="true"></span>
       </a>`;
@@ -195,7 +192,7 @@ export function renderHomeHtml() {
     const meta = CAT_SCENE_IMG[id] || CAT_SCENE_IMG.brand;
     return `
       <div class="amen-slide-bg ${i === 0 ? 'is-active' : ''}" data-cat-panel="${id}" data-cat-idx="${i}">
-        <img src="${meta.src}" alt="${label} showcase monitor" class="img-cover" loading="${i === 0 ? 'eager' : 'lazy'}" />
+        <img src="${meta.src}" alt="${label} project preview" class="img-cover" loading="${i === 0 ? 'eager' : 'lazy'}" />
       </div>`;
   }).join('');
 
@@ -214,27 +211,23 @@ export function renderHomeHtml() {
 
   return `
     <div class="page" data-page="home">
-      <!-- SECTION 2: HERO (580vh desktop) -->
-      <section class="hero-scroll-area theme_on-dark" data-bg="dark">
+      ${renderCover()}
+      <section id="studio" class="hero-scroll-area theme_on-dark" data-bg="dark">
         <div class="hero-w hero-s theme_on-dark" id="hero">
           <div class="hero-w_bg">
             <div class="hero-w_bg-inner" data-hero-bg>
               <div class="hero-w_photo">
                 <div class="hero-w_light is-day" data-hero-day-layer>
                   <picture>
-                    <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-day-m.webp')}" />
-                    <img src="${assetUrl('images/scenes/hero-day.webp')}" alt="Jeremy Bareh creative studio desk overlooking Khasi Hills by day" class="hero-w_bg-img" data-hero-day fetchpriority="high" />
+                    <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/novark-day-mobile.webp')}" />
+                    <img src="${assetUrl('images/novark-day.webp')}" alt="Novark’s floating island illustration" class="hero-w_bg-img" data-hero-day loading="lazy" decoding="async" />
                   </picture>
-                  <span class="hero-w_monitor-bezel" aria-hidden="true"></span>
                 </div>
                 <div class="hero-w_light is-night" data-hero-night-layer>
                   <picture>
-                    <source media="${PORTRAIT_STUDIO}" srcset="${assetUrl('images/scenes/hero-night-m.webp')}" />
-                    <img src="${assetUrl('images/scenes/hero-night.webp')}" alt="Jeremy Bareh studio desk overlooking Shillong lights by night" class="hero-w_bg-img" data-hero-night loading="lazy" />
+                    <img src="${assetUrl('images/novark-night.webp')}" alt="Novark’s hilltop café concept at night" class="hero-w_bg-img" data-hero-night loading="lazy" />
                   </picture>
-                  <span class="hero-w_monitor-bezel" aria-hidden="true"></span>
                 </div>
-                <div class="hero-pins" data-hero-pins data-hero-late>${pinsHtml}</div>
               </div>
             </div>
             <div class="hero-w_scrim" aria-hidden="true"></div>
@@ -242,20 +235,21 @@ export function renderHomeHtml() {
 
           <div class="container hero-w_ctn">
             <div class="hero-w_copy" data-hero-copy>
-              <div class="hero-title_wrap" data-glide-hero data-glide-target>
-                <h1 class="wordmark_name hero_h1 hero-s_title_h1" data-assert="hero-h1" data-hero-part="h">Jeremy Bareh</h1>
-                <span class="wordmark_sub hero_script hero-s_logo_a" data-assert="hero-script" data-hero-part="a">websites</span>
+              <div class="hero-title_wrap" data-glide-hero>
+                <h2 class="wordmark_name hero_h1"><img src="${assetUrl('images/novark-mark.webp')}" alt="Novark"></h2>
+                <p>Websites, stores &amp; AI tools for local businesses</p>
               </div>
               <div class="hero_line_w" data-hero-part="ctn" data-hero-late>
-                <span class="p1">A site —</span>
+
                 <div class="hero_switch" role="group" aria-label="Studio lighting">
                   <button type="button" class="hero_switch_btn l1 is-active" data-tab-trigger="day" aria-pressed="true">by day</button>
                   <button type="button" class="hero_switch_btn l1" data-tab-trigger="night" aria-pressed="false">by night</button>
                 </div>
-                <span class="p1">— that works for you</span>
+
               </div>
             </div>
 
+            <div class="hero-pins" data-hero-pins>${pinsHtml}</div>
             <div class="hero_bottom_cta" data-hero-part="ctn" data-hero-late>
               ${renderAction({ label: 'See the work', href: routeHref('work/'), inverted: true })}
             </div>
@@ -272,15 +266,7 @@ export function renderHomeHtml() {
 
       <!-- SECTION 3: ARCH INTRO -->
       <section class="section arch theme_on-light benefits-intro-w" data-bg="light" data-assert="arch">
-        <svg class="benefits-intro_curve" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-          <defs>
-            <path id="arch-curve-path" d="M 60 205 A 450 450 0 0 1 940 205" />
-          </defs>
-          <text class="benefits-intro_curve-text" text-anchor="middle">
-            <textPath href="#arch-curve-path" startOffset="50%" data-curved-text>Three reasons to work with me</textPath>
-          </text>
-        </svg>
-        <span class="sr-only">Three reasons to work with me</span>
+        <h2 data-curved-text>Working together<span>.</span></h2>
       </section>
 
       <!-- SECTION 4: REASONS SLIDER -->
@@ -310,19 +296,14 @@ export function renderHomeHtml() {
 
       <!-- SECTION 5: QUOTE OVER IMAGE -->
       <section class="section theme_on-dark quote-w" data-bg="dark" data-parallax="w">
-        <div class="quote-w_bg">
-          <picture>
-            <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/quote-bg-m.webp')}" />
-            <img src="${assetUrl('images/scenes/quote-bg.webp')}" alt="Warm plastered studio wall and natural stone shelf" class="img-cover" data-parallax="img-out" loading="lazy" />
-          </picture>
-        </div>
+        <div class="quote-w_bg"><img src="${assetUrl('images/work/the-ark-music-shillong.webp')}" class="img-cover" data-parallax="img-out" alt="" loading="lazy"></div>
         <div class="quote-w_scrim" aria-hidden="true"></div>
         <div class="container quote-w_ctn">
           <div class="grid" data-assert="grid">
             <div class="quote-w_inner" data-scroll-reveal="w">
-              <p class="l1 text-muted" data-scroll-reveal="p">Working principle</p>
-              <blockquote class="h3" data-assert="h3" data-scroll-reveal="h">You deal with me from the first call to launch day, so nothing gets lost between a designer and a developer.</blockquote>
-              <p class="a2" data-scroll-reveal="a">Jeremy</p>
+              <p class="l1 text-muted" data-scroll-reveal="p">The ARK Music · Shillong</p>
+              <blockquote class="h3" data-assert="h3" data-scroll-reveal="h">What does a new student need to know before booking their first music lesson?</blockquote>
+              <a class="case-link" href="${routeHref('work/the-ark-music-shillong/')}" data-link data-scroll-reveal="ctn">Explore The ARK Music ↗</a>
             </div>
           </div>
         </div>
@@ -334,16 +315,16 @@ export function renderHomeHtml() {
           <div class="loc-track" data-hor-track>
             <!-- Panel 1: Who I am -->
             <div class="loc-panel loc-panel--intro">
-              <div class="flower flower--loc-info" data-blossom aria-hidden="true">
-                <img src="${assetUrl('media/blossom-1.webp')}" alt="" loading="lazy" />
-              </div>
               <div class="grid fill" data-scroll-reveal="w" data-hor-first>
                 <div class="loc-panel_col1">
                   <span class="l1 text-muted" data-scroll-reveal="p">Shillong, Meghalaya</span>
-                  <h2 class="h3" data-scroll-reveal="h">Independent designer &amp; developer.</h2>
-                  <p class="p1" data-scroll-reveal="p">I design and build websites, online stores, portfolios and apps for small businesses, studios and founders. They load quickly, work well on phones and are easy to update.</p>
+                  <h2 class="h3" data-scroll-reveal="h">I founded Novark in Shillong.</h2>
+                  <p class="p1" data-scroll-reveal="p">At Novark, I design and build websites for local businesses. A bakery might need a way to take orders on WhatsApp. A photographer needs a gallery they can update after every shoot. I start with the task people come to the site to do.</p>
                 </div>
                 <div class="loc-panel_col2" data-scroll-reveal="ctn">
+                  <a href="https://jeremygideonbareh.github.io/novark-site/" class="studio-print" target="_blank" rel="noopener">
+                    <img src="${assetUrl('images/novark-night.webp')}" alt="Novark café illustration" loading="lazy"><span>Visit Novark ↗</span>
+                  </a>
                   ${renderAction({ label: 'Get in touch', href: routeHref('contact/') })}
                 </div>
               </div>
@@ -351,9 +332,6 @@ export function renderHomeHtml() {
 
             <!-- Panel 2: FROM / SKETCH / TO LIVE -->
             <div class="loc-panel loc-panel--title">
-              <div class="flower flower--loc-intro" data-blossom aria-hidden="true">
-                <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
-              </div>
               <div class="grid fill" data-scroll-reveal="w">
                 <div class="loc-drift-lines">
                   <span class="h2" data-drift-line="0" data-scroll-reveal="h">FROM</span>
@@ -362,7 +340,7 @@ export function renderHomeHtml() {
                 </div>
                 <div class="loc-panel_media">
                   <div class="loc-process-frame" data-story-frame data-scroll-reveal="slide">
-                    <img src="${assetUrl('images/scenes/process-studio.webp')}" alt="Sketchpad with pencil beside laptop displaying real client website" class="img-cover" loading="lazy" />
+                    <img src="${assetUrl('images/story/field-notes.webp')}" alt="Novark design process notebook" class="img-cover" loading="lazy" />
                   </div>
                   <div data-scroll-reveal="ctn">
                     ${renderAction({ label: 'See the work', href: routeHref('work/') })}
@@ -404,14 +382,11 @@ export function renderHomeHtml() {
 
       <!-- SECTION 9: SHORT STATEMENT -->
       <section class="section theme_on-light loc-info-w" data-bg="light" data-short-statement>
-        <div class="flower flower--apart-info" data-parallax="ctn-down" aria-hidden="true">
-          <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
-        </div>
         <div class="container">
           <div class="grid">
             <div class="loc-info_inner" data-scroll-reveal="w">
               <div class="loc-info_line" data-scroll-reveal="line"></div>
-              <p class="h4" data-scroll-reveal="h">${WORK.length} shipped websites, online stores, portfolios and apps — each one built around the people behind it.</p>
+              <p class="h4" data-scroll-reveal="h">${WORK.length} projects, from handwoven silk stores to music schools. Explore the live sites and design concepts.</p>
               <div style="width:var(--48px);height:var(--48px);" data-scroll-reveal="ctn">${MARK_SVG}</div>
             </div>
           </div>
@@ -449,36 +424,33 @@ export function renderHomeHtml() {
 
       <!-- SECTION 11: ARCH "THE SITE TO MAKE YOURS" + BUILD YOURS -->
       <section class="section arch theme_on-light make-yours-arch" data-bg="light">
-        <div class="flower flower--interior" data-parallax="ctn-up" aria-hidden="true">
-          <img src="${assetUrl('media/blossom-2.webp')}" alt="" loading="lazy" />
-        </div>
         <div class="container">
           <div class="grid">
             <div class="make-yours_head" data-scroll-reveal="w">
-              <h2 class="h2" data-scroll-reveal="h"><span>The site to</span> <span>make yours</span></h2>
+              <h2 class="h2" data-scroll-reveal="h"><span>Selected</span> <span>projects</span></h2>
             </div>
 
             <div class="make-yours_cols">
               <div class="make-yours_col-l" data-parallax="ctn-down">
                 <div class="make-yours_img-frame" data-scroll-reveal="slide">
-                  <img src="${assetUrl('images/scenes/arch-showcase-1.webp')}" alt="Mynséra bespoke invitations website on studio monitor" class="img-cover" loading="lazy" />
+                  <img src="${assetUrl('images/work/dream-craft.webp')}" alt="Mynséra bespoke invitations website" class="img-cover" loading="lazy" />
                 </div>
                 <h3 class="h6" data-assert="h6">Mynséra — Wedding Stationery &amp; Keepsakes</h3>
                 <p class="p2 text-muted">Warm editorial typography and instant WhatsApp quote flow for a Shillong studio.</p>
                 <a href="${routeHref('work/dream_craft/')}" data-link class="l1" data-hover-link>
-                  <span class="link_label"><span data-hover="text">Inspect case</span><span class="is-2" data-hover="text" aria-hidden="true">Inspect case</span></span>
+                  <span class="link_label"><span data-hover="text">View project</span><span class="is-2" data-hover="text" aria-hidden="true">View project</span></span>
                   <span class="link_line"></span>
                 </a>
               </div>
 
               <div class="make-yours_col-r" data-parallax="ctn-up">
                 <div class="make-yours_img-frame" data-scroll-reveal="slide">
-                  <img src="${assetUrl('images/scenes/arch-showcase-2.webp')}" alt="Meghalaya Model United Nations conference site on display" class="img-cover" loading="lazy" />
+                  <img src="${assetUrl('images/work/meghalaya-mun.webp')}" alt="Meghalaya Model United Nations conference site" class="img-cover" loading="lazy" />
                 </div>
                 <h3 class="h6">Meghalaya MUN — Conference Edition</h3>
                 <p class="p2 text-muted">High-impact typography and delegation registration flow built for speed on mobile.</p>
                 <a href="${routeHref('work/meghalaya-mun/')}" data-link class="l1" data-hover-link>
-                  <span class="link_label"><span data-hover="text">Inspect case</span><span class="is-2" data-hover="text" aria-hidden="true">Inspect case</span></span>
+                  <span class="link_label"><span data-hover="text">View project</span><span class="is-2" data-hover="text" aria-hidden="true">View project</span></span>
                   <span class="link_line"></span>
                 </a>
               </div>
@@ -489,23 +461,23 @@ export function renderHomeHtml() {
         </div>
       </section>
 
-      <!-- SECTION 12: CRAFTSMANSHIP TWO-WINDOW ZOOM -->
+      <!-- SECTION 12: RI &amp; LAST TWO-WINDOW ZOOM -->
       <section class="arch-scroll-area theme_on-dark" data-bg="dark" data-craft-section>
         <div class="arch-pin">
           <div class="arch-windows">
             <picture>
-              <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/craft-full-m.webp')}" />
-              <img src="${assetUrl('images/scenes/craft-full.webp')}" alt="Ri & Last website shown together on laptop and docked phone" class="arch-full-bg" data-craft-full loading="eager" />
+              <source media="(max-width: 991px)" srcset="${assetUrl('images/work/ri-and-last-m.webp')}" />
+              <img src="${assetUrl('images/work/ri-and-last.webp')}" alt="Ri & Last responsive website" class="arch-full-bg" data-craft-full loading="lazy" />
             </picture>
             <div class="arch-win is-left" data-craft-left>
-              <img src="${assetUrl('images/scenes/craft-laptop.webp')}" alt="Ri & Last responsive laptop view" class="img-cover" loading="eager" />
+              <img src="${assetUrl('images/work/ri-and-last.webp')}" alt="Ri & Last responsive laptop view" class="img-cover" loading="lazy" />
             </div>
             <div class="arch-win is-right" data-craft-right>
-              <img src="${assetUrl('images/scenes/craft-phone.webp')}" alt="Ri & Last responsive phone view" class="img-cover" loading="eager" />
+              <img src="${assetUrl('images/work/ri-and-last-m.webp')}" alt="Ri & Last responsive phone view" class="img-cover" loading="lazy" />
             </div>
           </div>
           <div class="arch-title_bar">
-            <h2 class="arch-title_text" data-fit-text>CRAFTSMANSHIP</h2>
+            <h2 class="arch-title_text">Ri &amp; Last</h2>
           </div>
         </div>
       </section>
@@ -521,16 +493,11 @@ export function renderHomeHtml() {
 
       <!-- SECTION 14: CLOSING CALL -->
       <section class="section theme_on-dark closing-call" data-bg="dark" data-closing-section data-parallax="w">
-        <div class="closing-call_bg">
-          <picture>
-            <source media="(max-width: 991px)" srcset="${assetUrl('images/scenes/closing-studio-m.webp')}" />
-            <img src="${assetUrl('images/scenes/closing-studio.webp')}" alt="Jeremy Bareh veranda workspace overlooking twilight hills" class="img-cover" data-parallax="img-in" loading="lazy" />
-          </picture>
-        </div>
+        <div class="closing-call_bg"><img src="${assetUrl('images/scenes/khasi-hills.webp')}" alt="The Khasi Hills" class="img-cover" data-parallax="img-in" loading="lazy"></div>
         <div class="closing-call_scrim" aria-hidden="true"></div>
         <div class="closing-call_ctn" data-scroll-reveal="w">
-          <p class="l2 text-muted" data-assert="l2" data-scroll-reveal="p">Ready when you are</p>
-          <h2 class="h1" data-scroll-reveal="h">Let's build yours</h2>
+          <p class="l2 text-muted" data-assert="l2" data-scroll-reveal="p">From Shillong, India</p>
+          <h2 class="h1" data-scroll-reveal="h">Let’s talk.</h2>
           <div data-scroll-reveal="ctn">
             ${renderAction({
               label: 'Book a call',
@@ -549,7 +516,7 @@ export function renderHomeHtml() {
 }
 
 export function mountHomePage(root) {
-  const cleanups = [];
+  const cleanups = [mountCover(root)];
   getPetals()?.setNight(false);
   const reduced = isReducedMotion();
 
@@ -570,11 +537,10 @@ export function mountHomePage(root) {
         const night = mode === 'night';
         getPetals()?.setNight(night);
         if (reduced) { gsap.set(nightLayer, { opacity: night ? 1 : 0 }); return; }
-        // the other time of day opens like an arched window, and closes the same way
-        const shut = 'inset(104% 44% 0% 44% round 50vw 50vw 0vw 0vw)';
-        const open = 'inset(-62% -16% 0% -16% round 60vw 60vw 0vw 0vw)';
+        const shut = 'polygon(0 0,0 0,-24% 100%,-24% 100%)';
+        const open = 'polygon(0 0,124% 0,100% 100%,0 100%)';
         heroNight.loading = 'eager';
-        const run = () => gsap.fromTo(nightLayer, { opacity: 1, clipPath: night ? shut : open }, {
+        const run = () => btn.classList.contains('is-active') && gsap.fromTo(nightLayer, { opacity: 1, clipPath: night ? shut : open }, {
           clipPath: night ? open : shut, duration: 1.5, ease: 'InOut', overwrite: true,
           onComplete: () => gsap.set(nightLayer, { opacity: night ? 1 : 0, clipPath: 'none' }),
         });
@@ -602,7 +568,7 @@ export function mountHomePage(root) {
     };
     const onMove = (e) => {
       if (window.innerWidth < BREAKPOINT || !tip) return;
-      tip.style.left = `${e.clientX}px`;
+      tip.style.left = `${gsap.utils.clamp(innerWidth*.1,innerWidth*.9,e.clientX)}px`;
       tip.style.top = `${e.clientY}px`;
     };
     const onLeave = () => {
@@ -612,6 +578,7 @@ export function mountHomePage(root) {
     const onClick = (e) => {
       if (window.innerWidth < BREAKPOINT) {
         e.preventDefault();
+        e.stopPropagation();
         openMobilePinTip({
           repo: pin.dataset.pinRepo,
           title: pin.dataset.pinTitle,
@@ -632,60 +599,24 @@ export function mountHomePage(root) {
     });
   });
 
-  // 3. Frame the three devices before the next section covers the studio.
-  if (heroSection) {
-    const heroPin = heroSection.querySelector('#hero');
-    const heroBg = heroSection.querySelector('[data-hero-bg]');
-    const heroCopy = heroSection.querySelector('[data-hero-copy]');
-    const photo = heroSection.querySelector('.hero-pins');
-    const heroAction = heroSection.querySelector('.hero_bottom_cta');
-    if (heroPin && heroBg && heroCopy && photo && heroAction) {
-      const mm = gsap.matchMedia();
-      mm.add({ always: 'all', desktop: `(min-width: ${BREAKPOINT}px)`, portrait: PORTRAIT_STUDIO }, ({ conditions }) => {
-        const { desktop, portrait } = conditions;
-        const frame = (zoom, still = false) => showcaseFrame(heroPin, heroBg, photo, { portrait, zoom, still });
-        gsap.set(heroBg, { transformOrigin: '50% 75%' });
-        if (reduced) {
-          const positionStill = () => gsap.set(heroBg, frame(1, true));
-          positionStill();
-          window.addEventListener('resize', positionStill);
-          return () => window.removeEventListener('resize', positionStill);
-        }
-        const moveTo = (zoom, still = false) => ({
-          x: () => frame(zoom, still).x,
-          y: () => frame(zoom, still).y,
-          scale: () => frame(zoom, still).scale,
-        });
-        if (desktop) ScrollTrigger.create({ trigger: heroSection, start: 'top top', end: 'bottom bottom', pin: heroPin, pinSpacing: false });
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: heroSection, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
-          },
-        });
-        const revealEnd = desktop ? .38 : .32;
-        const fadeStart = desktop ? .53 : portrait ? .55 : .44;
-        tl.fromTo(heroBg, moveTo(1, true), { ...moveTo(portrait ? 1.24 : 1.65), ease: 'power2.inOut', duration: revealEnd }, 0)
-          .to(heroCopy, { yPercent: -18, autoAlpha: 0, ease: 'power1.inOut', duration: revealEnd * .75 }, revealEnd * .15)
-          .to([heroBg, heroAction], { autoAlpha: 0, ease: 'power1.inOut', duration: desktop ? .12 : .14 }, fadeStart)
-          .set(heroBg, { autoAlpha: 0 }, 1);
+  // Project proofs separate as the camera moves into Novark's world.
+  if (!reduced) {
+    const studio = gsap.context(() => {
+      const cards = gsap.utils.toArray('.hero-pin', heroSection);
+      const timeline = gsap.timeline({
+        defaults:{ease:'none'},
+        scrollTrigger:{trigger:heroSection,start:'top bottom',end:'bottom bottom',scrub:.28},
       });
-      cleanups.push(() => mm.revert());
-    }
-  }
-
-  // 4. Curved SVG textPath word spacing (0rem -> 10rem)
-  const curveText = root.querySelector('[data-curved-text]');
-  const curveSec = root.querySelector('.benefits-intro-w');
-  if (!reduced && curveText && curveSec) {
-    gsap.fromTo(
-      curveText,
-      { attr: { wordSpacing: '0rem' } },
-      {
-        attr: { wordSpacing: '10rem' },
-        ease: 'none',
-        scrollTrigger: { trigger: curveSec, start: 'top bottom', end: 'bottom top', scrub: true },
-      }
-    );
+      timeline.fromTo('[data-hero-bg]',{scale:1.16},{scale:1,duration:.37},0)
+        .from('[data-hero-copy]',{xPercent:-25,opacity:0,duration:.23},.11)
+        .from(cards,{yPercent:110,rotation:11,opacity:0,stagger:.04,duration:.19},.12)
+        .to('[data-hero-bg]',{scale:1.32,transformOrigin:'75% 45%',duration:.63},.37)
+        .to('[data-hero-copy]',{yPercent:-42,autoAlpha:0,duration:.29},.45)
+        .to(cards,{yPercent:i=>[-54,-84,-52][i],rotation:i=>[-6,0,6][i],scale:1.06,duration:.52},.48);
+      gsap.from('[data-curved-text]',{xPercent:-18,letterSpacing:'.035em',scrollTrigger:{
+        trigger:'.benefits-intro-w',start:'top bottom',end:'top 26%',scrub:true}});
+    },root);
+    cleanups.push(()=>studio.revert());
   }
 
   // 5. Shared Sliders (Reasons & What I build — 6s auto + arrows + Pause offscreen)
@@ -697,12 +628,13 @@ export function mountHomePage(root) {
     const nextBtn = wrap.querySelector('[data-slider-next]');
     let current = 0;
     let inView = false;
-    let timerTween = null;
+    let timerTween = null, pendingSlide;
 
     const showSlide = (nextIdx, instant = false) => {
       const targetIdx = (nextIdx + slides.length) % slides.length;
       if (targetIdx === current && !instant) return;
-      const outSlide = slides[current];
+      pendingSlide?.kill();
+      const outSlide = slides.find(el=>el.classList.contains("is-active")) || slides[current];
       const inSlide = slides[targetIdx];
       current = targetIdx;
 
@@ -724,7 +656,7 @@ export function mountHomePage(root) {
         animateTextH(outSlide.querySelectorAll('[data-part="h"]'), 'hide', 0);
         animateTextP(outSlide.querySelectorAll('[data-part="p"]'), 'hide', 0);
         animateCtn(outSlide.querySelectorAll('[data-part="ctn"]'), 'hide', 0);
-        gsap.delayedCall(DUR_S, revealIn);
+        pendingSlide = gsap.delayedCall(DUR_S, revealIn);
       }
       restartProgress();
     };
@@ -732,10 +664,10 @@ export function mountHomePage(root) {
     const restartProgress = () => {
       timerTween?.kill();
       if (!bar || reduced) return;
-      gsap.set(bar, { width: '0%' });
+      gsap.set(bar, { width:'100%', scaleX:0, transformOrigin:'left' });
       if (!inView) return;
       timerTween = gsap.to(bar, {
-        width: '100%',
+        scaleX:1,
         duration: 6,
         ease: 'none',
         onComplete: () => showSlide(current + 1),
@@ -763,6 +695,7 @@ export function mountHomePage(root) {
     });
     cleanups.push(() => {
       io.disconnect();
+      pendingSlide?.kill();
       timerTween?.kill();
       prevBtn?.removeEventListener('click', onPrev);
       nextBtn?.removeEventListener('click', onNext);
@@ -780,7 +713,7 @@ export function mountHomePage(root) {
         const getScrollDist = () => -(horTrack.scrollWidth - horPin.clientWidth);
         const horTween = gsap.to(horTrack, {
           x: getScrollDist,
-          ease: 'horScroll',
+          ease: 'none',
           scrollTrigger: {
             trigger: horHost,
             start: '2.5% top',
@@ -805,9 +738,7 @@ export function mountHomePage(root) {
           gsap.fromTo(line, { xPercent: f }, { xPercent: t, ease: 'none', scrollTrigger: { trigger: line, containerAnimation: horTween, start: 'left right', end: 'right left', scrub: true } });
         });
 
-        horHost.querySelectorAll('[data-blossom]').forEach((bl) => {
-          gsap.to(bl, { xPercent: -25, ease: 'none', scrollTrigger: { trigger: horHost, start: 'top bottom', end: 'bottom top', scrub: true } });
-        });
+
       });
       mm.add(`(max-width: ${BREAKPOINT - 1}px)`, () => {
         horHost._horizontalTween = null;
@@ -826,7 +757,7 @@ export function mountHomePage(root) {
     gsap.fromTo(
       shortSec.querySelector('.loc-info_inner'),
       { opacity: phone ? 0.4 : 0, scale: phone ? 0.9 : 0.75 },
-      { opacity: 1, scale: 1, ease: 'none', scrollTrigger: { trigger: shortSec, start: phone ? 'top 70%' : 'top 30%', end: phone ? 'top 15%' : 'bottom bottom', scrub: phone ? true : 0.5 } }
+      { opacity: 1, scale: 1, ease: 'none', scrollTrigger: { trigger: shortSec, start: 'top 94%', end:'top 45%', scrub: phone ? true : 0.5 } }
     );
   }
 
@@ -855,18 +786,20 @@ export function mountHomePage(root) {
   root.querySelectorAll('[data-cat-tab]').forEach((btn) => {
     const onClick = () => {
       const catId = btn.dataset.catTab;
-      const cat = CATEGORIES.find((c) => c[0] === catId);
+
       const panels = [...root.querySelectorAll('[data-cat-panel]')];
       const nextPanel = panels.find((p) => p.dataset.catPanel === catId);
-      const curPanel = panels.find((p) => p.classList.contains('is-active'));
-      if (!nextPanel || nextPanel === curPanel) return;
+      const curPanel = panels.find(p=>p.classList.contains('is-active') && !p.classList.contains('leaving'));
+      if (!nextPanel || nextPanel===curPanel) return;
+      nextPanel.classList.remove('leaving');
 
       root.querySelectorAll('[data-cat-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
       moveHighlight(btn);
 
       if (curPanel) {
+        curPanel.classList.add('leaving');
         if (!reduced) animateSlide(curPanel, 'hide', 0);
-        setTimeout(() => curPanel.classList.remove('is-active'), reduced ? 0 : 1200);
+        setTimeout(() => curPanel.classList.contains('leaving') && curPanel.classList.remove('is-active'), reduced ? 0 : 1200);
       }
       nextPanel.classList.add('is-active');
       if (!reduced) animateSlide(nextPanel, 'reveal', 0.05);
@@ -902,7 +835,7 @@ export function mountHomePage(root) {
     gsap.fromTo(
       amenStage,
       { scale: 1, opacity: 1 },
-      { ...(phone ? { scale: 1.12, opacity: 0.55 } : { scale: 2, opacity: 0 }), ease: phone ? 'power1.in' : 'In', scrollTrigger: { trigger: amenSec, start: phone ? '24% top' : '60% top', end: phone ? 'bottom 60%' : 'bottom bottom', scrub: true } }
+      { ...(phone ? { scale: 1.06, opacity: 0.85 } : { scale: 1.24, opacity: .6 }), ease: phone ? 'power1.in' : 'In', scrollTrigger: { trigger: amenSec, start: phone ? '24% top' : '60% top', end: phone ? 'bottom 60%' : 'bottom bottom', scrub: true } }
     );
   }
 
@@ -929,7 +862,7 @@ export function mountHomePage(root) {
         .fromTo(fullImg, { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.12, ease: 'InOut', duration: 0.55 }, 0.42);
     });
     mm.add(`(max-width: ${BREAKPOINT - 1}px)`, () => {
-      gsap.fromTo(fullImg, { scale: 1.14, transformOrigin: '50% 88%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: craftSec, start: 'top bottom', end: 'bottom 75%', scrub: true } });
+      gsap.fromTo(fullImg, { scale: 1.04, transformOrigin: '50% 88%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: craftSec, start: 'top bottom', end: 'bottom 75%', scrub: true } });
     });
     cleanups.push(() => mm.revert());
   }

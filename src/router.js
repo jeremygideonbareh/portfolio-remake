@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
- * SPA History Router & ERA Page Transitions
- * Internal click: visible hide (0.4s) -> fade out (0.8s) -> swap -> fade in (0.8s)
+ * History router and page transitions
+ * Cover the swap with an animated blue title sheet.
  * popstate (Back button): immediate swap with zero fade delay.
  * --------------------------------------------------------------------------- */
-import { gsap, ScrollTrigger, DUR_S, DUR_M, animateVisibleElements, scrollToTop } from './motion/core.js';
+import { gsap, ScrollTrigger, getLenis, animateVisibleElements, scrollToTop } from './motion/core.js';
 import { isReducedMotion } from './motion/preferences.js';
 import { BASE } from './pages/helpers.js';
 import { renderHomeHtml, mountHomePage } from './pages/home.js';
@@ -57,23 +57,14 @@ export function createRouter(mainEl) {
     } else {
       mainEl.innerHTML = renderHomeHtml();
       unmountCurrent = mountHomePage(mainEl, { navigate });
-      document.title = 'Jeremy Bareh · Websites, online stores & apps';
+      document.title = 'Jeremy Bareh · Creative developer and founder of Novark';
     }
 
     if (hash) {
-      if (/^#cfg=/.test(hash)) {
-        const buildSec = mainEl.querySelector('#build-yours');
-        if (buildSec) setTimeout(() => buildSec.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' }), 60);
-      } else if (/^#[A-Za-z_][\w-]*$/.test(hash)) {
-        const target = mainEl.querySelector(hash);
-        if (target) setTimeout(() => target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' }), 60);
-        else scrollToTop();
-      } else {
-        scrollToTop();
-      }
-    } else if (!isInitial) {
-      scrollToTop();
-    }
+      const anchor = hash.startsWith('#cfg=') ? '#build-yours' : hash;
+      const target = /^#[a-z][a-z0-9_-]*$/i.test(anchor) && mainEl.querySelector(anchor);
+      if (target) requestAnimationFrame(()=>goToSection(target));
+    } else if (!isInitial) scrollToTop();
 
     if (!isInitial) {
       refreshHudForPage(document);
@@ -81,6 +72,25 @@ export function createRouter(mainEl) {
     }
   };
 
+  function goToSection(target) {
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(target, {immediate:true, force:true, offset:target.id==='build-yours' ? -Math.min(160,innerHeight*.16) : 0});
+    else target.scrollIntoView({behavior:'instant'});
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+  }
+  async function wipe(swap) {
+    transitioning = true;
+    const panel = document.querySelector('.page-wipe');
+    try {
+      await gsap.fromTo(panel,{y:0,yPercent:100,autoAlpha:1},{yPercent:0,duration:.36,ease:'power3.inOut'});
+      swap();
+      await gsap.to(panel,{yPercent:-100,duration:.45,ease:'power3.inOut'});
+    } finally {
+      gsap.set(panel,{autoAlpha:0});
+      transitioning = false;
+    }
+  }
   async function navigate(urlStr, { push = true } = {}) {
     if (transitioning) return;
     const url = new URL(urlStr, location.origin);
@@ -93,9 +103,10 @@ export function createRouter(mainEl) {
     const curRel = normalizeRoutePath(location.pathname);
 
     if (nextRel === curRel && url.search === location.search && url.hash) {
-      const target = mainEl.querySelector(url.hash);
+      const target = /^#[a-z][a-z0-9_-]*$/i.test(url.hash) && mainEl.querySelector(url.hash);
       if (target) {
-        target.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });
+        if (isReducedMotion() || !push) goToSection(target);
+        else await wipe(()=>goToSection(target));
         if (push) history.pushState({}, '', url.pathname + url.search + url.hash);
         return;
       }
@@ -109,18 +120,16 @@ export function createRouter(mainEl) {
       return;
     }
 
-    transitioning = true;
     animateVisibleElements(mainEl, 'hide');
-    await new Promise((r) => setTimeout(r, DUR_S * 1000));
-    await gsap.to(mainEl, { opacity: 0, duration: DUR_M, ease: 'In' });
-    renderAndMount(nextRel, { hash: url.hash });
-    await gsap.fromTo(mainEl, { opacity: 0 }, { opacity: 1, duration: DUR_M, ease: 'InOut' });
-    transitioning = false;
+    await wipe(()=> {
+      renderAndMount(nextRel, {hash:url.hash});
+      if (!url.hash) mainEl.focus({preventScroll:true});
+    });
   }
 
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-link]');
-    if (!a) return;
+    if (!a || e.defaultPrevented) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
     const href = a.getAttribute('href');
     if (!href) return;
