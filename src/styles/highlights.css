@@ -20,9 +20,9 @@
 .scene-3 .scene-bg {inset:13% 9% 12% auto;width:40%;border:1px solid #ffc5c250;border-radius:50%;rotate:calc(-25deg + var(--chapter)*50deg)}
 .exhibit-bar,.scene-list {position:absolute;z-index:4;inset-inline:var(--gutter);display:flex;align-items:center;justify-content:space-between;transition:color .3s .12s}
 .exhibit-bar {top:max(86px,12svh)}
-.exhibit-bar h2,.scene-type,.scene-list,.flip-label {font:500 clamp(11px,.93vw,17px)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.025em}
-.exhibit-bar h2,.exhibit-bar a,.scene-text a,.flip-label {display:inline-flex;gap:10px;align-items:center}
-.exhibit-bar h2 i {width:10px;height:10px;border-radius:50%;background:currentColor}
+.exhibit-bar :is(h1,h2),.scene-type,.scene-list,.flip-label {font:500 clamp(11px,.93vw,17px)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.025em}
+.exhibit-bar :is(h1,h2),.exhibit-bar a,.scene-text a,.flip-label {display:inline-flex;gap:10px;align-items:center}
+.exhibit-bar :is(h1,h2) i {width:10px;height:10px;border-radius:50%;background:currentColor}
 .exhibit-bar a,.scene-text a {font-size:clamp(15px,1.28vw,23px);letter-spacing:-.04em;padding-block:10px;border-bottom:1px solid;line-height:1.15}
 .exhibit-bar a svg,.scene-text a svg {transition:translate .3s}
 .exhibit-bar a:hover svg {translate:0 4px}

@@ -1,7 +1,7 @@
 import { renderEarth, mountEarth } from '../components/earth.js';
 import { bindFeedback } from '../components/audio.js';
 import { renderCover, mountCover } from '../components/cover.js';
-import { WORK, CATEGORIES, routeHref, stripUrl } from './helpers.js';
+import { WORK, CATEGORIES, FAQS, routeHref, stripUrl, statusOf } from './helpers.js';
 import { gsap, ScrollTrigger } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 import { MARK_SVG } from '../components/mark.js';
@@ -18,12 +18,7 @@ const steps = [
   ['Build', 'I write the code and connect the parts your team needs, from a booking form to an editable product catalogue.'],
   ['Launch', 'We test the important paths, connect your domain and go live. I walk you through making updates yourself.']
 ];
-const answers = [
-  ['How much does a website cost?', 'The scope sets the price. Send a brief and I’ll reply within two working days with a range. You’ll get a fixed quote before design starts.'],
-  ['How long will it take?', 'A portfolio and an online shop need different schedules. I’ll share a timeline with your estimate and agree on a launch date with you.'],
-  ['Can I update the site myself?', 'Yes. I can connect Shopify or a content management system so you can edit products, copy and new work.'],
-  ['What happens after launch?', 'I’m available for tweaks, updates and performance checks after the site goes live.']
-];
+const answers = FAQS;
 const number = i => String(i+1).padStart(2,'0');
 const filmLink = w => routeHref('work/'+w.repo+'/');
 const round = (label,arrow,action) => `<button class="round" aria-label="${label}" data-${action}>${icon(arrow)}</button>`;
@@ -37,6 +32,7 @@ function showcase() {
         <a class="text-link work-link" href="${routeHref('work/')}" data-link>Project index (${WORK.length}) ${icon('arrow-right-up')}</a>
       </div>
     </div>
+    <p class="archive-note"><strong>Portfolio note:</strong> Most websites here are independent design &amp; development concepts inspired by real businesses — not commissioned client websites or official endorsements. Select live launches and studio tools are clearly marked.</p>
     <div class="reel" aria-label="Project gallery" role="region">
       ${renderOrbit()}
       <div class="player">
@@ -49,7 +45,7 @@ function showcase() {
         </div>
         <div class="gate">
           <a data-link draggable="false" class="screen" href="${filmLink(films[0])}" aria-label="View ${films[0].title}">
-            ${films.map((w,i)=>`<img class="still" loading="lazy" draggable="false" alt="" ${i?'hidden':'src="'+coverUrl(w)+'"'}>`).join('')}
+            ${films.map((w,i)=>`<img class="still" loading="lazy" draggable="false" alt="${w.title} — ${w.kind} ${w.concept ? 'website concept' : 'web build'} by Jeremy Bareh" ${i?'hidden':'src="'+coverUrl(w)+'"'}>`).join('')}
             <img class="strip" alt="" draggable="false" hidden>
             <span class="view">${icon('arrow-right-up')}</span>
           </a>
@@ -63,7 +59,7 @@ function showcase() {
         </div>
         <div class="film-caption" aria-live="polite">
           <div><a data-link class="film-title" href="${filmLink(films[0])}">${films[0].title}${icon('arrow-right-up')}</a><p>${films[0].line}</p></div>
-          <span data-count>Live · ${films[0].year}</span>
+          <span data-count>${statusOf(films[0])} · ${films[0].year}</span>
         </div>
       </div>
     </div>
@@ -76,10 +72,10 @@ export function renderHomeHtml() {
     ${showcase()}
     <section class="profile" id="studio" data-bg="light">
       <div class="kicker"><span>${MARK_SVG}</span> About me</div>
-      <h2>I’m Jeremy, founder of <a href="https://jeremygideonbareh.github.io/novark-site/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a>. I design and build websites, stores and AI tools from <em>Shillong, India.</em></h2>
+      <h2>I’m Jeremy Bareh, a web developer and founder of <a href="https://jeremygideonbareh.github.io/novark-site/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a>. I design and build custom websites, online stores and web apps from <em>Shillong, India.</em></h2>
       <div class="practice">
         <div class="personal">
-          <p>A musician needs a way to book a lesson. A maker needs a way to sell a piece. I start with that moment and build the site around it.</p>
+          <p>A local shop needs a fast way to sell online. A founder needs a site that turns visits into calls. Most projects in this archive are self-initiated concept sites modeled around real businesses to show how I design and engineer — alongside select live client builds for teams across India and worldwide.</p>
           <nav aria-label="Browse by industry">${CATEGORIES.map(([id,label])=>`<a href="${routeHref('work/?type='+id)}" data-link>${label}${icon('arrow-right-up')}</a>`).join('')}</nav>
         </div>
         <div class="notes" role="region" aria-label="My process">
@@ -256,7 +252,7 @@ export function mountHomePage(root) {
     title.href=screen.href=filmLink(film);
     screen.setAttribute('aria-label','View '+film.title);
     $('.film-caption p').textContent=film.line;
-    $('[data-count]').textContent=(film.concept?'Concept':'Live')+' · '+film.year;
+    $('[data-count]').textContent=statusOf(film)+' · '+film.year;
     if(!live && history.state?.project !== film.repo) {
       history.replaceState({...history.state, project: film.repo}, '');
     }

@@ -64,7 +64,7 @@ function renderGridCardsHtml(list) {
       <article class="work-card">
         <a href="${routeHref(`work/${p.repo}/`)}" data-link class="archive-link">
           <div class="work-card_media">
-            <img src="${shotUrl(p)}" alt="${p.title} preview" loading="lazy" />
+            <img src="${shotUrl(p)}" alt="${p.title} — ${p.kind} ${p.concept ? 'website concept' : 'web build'} by Jeremy Bareh" loading="lazy" />
           </div>
           <div class="archive-caption">
             <div class="work-card_meta">
@@ -92,9 +92,10 @@ export function renderWorkHtml() {
           <div class="grid">
             <div class="work-hero_top">
               <div>
-                <p class="l1 text-muted" data-scroll-reveal="p">Launches &amp; concepts</p>
+                <p class="l1 text-muted" data-scroll-reveal="p">Concepts &amp; live builds</p>
                 <div class="u-16"></div>
                 <h1 class="h1" data-scroll-reveal="h">Project index</h1>
+                <p class="work-disclaimer p2 text-muted">Most websites in this index are independent design and development concepts modeled around real businesses — not commissioned client websites or official endorsements. Filter by status to browse concepts or live builds.</p>
               </div>
               <div class="work-count_wrap">
                 <span class="l2 text-muted">Showing</span>
@@ -128,8 +129,8 @@ export function renderWorkHtml() {
               <div class="work-secondary">
                 <div class="work-filters" role="group" aria-label="Filter by status">
                   <button type="button" class="work-filter-btn l1 ${state.status === 'all' ? 'is-active' : ''}" data-work-status="all">All</button>
-                  <button type="button" class="work-filter-btn l1 ${state.status === 'live' ? 'is-active' : ''}" data-work-status="live">Live</button>
-                  <button type="button" class="work-filter-btn l1 ${state.status === 'concept' ? 'is-active' : ''}" data-work-status="concept">Concept</button>
+                  <button type="button" class="work-filter-btn l1 ${state.status === 'live' ? 'is-active' : ''}" data-work-status="live">Live builds</button>
+                  <button type="button" class="work-filter-btn l1 ${state.status === 'concept' ? 'is-active' : ''}" data-work-status="concept">Concepts</button>
                 </div>
 
                 <select class="work-select l1" data-work-sort aria-label="Sort projects">

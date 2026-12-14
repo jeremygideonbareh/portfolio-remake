@@ -7,17 +7,17 @@ import '../styles/highlights.css';
 const art = name => assetUrl('images/picks/'+name+'.webp');
 const photo = name => `<img loading="lazy" draggable="false" alt="" src="${art(name)}">`;
 const features=[
-  ['pariat-decors','Pariat','Decors','Event design',
+  ['pariat-decors','Pariat','Decors','Event design showcase',
     'I built the gallery around the way a wedding unfolds, from the first glimpse of the venue to the smallest detail.',
     `<span class="prints">${photo('lamsuk-dawanmi-wedding')}${photo('engagement-rings')}${photo('pratik-shalini-engagement')}</span>`],
   ['the-chicken-wagon','Chicken','Wagon','Food truck concept',
-    'A menu for a Shillong food truck. Pick your chicken, add the sides and watch the order come together.',
+    'An independent storefront concept inspired by a Shillong food truck. Pick your chicken, add the sides and watch the order come together.',
     `<span class="takeaway"><i></i>${photo('bucket')}</span>`],
   ['novark-ink-tide','Novark','Ink & Tide','My studio',
     'I turned our studio site into a coastal journey. Each stop shows a different way a local business can sell online.',
     '<span class="tide-sun"></span>'],
   ['cuppy-cakes-bakery','Cuppy','Cakes','Bakery concept',
-    'I rendered a cake in Blender, then tied all 96 frames to the scroll so you can assemble it layer by layer.',
+    'An independent bakery concept: I rendered a cake in Blender, then tied all 96 frames to the scroll so you can assemble it layer by layer.',
     '<canvas width="564" height="586"></canvas>']
 ].map(([id,title,subtitle,type,description,artwork])=>({
   work:WORK.find(w=>w.shot===id),title,subtitle,type,description,artwork
@@ -27,7 +27,7 @@ export function renderHighlights(){
   return `<section class="highlights" id="highlights" aria-label="Selected work">
     <div class="exhibit" data-scene="0">
       <div class="exhibit-bar">
-        <h2><i></i>Selected work <span> / 01—04</span></h2>
+        <h1><i></i>Selected work <span> / 01—04</span></h1>
         <a href="${routeHref('#selected')}" data-link>All ${WORK.length} projects ${icon('arrow-down')}</a>
       </div>
       ${features.map(({work,title,subtitle,type,description,artwork},i)=>`
@@ -42,8 +42,8 @@ export function renderHighlights(){
           <button class="scene-art" aria-pressed="false" aria-label="Preview ${work.title} website">
             <span class="scene-object" aria-hidden="true">${artwork}</span>
             <span class="proof" aria-hidden="true">
-              <img loading="lazy" draggable="false" src="${shotUrl(work)}" alt="">
-              <span><img loading="lazy" draggable="false" data-mobile="${stripUrl(work,'phone')}" alt=""></span>
+              <img loading="lazy" draggable="false" src="${shotUrl(work)}" alt="${work.title} desktop website preview by Jeremy Bareh">
+              <span><img loading="lazy" draggable="false" data-mobile="${stripUrl(work,'phone')}" alt="${work.title} mobile website preview"></span>
             </span>
             <span class="flip-label"><span>See design</span>${icon('arrow-right')}</span>
           </button>

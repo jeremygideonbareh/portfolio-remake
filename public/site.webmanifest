@@ -1,0 +1,27 @@
+{
+  "name": "Jeremy Bareh — Freelance Web Developer",
+  "short_name": "Jeremy Bareh",
+  "description": "Freelance web developer & founder of Novark in Shillong, India. Custom websites, online stores, 3D web apps, and interactive concept studies.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#141411",
+  "icons": [
+    {
+      "src": "/jb.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

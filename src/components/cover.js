@@ -14,9 +14,9 @@ export function renderCover() {
         <span aria-hidden="true"><b>${letters("Jeremy")}</b></span>
         <span aria-hidden="true"><b>${letters("Bareh")}<i>.</i></b></span>
       </h1>
-      <p>Creative developer<br>&amp; founder of <a href="https://jeremygideonbareh.github.io/novark-site/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a></p>
+      <p>Web developer &amp; designer<br>founder of <a href="https://jeremygideonbareh.github.io/novark-site/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a></p>
     </div>
-    <div class="subject"><div><img src="${assetUrl('images/jeremy-bareh.webp')}" fetchpriority="high" draggable="false" alt="Jeremy Bareh"></div></div>
+    <div class="subject"><div><img src="${assetUrl('images/jeremy-bareh.webp')}" fetchpriority="high" draggable="false" alt="Jeremy Bareh — Web developer and founder of Novark in Shillong, India"></div></div>
     <div class="ridge-foot">
       <a class="discover" href="${routeHref('#selected')}" data-link><span class="round">${icon('arrow-down')}</span> Explore the work</a>
       <button type="button" data-light aria-pressed="false" aria-label="Night mode"><span data-light-name>Night mode</span><span class="round">${icon('moon')}</span></button>

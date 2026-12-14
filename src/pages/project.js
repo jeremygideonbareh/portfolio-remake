@@ -3,7 +3,7 @@
  * Desktop/Laptop/Phone switchers + Smooth Scroll Player + Category Prev/Next
  * --------------------------------------------------------------------------- */
 import {
-  WORK,
+  WORK, PAGES_HOST,
   routeHref, shotUrl, loadStrip, catLabel, statusOf,
 } from './helpers.js';
 import {
@@ -225,7 +225,7 @@ export function renderProjectHtml(slug) {
                     <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
                   </button>
                   <a href="${p.url}" target="_blank" rel="noopener" class="btn" data-hover-btn>
-                    <span class="btn_label"><span class="l1" data-hover="text">${p.concept ? "Open concept" : "Visit live site"} ↗</span></span>
+                    <span class="btn_label"><span class="l1" data-hover="text">${p.concept ? 'Open concept demo' : (p.url.startsWith(PAGES_HOST) ? 'Open live demo' : 'Visit live site')} ↗</span></span>
                     <span class="btn_bg"><span class="btn_bg_fill" data-hover="bg"></span></span>
                   </a>
                 </div>
@@ -242,7 +242,7 @@ export function renderProjectHtml(slug) {
               <div class="proj-frame is-${initialDevice}" data-proj-frame>
                 <div class="proj-player_viewport" tabindex="0" role="region" aria-label="${p.title} scrollable preview" data-proj-viewport>
                   <div class="proj-player_track">
-                    <img src="${shotUrl(p)}" alt="${p.title} full-page capture" data-proj-img />
+                    <img src="${shotUrl(p)}" alt="${p.title} — ${p.kind} ${p.concept ? 'website concept' : 'web build'} full-page capture by Jeremy Bareh" data-proj-img />
                   </div>
                 </div>
               </div>
@@ -263,6 +263,13 @@ export function renderProjectHtml(slug) {
               <div class="proj-details_summary">
                 <p class="l1 text-muted">About this build</p>
                 <p class="p1">${p.summary || p.line}</p>
+                <p class="proj-provenance p2 text-muted">${
+                  p.concept
+                    ? 'Independent concept study — designed and developed by Jeremy Bareh around a real business scenario. Not commissioned by, endorsed by, or affiliated with the business shown.'
+                    : (!p.url.startsWith(PAGES_HOST)
+                      ? 'Live published website engineered by Jeremy Bareh.'
+                      : 'Published showcase build by Jeremy Bareh — part of an archive that consists mainly of independent concepts based on real businesses alongside select live launches and studio tools.')
+                }</p>
               </div>
               <div class="proj-details_actions">
                 <p class="l1 text-muted">Want something similar?</p>
@@ -292,7 +299,7 @@ export function renderProjectHtml(slug) {
                 <div class="proj-similar_grid">
                   ${similar.map((s) => `
                     <a href="${routeHref(`work/${s.repo}/`)}" data-link class="work-card">
-                      <div class="work-card_media"><img src="${shotUrl(s)}" alt="${s.title} preview" loading="lazy" /></div>
+                      <div class="work-card_media"><img src="${shotUrl(s)}" alt="${s.title} — ${s.kind} ${s.concept ? 'website concept' : 'web build'} preview" loading="lazy" /></div>
                       <span class="l2 text-muted">${statusOf(s)} · ${s.year}</span>
                       <h3 class="h6">${s.title}</h3>
                     </a>`).join('')}

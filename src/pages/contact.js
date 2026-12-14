@@ -14,9 +14,9 @@ export function renderContactHtml() {
         <div class="container">
           <div class="grid contact-grid">
             <div class="contact-left">
-              <p class="l1 text-muted" data-scroll-reveal="p">Contact</p>
+              <p class="l1 text-muted" data-scroll-reveal="p">Hire a web developer</p>
               <h1 class="h2" data-scroll-reveal="h">Start a project</h1>
-              <p class="p1 text-muted" data-scroll-reveal="ctn">I lead Novark from Shillong, Meghalaya. Tell me about your business and what you’d like your website to do.</p>
+              <p class="p1 text-muted" data-scroll-reveal="ctn">I’m Jeremy Bareh — a web developer and founder of Novark in Shillong, Meghalaya, India. Tell me about your business and I’ll build a fast custom website, online store, or web app for your audience anywhere in the world.</p>
               <p class="l2 text-muted">I reply within two working days</p>
               <div>
                 <a href="mailto:${SITE.email}" class="p1" style="text-decoration:underline;">${SITE.email}</a>

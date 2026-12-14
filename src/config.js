@@ -4,14 +4,51 @@
 
 export const SITE = {
   name: 'Jeremy',
+  fullName: 'Jeremy Bareh',
+  url: 'https://jeremybareh.me',
+  role: 'Web Developer & Founder of Novark',
+  location: 'Shillong, Meghalaya, India',
   // Inbox for "Start a project", "Send this brief" and "Copy the address".
   email: 'cloudlyconfusing@gmail.com',
   // Resend serverless endpoint (Vercel). Empty or failing: the form opens a pre-filled email.
   formEndpoint: 'https://portfolio-remake-umber.vercel.app/api/book-call',
-  // TODO(owner): your profiles, e.g. [['Instagram', 'https://instagram.com/you'], ['LinkedIn', 'https://linkedin.com/in/you']]
-  socials: [],
+  // Optional Google Search Console HTML tag token (leave empty when verifying via DNS TXT record).
+  googleSiteVerification: '',
+  socials: [
+    ['GitHub', 'https://github.com/jeremygideonbareh'],
+    ['LinkedIn', 'https://www.linkedin.com/in/jeremygideonbareh/'],
+    ['Novark', 'https://jeremygideonbareh.github.io/novark-site/'],
+  ],
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 };
+
+// Visible FAQs on the homepage — mirrored 1:1 into FAQPage JSON-LD structured data.
+export const FAQS = [
+  [
+    'Are the websites in your portfolio real client sites or concepts?',
+    'Most websites in this showcase are independent design and development concepts inspired by real businesses, built to demonstrate layout, speed, and interaction engineering. Select live client launches and studio tools are also included, and concepts are clearly labelled — they are not official brand websites or endorsements.',
+  ],
+  [
+    'How much does a custom website cost?',
+    'The scope sets the price. Whether you need a focused business website, an online store, or a custom web app, send a brief and I’ll reply within two working days with a realistic range — and a fixed quote before design starts.',
+  ],
+  [
+    'How long does it take to build a custom website?',
+    'A portfolio or small-business site typically takes one to three weeks, while custom e-commerce stores and interactive web apps take longer depending on features. I’ll share a clear timeline and launch date with your estimate.',
+  ],
+  [
+    'Do you work with clients outside Shillong and India?',
+    'Yes. I’m based in Shillong, Meghalaya, India and build custom websites for founders, studios, and businesses across India and worldwide, collaborating over video calls and live preview links.',
+  ],
+  [
+    'What technologies do you use to build websites?',
+    'I engineer fast, SEO-ready websites with modern HTML, CSS, JavaScript, Vite, GSAP motion, Three.js 3D experiences, Shopify or headless CMS integrations, and serverless APIs — built for mobile usability and strong Core Web Vitals.',
+  ],
+  [
+    'Can I update the site myself after launch?',
+    'Yes. I can connect Shopify, a headless CMS, or simple editable data files so you can update products, copy, and new work yourself — and I stay available for ongoing tweaks and performance checks after launch.',
+  ],
+];
 
 // Palettes for the configurator.
 export const PALETTES = {
@@ -48,11 +85,10 @@ export const DEFAULT_CONFIG = {
   photos: ['/images/kiln-1.webp', '/images/kiln-2.webp', '/images/kiln-3.webp', '/images/kiln-4.webp'],
 };
 
-// Real launches, all live on GitHub Pages. `repo` is the Pages path under PAGES_HOST;
-// `shot` lives in public/images/work/<shot>.webp (and <shot>-m.webp for the featured phone shots).
-// `featured` builds run in the speed run and on the podium; their `cfg` is the closest pit-stop
-// setup, so visitors can start their own build from that style.
-// `concept: true` marks self-initiated demos (per the repo description).
+// Showcase archive hosted on GitHub Pages (plus select custom-domain launches).
+// Most entries are independent design & build concepts inspired by real businesses,
+// alongside select live client sites and studio projects.
+// `concept: true` explicitly flags self-initiated concept studies.
 // filter chips in the classification, in display order
 export const CATEGORIES = [
   ['store', 'Stores'],

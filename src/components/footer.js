@@ -15,12 +15,16 @@ export function renderFooterHtml() {
       <h2 class="display"><a href="${routeHref('contact/')}" data-link>Let’s <em>talk</em> ↗</a></h2>
       <div class="mail-row"><a href="mailto:${SITE.email}">${SITE.email}</a><button type="button" data-footer-copy><span data-hover="text">Copy email</span></button></div>
       <div class="colophon">
-        <p>© ${year} Jeremy Bareh</p>
+        <p>© ${year} Jeremy Bareh · Web Developer, Shillong, India</p>
+        <a href="${routeHref('')}" data-link>Home</a>
+        <a href="${routeHref('selected-work/')}" data-link>Selected work</a>
+        <a href="${routeHref('work/')}" data-link>All work</a>
+        <a href="${routeHref('contact/')}" data-link>Contact</a>
         <a href="https://www.linkedin.com/in/jeremygideonbareh/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a href="https://github.com/jeremygideonbareh" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="${routeHref('work/')}" data-link>All work</a>
         <button type="button" data-motion-toggle aria-pressed="true">Motion <span data-motion-state>On</span></button>
       </div>
+      <p class="colophon-note">Portfolio transparency: Most websites showcased here are independent design &amp; engineering concepts inspired by real businesses, alongside select live client launches and studio tools. Concepts are unaffiliated with the brands depicted.</p>
     </footer>
   `;
 }

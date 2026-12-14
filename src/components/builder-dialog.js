@@ -10,7 +10,7 @@ export function renderBuilderInvitation() {
   return `
     <section id="build-yours" class="builder-invitation theme_on-dark" data-bg="dark" aria-labelledby="builder-invite-title">
       <div class="builder-invitation_copy">
-        <h3 class="h3" id="builder-invite-title">Build a site with me.</h3>
+        <h2 class="h3" id="builder-invite-title">Build a site with me.</h2>
         <p class="p1">Drag sections, drop floating elements, resize with snap guides and export your live website draft — desktop or phone.</p>
         <p class="p2" data-builder-shared hidden>This link contains a shared draft.</p>
         ${renderAction({ label: 'Open Mini Figma', inverted: true, attrs: 'data-open-builder aria-haspopup="dialog" aria-expanded="false" aria-controls="builder-dialog"' })}

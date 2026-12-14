@@ -12,6 +12,7 @@ import { renderProjectHtml, mountProjectPage } from './pages/project.js';
 import { renderHighlights, mountHighlights } from './components/highlights.js';
 import { renderContactHtml, mountContactPage } from './pages/contact.js';
 import { refreshHudForPage } from './components/hud.js';
+import { applySeoToDocument } from './seo.js';
 
 export function normalizeRoutePath(pathname = location.pathname) {
   const baseTrimmed = BASE.replace(/\/$/, '');
@@ -46,24 +47,23 @@ export function createRouter(mainEl) {
     if (name === 'highlights') {
       mainEl.innerHTML = renderHighlights();
       unmountCurrent = mountHighlights(mainEl);
-      document.title = 'Selected work · Jeremy Bareh';
+      applySeoToDocument('highlights');
     } else if (name === 'work') {
       mainEl.innerHTML = renderWorkHtml();
       unmountCurrent = mountWorkPage(mainEl, { navigate });
-      document.title = 'All work · Jeremy Bareh';
+      applySeoToDocument('work');
     } else if (name === 'project') {
       mainEl.innerHTML = renderProjectHtml(params.slug);
       unmountCurrent = mountProjectPage(mainEl, { params, navigate });
-      const title = mainEl.querySelector('h1')?.textContent || params.slug;
-      document.title = `${title} · Jeremy Bareh`;
+      applySeoToDocument('project', params);
     } else if (name === 'contact') {
       mainEl.innerHTML = renderContactHtml();
       unmountCurrent = mountContactPage(mainEl, { navigate });
-      document.title = 'Contact · Jeremy Bareh';
+      applySeoToDocument('contact');
     } else {
       mainEl.innerHTML = renderHomeHtml();
       unmountCurrent = mountHomePage(mainEl, { navigate });
-      document.title = 'Jeremy Bareh · Creative developer and founder of Novark';
+      applySeoToDocument('home');
     }
 
     if (hash) {

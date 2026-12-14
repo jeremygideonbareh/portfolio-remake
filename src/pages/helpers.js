@@ -1,6 +1,7 @@
 /* Shared Data Helpers (derived dynamically from src/config.js) */
 import {
   SITE,
+  FAQS,
   PALETTES,
   FONTS,
   DEFAULT_HEADLINES,
@@ -12,6 +13,7 @@ import {
 
 export {
   SITE,
+  FAQS,
   PALETTES,
   FONTS,
   DEFAULT_HEADLINES,
@@ -56,7 +58,7 @@ export function catDesc(catId) {
 }
 
 export function statusOf(w) {
-  return w?.concept ? 'Concept' : 'Live';
+  return w?.concept ? 'Concept study' : 'Live build';
 }
 
 export function countByCategory() {
