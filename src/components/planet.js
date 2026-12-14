@@ -1,4 +1,4 @@
-import { WebGLRenderer, Scene, OrthographicCamera, PlaneGeometry, Mesh, ShaderMaterial, TextureLoader, Vector2, RepeatWrapping } from 'three';
+import { WebGLRenderer, Scene, OrthographicCamera, PlaneGeometry, Mesh, ShaderMaterial, TextureLoader, Vector2, RepeatWrapping, DataTexture } from 'three';
 import {assetUrl} from '../pages/helpers.js';
 
 // Intersect each camera ray with a unit sphere. Every level uses the same
@@ -123,14 +123,16 @@ export async function makePlanet(canvas,draw){
     if(!context)throw Error('WebGL unavailable');
     renderer=new WebGLRenderer({canvas,context});
     const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    await Promise.all(names.map(async name=>{
-      const map=await loader.loadAsync(assetUrl('images/earth/'+name+'.webp'));
-      if(disposed){map.dispose();return}
-      if(name==='world') map.wrapS=RepeatWrapping;
-      map.anisotropy=maxAniso;
-      maps.push(map);
-      uniforms[name]={value:map};
-    }));
+    const blank=new DataTexture(new Uint8Array([12,12,10,255]),1,1);
+    blank.needsUpdate=true;
+    maps.push(blank);
+    for(const name of names) uniforms[name]={value:blank};
+    const worldMap=await loader.loadAsync(assetUrl('images/earth/world.webp'));
+    if(disposed){worldMap.dispose();return}
+    worldMap.wrapS=RepeatWrapping;
+    worldMap.anisotropy=maxAniso;
+    maps.push(worldMap);
+    uniforms.world.value=worldMap;
     geo=new PlaneGeometry(2,2);
     material=new ShaderMaterial({uniforms,fragmentShader,
       vertexShader:'varying vec2 screen; void main(){ screen=uv; gl_Position=vec4(position.xy,0.,1.); }'});
@@ -145,6 +147,16 @@ export async function makePlanet(canvas,draw){
     const observer=new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
+    // Stream deeper zoom layers in the background so the globe renders immediately.
+    for(const name of names.slice(1)){
+      loader.loadAsync(assetUrl('images/earth/'+name+'.webp')).then(map=>{
+        if(disposed){map.dispose();return}
+        map.anisotropy=maxAniso;
+        maps.push(map);
+        uniforms[name].value=map;
+        draw();
+      }).catch(()=>{});
+    }
     return {
       render(progress,rotation,time){
         const free=1-Math.min(1,progress/.255);

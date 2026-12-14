@@ -1,6 +1,6 @@
 .earth {height:460svh;background:#0c0c0a;color:var(--paper)}
 .earth-stage {position:sticky;top:0;isolation:isolate;overflow:hidden;height:100svh;background:#0c0c0a;--intro:1;--arrival:0;--rooftop:0;--dusk:0}
-.earth-stage:is(.near-view,.no-gl) {background:#0c0c0a url('/images/earth/houses.webp') center/cover}
+.earth-stage.no-gl {background:#0c0c0a url('/images/earth/houses.webp') center/cover}
 .earth-stage canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab;opacity:0;transition:opacity .45s}
 .earth-stage.ready:not(.no-gl) canvas {opacity:1}
 .earth-stage canvas:active {cursor:grabbing}

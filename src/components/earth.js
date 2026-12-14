@@ -30,7 +30,7 @@ export function mountEarth(root,on){
   const alt=stage.querySelector('[data-altitude]');
   const scaleEl=stage.querySelector('[data-scale]');
   const motion=!isReducedMotion();
-  let planet,progress=motion?0:1,visible=false,disposed=false,raf=0,angle=0,drag,previous=0;
+  let planet,progress=0,visible=false,disposed=false,raf=0,angle=0,drag,previous=-1;
   function updateTelemetry(p){
     const u=Math.min(1,Math.max(0,(p-.04)/.94));
     const t=u*.6+(u*u*(3-2*u))*.4;
@@ -80,13 +80,12 @@ export function mountEarth(root,on){
   }
   const trigger=motion?ScrollTrigger.create({trigger:section,start:'top top',end:'bottom bottom',
     onRefresh:s=>update(s.progress),onUpdate:s=>update(s.progress)}):null;
-  update(trigger?.progress??1);
+  update(trigger?.progress??0);
   const screen=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;draw()});
   screen.observe(stage);
   const nearby=new IntersectionObserver(async ([entry])=>{
     if(!entry.isIntersecting)return;
     nearby.disconnect();
-    stage.classList.add('near-view');
     try{
       const module=await import('./planet.js');
       if(disposed)return;
@@ -94,7 +93,7 @@ export function mountEarth(root,on){
       if(disposed)planet.destroy();
       else draw();
     } catch {stage.classList.add('no-gl')}
-  },{rootMargin:'500px'});
+  },{rootMargin:'800px'});
   nearby.observe(section);
   on(canvas,'webglcontextlost',()=>stage.classList.add('no-gl'));
   on(fly,'click',()=>{
