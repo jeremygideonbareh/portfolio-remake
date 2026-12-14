@@ -1,0 +1,36 @@
+# Jeremy Bareh — Freelance Web Developer & Founder of Novark
+
+> Portfolio of Jeremy Bareh, freelance web developer, designer, and founder of Novark based in Shillong, Meghalaya, India. Builds fast custom websites, online stores, 3D interactive web experiences, and web applications for businesses across India and worldwide.
+
+## Portfolio Transparency
+Most websites showcased in this archive (59 projects) are **independent design and development concepts inspired by real businesses**, created to demonstrate layout craft, performance, and interaction engineering — not commissioned client websites or official brand endorsements. Select live client launches and studio tools are clearly labelled throughout the site.
+
+## Core Pages
+- [Home](https://jeremybareh.me/): Overview, interactive 3D wooden vinyl record crate showcase, process, Mini Figma website builder, FAQs, and Shillong WebGL globe.
+- [Project Index (59 Builds)](https://jeremybareh.me/work/): Searchable and filterable catalog of websites, online stores, portfolios, and web apps (filter by category and Live builds vs Concepts).
+- [Selected Work](https://jeremybareh.me/selected-work/): Four interactive web design and 3D motion case studies.
+- [Contact & Hire](https://jeremybareh.me/contact/): Start a project, request a fixed quote, or book a call (replies within two working days).
+
+## Services
+- Custom business & brand websites (mobile-first, SEO-ready, strong Core Web Vitals)
+- Online stores & e-commerce (Shopify storefronts, WhatsApp/UPI ordering flows)
+- Interactive 3D & motion websites (Three.js, WebGL, GSAP scroll choreography)
+- Custom web applications, booking systems, and serverless APIs
+
+## Selected Showcase Projects
+- [Pariat Decors](https://jeremybareh.me/work/pariat-decors/): Event design portfolio showcase in Shillong.
+- [The Chicken Wagon](https://jeremybareh.me/work/the-chicken-wagon/): Independent storefront concept inspired by a Shillong food truck.
+- [Novark · Ink & Tide](https://jeremybareh.me/work/novark-ink-tide/): Novark studio website with motion-led storytelling.
+- [Cuppy Cakes](https://jeremybareh.me/work/cuppy-cakes-bakery/): Independent bakery concept with a 96-frame Blender scroll sequence.
+- [Mynséra](https://jeremybareh.me/work/dream_craft/): Live online store for handmade invitations, florals, and keepsakes (`https://mynsera.in/`).
+- [Crumbs Bakery & Cafe](https://jeremybareh.me/work/crumbs-bakery-/): Live café and bakery site in Shillong (`https://crumbsbakery.in/`).
+- [Savor by Dee](https://jeremybareh.me/work/savor-by-dee/): Live online bakery site in Shillong (`https://savorbydee.in/`).
+- [Gods Creatures](https://jeremybareh.me/work/Gods-creatures-pet-groomers/): Live pet grooming and boarding site in Shillong (`https://godscreaturespet.in/`).
+
+## Contact & Profiles
+- Email: cloudlyconfusing@gmail.com
+- Location: Shillong, Meghalaya, India (serving clients worldwide)
+- GitHub: https://github.com/jeremygideonbareh
+- LinkedIn: https://www.linkedin.com/in/jeremygideonbareh/
+- Novark Studio: https://jeremygideonbareh.github.io/novark-site/
+- Sitemap: https://jeremybareh.me/sitemap.xml

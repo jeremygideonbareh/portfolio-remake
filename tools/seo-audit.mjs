@@ -108,8 +108,9 @@ for (const r of routes) {
 const urlCount = (sitemap.match(/<url>/g) || []).length;
 assert.equal(urlCount, routes.length, `sitemap.xml URL count ${urlCount} != ${routes.length}`);
 
-// webmanifest + PNG icons
+// webmanifest, llms.txt & PNG icons
 assert.ok(fs.existsSync(path.join(distDir, 'site.webmanifest')), 'Missing dist/site.webmanifest');
+assert.ok(fs.existsSync(path.join(distDir, 'llms.txt')), 'Missing dist/llms.txt');
 assert.ok(fs.existsSync(path.join(distDir, 'images/apple-touch-icon.png')), 'Missing apple-touch-icon.png');
 assert.ok(fs.existsSync(path.join(distDir, 'images/icon-192.png')), 'Missing icon-192.png');
 assert.ok(fs.existsSync(path.join(distDir, 'images/icon-512.png')), 'Missing icon-512.png');

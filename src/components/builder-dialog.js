@@ -1,4 +1,3 @@
-import { Configurator, renderConfigurator } from '../configurator.js';
 import { gsap, lockScroll, unlockScroll } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 import { assetUrl } from '../pages/helpers.js';
@@ -41,6 +40,7 @@ export function mountBuilderInvitation(root) {
   const events = new AbortController();
   const motionOff = () => isReducedMotion();
   let controller;
+  let loadingBuilder = false;
   let animation;
   let closing = false;
 
@@ -69,22 +69,29 @@ export function mountBuilderInvitation(root) {
       .to(scrim, { opacity: 0, duration: .2, ease: 'power1.in' }, .055);
   }
 
-  function open() {
+  async function open() {
     if (dialog.open) return;
     dialog.showModal();
     lockScroll();
     launch.setAttribute('aria-expanded', 'true');
-    if (!controller) {
-      body.innerHTML = renderConfigurator();
-      controller = new Configurator(body.querySelector('[data-config-studio]'), {
-        samplePhotoUrl: (path) => new URL(assetUrl(path), location.href).href,
-        onSend: (brief, type) => {
-          const contact = getBookCallModal();
-          if (!contact) return false;
-          close(() => contact.open({ message: brief, type }));
-          return true;
-        },
-      });
+    if (!controller && !loadingBuilder) {
+      loadingBuilder = true;
+      try {
+        const { Configurator, renderConfigurator } = await import('../configurator.js');
+        if (!dialog.open) return;
+        body.innerHTML = renderConfigurator();
+        controller = new Configurator(body.querySelector('[data-config-studio]'), {
+          samplePhotoUrl: (path) => new URL(assetUrl(path), location.href).href,
+          onSend: (brief, type) => {
+            const contact = getBookCallModal();
+            if (!contact) return false;
+            close(() => contact.open({ message: brief, type }));
+            return true;
+          },
+        });
+      } finally {
+        loadingBuilder = false;
+      }
     }
     dialog.querySelector('[data-close-builder]')?.focus({ preventScroll: true });
     animation?.kill();

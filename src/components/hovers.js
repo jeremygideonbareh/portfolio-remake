@@ -3,7 +3,7 @@ import { gsap, SplitText, DUR_M, STAGGER } from '../motion/core.js';
 import { isReducedMotion } from '../motion/preferences.js';
 
 export function initNavItemHover(root = document) {
-  if (isReducedMotion()) return;
+  if (isReducedMotion() || !window.matchMedia('(hover: hover)').matches) return;
   const posStagger = (max) => (idx, _, list) => {
     const xs = list.map((n) => n.getBoundingClientRect().left);
     const min = Math.min(...xs);
@@ -15,8 +15,13 @@ export function initNavItemHover(root = document) {
     el.dataset.navHoverBound = '1';
     const texts = el.querySelectorAll('[data-hover="text"]');
     if (texts.length < 2) return;
-    const s1 = new SplitText(texts[0], { type: 'words,chars', tag: 'span', smartWrap: true, wordsClass: 'split-word', charsClass: 'split-char', mask: 'words' });
-    const s2 = new SplitText(texts[1], { type: 'words,chars', tag: 'span', smartWrap: true, wordsClass: 'split-word', charsClass: 'split-char', mask: 'words' });
+    const labelText = (texts[0].textContent || '').replace(/\s+/g, ' ').trim();
+    if (labelText && el.matches('a,button') && !el.hasAttribute('aria-label')) {
+      el.setAttribute('aria-label', labelText);
+    }
+    const s1 = new SplitText(texts[0], { type: 'words,chars', tag: 'span', aria: 'none', smartWrap: true, wordsClass: 'split-word', charsClass: 'split-char', mask: 'words' });
+    const s2 = new SplitText(texts[1], { type: 'words,chars', tag: 'span', aria: 'none', smartWrap: true, wordsClass: 'split-word', charsClass: 'split-char', mask: 'words' });
+    texts[0].setAttribute('aria-hidden', 'true');
     gsap.set(s2.chars, { yPercent: 100, opacity: 0 });
     const trig = el.closest('[data-hover-nav-item-trigger]') || el;
     trig.addEventListener('mouseenter', () => {
@@ -31,14 +36,19 @@ export function initNavItemHover(root = document) {
 }
 
 export function initLinkHover(root = document) {
-  if (isReducedMotion()) return;
+  if (isReducedMotion() || !window.matchMedia('(hover: hover)').matches) return;
   root.querySelectorAll('[data-hover-link]').forEach((el) => {
     if (el.dataset.linkHoverBound) return;
     el.dataset.linkHoverBound = '1';
     const texts = el.querySelectorAll('[data-hover="text"]');
     if (texts.length < 2) return;
-    const s1 = new SplitText(texts[0], { type: 'lines,words,chars', tag: 'span', linesClass: 'split-line', wordsClass: 'split-word', charsClass: 'split-char', smartWrap: true });
-    const s2 = new SplitText(texts[1], { type: 'words,chars', tag: 'span', wordsClass: 'split-word', charsClass: 'split-char', smartWrap: true });
+    const labelText = (texts[0].textContent || '').replace(/\s+/g, ' ').trim();
+    if (labelText && el.matches('a,button') && !el.hasAttribute('aria-label')) {
+      el.setAttribute('aria-label', labelText);
+    }
+    const s1 = new SplitText(texts[0], { type: 'lines,words,chars', tag: 'span', aria: 'none', linesClass: 'split-line', wordsClass: 'split-word', charsClass: 'split-char', smartWrap: true });
+    const s2 = new SplitText(texts[1], { type: 'words,chars', tag: 'span', aria: 'none', wordsClass: 'split-word', charsClass: 'split-char', smartWrap: true });
+    texts[0].setAttribute('aria-hidden', 'true');
     const lines = s1.lines.map((ln) => {
       const sp = document.createElement('span');
       sp.className = 'link_line';

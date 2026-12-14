@@ -59,7 +59,7 @@ export function rays(list = films) {
 export function renderOrbit() {
   const ed0 = EDITIONS[0];
   return `<div class="orbital" data-mode="crate">
-    <div class="crate-stage" aria-label="Vinyl record crate, ${EDITIONS.length} project editions" tabindex="0">
+    <div class="crate-stage" role="region" aria-label="Vinyl record crate, ${EDITIONS.length} project editions" tabindex="0">
       <div class="crate-fallback" role="group" aria-label="Project categories">
         ${EDITIONS.map((ed, i) => `<button type="button" data-edition="${ed.code}" data-ed-index="${i}" aria-pressed="${i === 0}"><span>${ed.title}</span></button>`).join('')}
       </div>
@@ -76,7 +76,7 @@ export function renderOrbit() {
       ${EDITIONS.map((ed, i) => `<button type="button" data-dot-index="${i}" aria-label="${ed.title}" aria-pressed="${i === 0}">${ed.code}</button>`).join('')}
     </div>
 
-    <div class="dial-slot"><div class="dial" aria-haspopup="dialog" aria-label="Project dial" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="${ed0.films.length}" aria-valuenow="1" aria-valuetext="${ed0.films[0].title}" aria-describedby="dial-hint">
+    <div class="dial-slot"><div class="dial" aria-label="Project dial" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="${ed0.films.length}" aria-valuenow="1" aria-valuetext="${ed0.films[0].title}" aria-describedby="dial-hint">
       <div class="wheel" aria-hidden="true"><div class="rotor">${rays(ed0.films)}</div></div>
       <span class="needle" aria-hidden="true"></span>
       <div class="hub" aria-hidden="true">
@@ -270,8 +270,13 @@ export function mountOrbit(root, selectFilm, on, feedback, { onEditionChange, pr
       crate?.setEntry(state.entry);
       refresh();
     }).catch(() => { /* HTML fallbacks remain fully interactive if WebGL cannot start. */ });
-  }, { rootMargin: '850px' });
-  nearby.observe(orbital);
+  }, { rootMargin: '120px 0px' });
+  const startObserve = () => { if (!destroyed) nearby.observe(orbital); };
+  if (document.body.classList.contains('is-loading')) {
+    document.addEventListener('cover-ready', startObserve, { once: true });
+  } else {
+    startObserve();
+  }
 
   function focusSlice(i = -1, x = 0, y = 0) {
     const ray = pieces[i];

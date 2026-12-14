@@ -7,12 +7,15 @@ import { gsap, ScrollTrigger, getLenis, animateVisibleElements, scrollToTop } fr
 import { isReducedMotion } from './motion/preferences.js';
 import { BASE } from './pages/helpers.js';
 import { renderHomeHtml, mountHomePage } from './pages/home.js';
-import { renderWorkHtml, mountWorkPage } from './pages/work.js';
-import { renderProjectHtml, mountProjectPage } from './pages/project.js';
-import { renderHighlights, mountHighlights } from './components/highlights.js';
-import { renderContactHtml, mountContactPage } from './pages/contact.js';
 import { refreshHudForPage } from './components/hud.js';
 import { applySeoToDocument } from './seo.js';
+
+const loadRouteModule = {
+  highlights: () => import('./components/highlights.js'),
+  work: () => import('./pages/work.js'),
+  project: () => import('./pages/project.js'),
+  contact: () => import('./pages/contact.js'),
+};
 
 export function normalizeRoutePath(pathname = location.pathname) {
   const baseTrimmed = BASE.replace(/\/$/, '');
@@ -35,30 +38,35 @@ function matchRoute(rel) {
 export function createRouter(mainEl) {
   let unmountCurrent = null;
   let transitioning = false;
+  let renderToken = 0;
 
-  const renderAndMount = (rel, { hash = '', isInitial = false } = {}) => {
+  const renderAndMount = async (rel, { hash = '', isInitial = false } = {}) => {
+    const token = ++renderToken;
+    const { name, params } = matchRoute(rel);
+    const mod = loadRouteModule[name] ? await loadRouteModule[name]() : null;
+    if (token !== renderToken) return;
+
     if (unmountCurrent) {
       try { unmountCurrent(); } catch {}
       unmountCurrent = null;
     }
     ScrollTrigger.getAll().forEach((st) => st.kill());
 
-    const { name, params } = matchRoute(rel);
     if (name === 'highlights') {
-      mainEl.innerHTML = renderHighlights();
-      unmountCurrent = mountHighlights(mainEl);
+      mainEl.innerHTML = mod.renderHighlights();
+      unmountCurrent = mod.mountHighlights(mainEl);
       applySeoToDocument('highlights');
     } else if (name === 'work') {
-      mainEl.innerHTML = renderWorkHtml();
-      unmountCurrent = mountWorkPage(mainEl, { navigate });
+      mainEl.innerHTML = mod.renderWorkHtml();
+      unmountCurrent = mod.mountWorkPage(mainEl, { navigate });
       applySeoToDocument('work');
     } else if (name === 'project') {
-      mainEl.innerHTML = renderProjectHtml(params.slug);
-      unmountCurrent = mountProjectPage(mainEl, { params, navigate });
+      mainEl.innerHTML = mod.renderProjectHtml(params.slug);
+      unmountCurrent = mod.mountProjectPage(mainEl, { params, navigate });
       applySeoToDocument('project', params);
     } else if (name === 'contact') {
-      mainEl.innerHTML = renderContactHtml();
-      unmountCurrent = mountContactPage(mainEl, { navigate });
+      mainEl.innerHTML = mod.renderContactHtml();
+      unmountCurrent = mod.mountContactPage(mainEl, { navigate });
       applySeoToDocument('contact');
     } else {
       mainEl.innerHTML = renderHomeHtml();
@@ -98,7 +106,7 @@ export function createRouter(mainEl) {
     const panel = document.querySelector('.page-wipe');
     try {
       await gsap.fromTo(panel,{y:0,yPercent:100,autoAlpha:1},{yPercent:0,duration:.28,ease:'power3.inOut'});
-      swap();
+      await swap();
       gsap.fromTo(panel.querySelector('.stamp-orbit'),{rotation:-204,scale:.64},{rotation:0,scale:1,duration:.38,ease:'power3.out'});
       gsap.fromTo(panel.querySelector('.edition-stamp'), {scale:.65, y:18}, {scale:1, y:0, duration:.29, ease:'power3.out'});
       await gsap.to(panel,{yPercent:-100,delay:.13,duration:.34,ease:'power3.inOut'});
@@ -132,13 +140,13 @@ export function createRouter(mainEl) {
 
     if (!push || isReducedMotion()) {
       gsap.set(mainEl, { opacity: 1 });
-      renderAndMount(nextRel, { hash: url.hash });
+      await renderAndMount(nextRel, { hash: url.hash });
       return;
     }
 
     animateVisibleElements(mainEl, 'hide');
-    await wipe(()=> {
-      renderAndMount(nextRel, {hash:url.hash});
+    await wipe(async ()=> {
+      await renderAndMount(nextRel, {hash:url.hash});
       if (!url.hash) mainEl.focus({preventScroll:true});
     });
   }

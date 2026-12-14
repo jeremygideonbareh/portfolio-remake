@@ -25,17 +25,16 @@ export function runPreloader({ onReadyToMountHero, onRevealRestOfHero, skip }) {
     reveal();
     onRevealRestOfHero(skip);
   };
-  const safety = setTimeout(finish,2200);
+  const safety = setTimeout(finish,850);
   if (skip || !el) return finish();
   el.querySelector('button').addEventListener('click',finish);
   sequence = gsap.timeline({paused:true,onComplete:finish})
-    .from('[data-preloader] .stamp-orbit',{rotation:-295,scale:.37,opacity:.78,duration:.89,ease:'power3.out'})
-    .from('[data-preloader] .edition-stamp b',{yPercent:55,opacity:0,stagger:.075,duration:.48,ease:'power3.out'},.1)
-    .from('[data-preloader] .stamp-name',{letterSpacing:'.55em',opacity:0,duration:.52},.17)
-    .from('[data-preloader] .edition-stamp i',{scale:0,duration:.35,ease:'back.out(2)'},.46)
-    .to('[data-preloader] .stamp-orbit',{scale:5,opacity:0,duration:.49,ease:'power2.in'},.79)
-    .to('[data-preloader] .edition-stamp, [data-preloader] .stamp-name',{opacity:0,y:-14,duration:.27},.95)
-    .call(reveal,[],1.08)
-    .to(el,{clipPath:'inset(0 0 100% 0)',duration:.47,ease:'power3.inOut'},.99);
+    .from('[data-preloader] .stamp-orbit',{rotation:-180,scale:.45,opacity:.8,duration:.34,ease:'power3.out'})
+    .from('[data-preloader] .edition-stamp b',{yPercent:40,opacity:0,stagger:.04,duration:.24,ease:'power3.out'},.03)
+    .from('[data-preloader] .stamp-name',{letterSpacing:'.38em',opacity:0,duration:.26},.06)
+    .from('[data-preloader] .edition-stamp i',{scale:0,duration:.2,ease:'back.out(2)'},.14)
+    .to('[data-preloader] .edition-stamp, [data-preloader] .stamp-name',{opacity:0,y:-10,duration:.16},.26)
+    .call(reveal,[],.28)
+    .to(el,{clipPath:'inset(0 0 100% 0)',duration:.24,ease:'power3.inOut'},.28);
   requestAnimationFrame(()=>{if(!complete)sequence.play()});
 }

@@ -86,6 +86,7 @@ export function mountEarth(root,on){
   const nearby=new IntersectionObserver(async ([entry])=>{
     if(!entry.isIntersecting)return;
     nearby.disconnect();
+    stage.classList.add('near-view');
     try{
       const module=await import('./planet.js');
       if(disposed)return;
@@ -93,7 +94,7 @@ export function mountEarth(root,on){
       if(disposed)planet.destroy();
       else draw();
     } catch {stage.classList.add('no-gl')}
-  },{rootMargin:'1300px'});
+  },{rootMargin:'500px'});
   nearby.observe(section);
   on(canvas,'webglcontextlost',()=>stage.classList.add('no-gl'));
   on(fly,'click',()=>{

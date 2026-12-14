@@ -51,6 +51,7 @@ function baseGraphNodes() {
       '@type': 'PostalAddress',
       addressLocality: 'Shillong',
       addressRegion: 'Meghalaya',
+      postalCode: '793001',
       addressCountry: 'IN',
     },
     worksFor: { '@id': serviceId },
@@ -86,6 +87,7 @@ function baseGraphNodes() {
       '@type': 'PostalAddress',
       addressLocality: 'Shillong',
       addressRegion: 'Meghalaya',
+      postalCode: '793001',
       addressCountry: 'IN',
     },
     geo: {

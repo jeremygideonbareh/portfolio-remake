@@ -45,7 +45,7 @@ function showcase() {
         </div>
         <div class="gate">
           <a data-link draggable="false" class="screen" href="${filmLink(films[0])}" aria-label="View ${films[0].title}">
-            ${films.map((w,i)=>`<img class="still" loading="lazy" draggable="false" alt="${w.title} — ${w.kind} ${w.concept ? 'website concept' : 'web build'} by Jeremy Bareh" ${i?'hidden':'src="'+coverUrl(w)+'"'}>`).join('')}
+            ${films.map((w,i)=>`<img class="still" loading="lazy" decoding="async" width="1440" height="900" draggable="false" alt="${w.title} — ${w.kind} ${w.concept ? 'website concept' : 'web build'} by Jeremy Bareh" ${i?'hidden':'src="'+coverUrl(w)+'"'}>`).join('')}
             <img class="strip" alt="" draggable="false" hidden>
             <span class="view">${icon('arrow-right-up')}</span>
           </a>

@@ -113,11 +113,17 @@ export function scrollToTop() {
   lenis?.scrollTo(0, { immediate: true });
 }
 
-/* Preserve real accessible text on every split element */
+/* Preserve real accessible text on every split element without ARIA-prohibited attrs */
 function ensureAccessibleLabel(el) {
-  if (!el.hasAttribute('aria-label')) {
-    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    if (txt) el.setAttribute('aria-label', txt);
+  const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+  if (!txt) return;
+  if (/^H[1-6]$/.test(el.tagName) || el.matches('a,button') || el.hasAttribute('role')) {
+    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', txt);
+  } else if (!el.querySelector(':scope > .sr-only')) {
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = txt;
+    el.prepend(sr);
   }
 }
 
@@ -133,7 +139,7 @@ export function animateTextA(target, mode, delayOverride) {
     if (!el.textContent.trim()) return;
     ensureAccessibleLabel(el);
     if (!el._split) {
-      el._split = new SplitText(el, { type: 'chars', tag: 'span', charsClass: 'split-char', smartWrap: true });
+      el._split = new SplitText(el, { type: 'chars', tag: 'span', aria: 'none', charsClass: 'split-char', smartWrap: true });
       el._split.chars.forEach((c) => c.setAttribute('aria-hidden', 'true'));
     }
     const offset = idx * STAGGER;
@@ -166,7 +172,7 @@ export function animateTextH(target, mode, delayOverride) {
     if (!el.textContent.trim()) return;
     ensureAccessibleLabel(el);
     if (!el._split) {
-      el._split = new SplitText(el, { type: 'words,chars', tag: 'span', wordsClass: 'split-word', charsClass: 'split-char', smartWrap: true });
+      el._split = new SplitText(el, { type: 'words,chars', tag: 'span', aria: 'none', wordsClass: 'split-word', charsClass: 'split-char', smartWrap: true });
       el._split.words.forEach((w) => w.setAttribute('aria-hidden', 'true'));
     }
     const offset = idx * STAGGER;
@@ -199,7 +205,7 @@ export function animateTextP(target, mode, delayOverride) {
     if (!el.textContent.trim()) return;
     ensureAccessibleLabel(el);
     if (!el._split) {
-      el._split = new SplitText(el, { type: 'lines,words', tag: 'span', linesClass: 'split-line', wordsClass: 'split-word', mask: 'lines' });
+      el._split = new SplitText(el, { type: 'lines,words', tag: 'span', aria: 'none', linesClass: 'split-line', wordsClass: 'split-word', mask: 'lines' });
       el._split.lines.forEach((l) => l.setAttribute('aria-hidden', 'true'));
     }
     const offset = idx * STAGGER;

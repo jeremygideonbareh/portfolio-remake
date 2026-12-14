@@ -1,3 +1,4 @@
+import './styles/mini-figma-board.css';
 import { FONTS, PALETTES, SITE } from './config.js';
 import { triggerHaptic } from './components/audio.js';
 import {
