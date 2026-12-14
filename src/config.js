@@ -17,7 +17,7 @@ export const SITE = {
   socials: [
     ['GitHub', 'https://github.com/jeremygideonbareh'],
     ['LinkedIn', 'https://www.linkedin.com/in/jeremygideonbareh/'],
-    ['Novark', 'https://jeremygideonbareh.github.io/novark-site/'],
+    ['Novark', 'https://novarkstudio.in/'],
   ],
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 };

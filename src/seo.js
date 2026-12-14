@@ -79,6 +79,7 @@ function baseGraphNodes() {
     '@id': serviceId,
     name: 'Novark — Web Development by Jeremy Bareh',
     url: `${SITE_ORIGIN}/`,
+    sameAs: ['https://novarkstudio.in/'],
     image: DEFAULT_OG_IMAGE,
     email: `mailto:${SITE.email}`,
     founder: { '@id': personId },
@@ -569,7 +570,7 @@ export function renderStaticSemanticBody(routeName, params = {}, base = '/') {
   return `<article class="seo-prerender" style="padding:8vw;font:18px/1.6 system-ui,sans-serif;max-width:78ch;margin:0 auto">
     ${navLinks}
     <h1>Jeremy Bareh — Freelance Web Developer &amp; Founder of Novark</h1>
-    <p>I’m Jeremy Bareh, a web developer and designer based in Shillong, Meghalaya, India, and founder of <a href="https://jeremygideonbareh.github.io/novark-site/">Novark</a>. I design and build fast custom websites, online stores, interactive 3D experiences, and web applications for clients across India and worldwide.</p>
+    <p>I’m Jeremy Bareh, a web developer and designer based in Shillong, Meghalaya, India, and founder of <a href="https://novarkstudio.in/">Novark</a>. I design and build fast custom websites, online stores, interactive 3D experiences, and web applications for clients across India and worldwide.</p>
     <section>
       <h2>Web Development Showcase (${WORK.length} Projects)</h2>
       <p><strong>Portfolio note:</strong> Most websites in this showcase are independent design and development concepts inspired by real businesses — not commissioned client websites or official endorsements. Select live client launches and studio tools are clearly marked.</p>

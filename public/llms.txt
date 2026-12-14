@@ -32,5 +32,5 @@ Most websites showcased in this archive (59 projects) are **independent design a
 - Location: Shillong, Meghalaya, India (serving clients worldwide)
 - GitHub: https://github.com/jeremygideonbareh
 - LinkedIn: https://www.linkedin.com/in/jeremygideonbareh/
-- Novark Studio: https://jeremygideonbareh.github.io/novark-site/
+- Novark Studio: https://novarkstudio.in/
 - Sitemap: https://jeremybareh.me/sitemap.xml

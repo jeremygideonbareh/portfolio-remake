@@ -14,7 +14,7 @@ export function renderCover() {
         <span aria-hidden="true"><b>${letters("Jeremy")}</b></span>
         <span aria-hidden="true"><b>${letters("Bareh")}<i>.</i></b></span>
       </h1>
-      <p>Web developer &amp; designer<br>founder of <a href="https://jeremygideonbareh.github.io/novark-site/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a></p>
+      <p>Web developer &amp; designer<br>founder of <a href="https://novarkstudio.in/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a></p>
     </div>
     <div class="subject"><div><img src="${assetUrl('images/jeremy-bareh.webp')}" srcset="${assetUrl('images/jeremy-bareh-m.webp')} 640w, ${assetUrl('images/jeremy-bareh.webp')} 1145w" sizes="(max-width: 991px) 92vw, 57vw" width="1145" height="1374" fetchpriority="high" decoding="async" draggable="false" alt="Jeremy Bareh — Web developer and founder of Novark in Shillong, India"></div></div>
     <div class="ridge-foot">

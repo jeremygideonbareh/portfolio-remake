@@ -72,7 +72,7 @@ export function renderHomeHtml() {
     ${showcase()}
     <section class="profile" id="studio" data-bg="light">
       <div class="kicker"><span>${MARK_SVG}</span> About me</div>
-      <h2>I’m Jeremy Bareh, a web developer and founder of <a href="https://jeremygideonbareh.github.io/novark-site/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a>. I design and build custom websites, online stores and web apps from <em>Shillong, India.</em></h2>
+      <h2>I’m Jeremy Bareh, a web developer and founder of <a href="https://novarkstudio.in/" target="_blank" rel="noopener">Novark${icon('arrow-right-up')}</a>. I design and build custom websites, online stores and web apps from <em>Shillong, India.</em></h2>
       <div class="practice">
         <div class="personal">
           <p>A local shop needs a fast way to sell online. A founder needs a site that turns visits into calls. Most projects in this archive are self-initiated concept sites modeled around real businesses to show how I design and engineer — alongside select live client builds for teams across India and worldwide.</p>
